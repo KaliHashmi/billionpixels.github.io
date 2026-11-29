@@ -5,7 +5,7 @@
 | | Development | UAT | Production |
 | --- | --- | --- | --- |
 | App name | Hisab (Dev) | Hisab UAT | Hisab |
-| Bundle id / package | `com.hisab.accounting.dev` | `com.hisab.accounting.uat` | `com.hisab.accounting` |
+| Bundle id / package | `om.hisab.app.dev` | `om.hisab.app.uat` | `om.hisab.app` |
 | Database | `hisab-development.db` | `hisab-uat.db` | `hisab.db` |
 | Demo company | offered | offered | never |
 | Distribution | dev client | internal APK / TestFlight / Play internal track | App Store / Google Play |

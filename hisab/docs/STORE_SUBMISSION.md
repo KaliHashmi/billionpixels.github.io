@@ -15,7 +15,7 @@ Waiting on the owner:
 - Google Play: an organization account ($25 once) with the same D-U-N-S number. Huawei AppGallery: an enterprise account (free).
 
 When the organization account is approved, in this order:
-1. **Decide the permanent app ID** (bundle id / package name). Remind the owner: it can never change after the first upload. Proposed: `com.futurexoman.hisab`, or `om.futurex.hisab`; the placeholder `com.hisab.accounting` is not tied to FutureX. Set it with `HISAB_BUNDLE_ID` (EAS environment variable) or in `app.config.ts`.
+1. **Register the permanent app ID** `om.hisab.app` (decided by the owner on 29 Nov 2026; checked free on Google Play and the App Store that day) in the Apple Developer account (Identifiers) and use it when creating the app in App Store Connect and Play Console. Test builds use `om.hisab.app.uat`. It is set in `app.config.ts` and can never change after the first upload.
 2. Link Hisab to the Expo account (`eas init`), set `EAS_PROJECT_ID`, and the Apple team in EAS.
 3. Bump the version if needed, move the CHANGELOG "Unreleased" section to 1.0.0, run `npm run verify`, `npm run test:e2e`, `npm run test:e2e:prod`, `npm run test:perf`.
 4. `npm run build:prod` (with the owner's approval), then `npm run submit:prod` to App Store Connect: the build goes to **TestFlight** (internal testers, no review needed).
@@ -34,7 +34,7 @@ When the organization account is approved, in this order:
   - Open-source licences: `…/hisab/licenses/`
 - [ ] `docs/LEGAL_CHECKLIST.md` was re-run for this release.
 - [x] Support email: **futurex.om@outlook.com** (the company address for all our apps). It is built into the public pages; use the same address in both store listings.
-- [ ] Final bundle id / package is decided. Default: `com.hisab.accounting`, changed with `HISAB_BUNDLE_ID`. **It can never change after the first upload.**
+- [x] Final bundle id / package is decided: `om.hisab.app` (UAT `om.hisab.app.uat`, development `om.hisab.app.dev`). **It can never change after the first upload.**
 - [ ] Optional: move the site to your own domain, then set `HISAB_SITE_URL` (app) and `HISAB_SITE_PATH` (site build).
 
 ---

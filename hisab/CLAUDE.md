@@ -92,7 +92,7 @@ The app is listed as **"Data Not Collected"** (App Store) and **"No data collect
 ## Store release (see docs/STORE_SUBMISSION.md, "Go-live runbook")
 
 - Waiting for Apple to approve FutureX's organization developer account; the owner will start TestFlight after that.
-- **Before the first upload, remind the owner to decide the permanent app ID** (bundle id / package name, never changeable after the first upload; proposed `com.futurexoman.hisab`). The current `com.hisab.accounting` is only a placeholder.
+- **Permanent app ID: `om.hisab.app`** (owner's decision, 29 Nov 2026; UAT `om.hisab.app.uat`, development `om.hisab.app.dev`). Never change it: after the first upload a different ID is a different app.
 - First release is iPhone only (`supportsTablet: false`).
 
 ## Never

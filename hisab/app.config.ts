@@ -11,7 +11,9 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 type Variant = 'development' | 'uat' | 'production';
 
 const VARIANT = (process.env.APP_VARIANT ?? 'development') as Variant;
-const BUNDLE_ID = process.env.HISAB_BUNDLE_ID ?? 'com.hisab.accounting';
+// Permanent app ID chosen by the owner on 29 Nov 2026 (same style as ATND's om.atnd.app). It can never change after the
+// first upload to the App Store or Google Play; HISAB_BUNDLE_ID exists only for local experiments.
+const BUNDLE_ID = process.env.HISAB_BUNDLE_ID ?? 'om.hisab.app';
 const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID;
 /** Only for hosted browser previews: a placeholder base path rewritten when the page loads. */
 const WEB_BASE = process.env.HISAB_WEB_BASE;
