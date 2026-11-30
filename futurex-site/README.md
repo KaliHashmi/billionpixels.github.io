@@ -37,6 +37,7 @@ Every animation turns off for visitors whose device asks for reduced motion. The
 `public/_headers` sets the security headers (content security policy, no framing, HTTPS only).
 
 Owner's decision (30 Nov 2026): no pause button on the moving hero background. Don't propose one again; visitors who turn on "reduce motion" already see it still.
+Owner's decision (30 Nov 2026): keep the design as it is. No new sections, photos, product screenshots or layout changes unless the owner asks.
 
 ## Before going live
 
