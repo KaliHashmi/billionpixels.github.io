@@ -25,24 +25,37 @@ function initialLang() {
   return typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('ar') ? 'ar' : 'en';
 }
 
-/** Runs `read` once now, then at most once per frame while the page scrolls or resizes. */
+// Everything that follows the scroll position shares one frame: all readers measure first, then any style
+// writes they returned run together, so the browser never has to lay the page out twice in one frame.
+const scrollReaders = new Set();
+let scrollFrame = 0;
+function runScrollReaders() {
+  scrollFrame = 0;
+  const writes = [...scrollReaders].map((read) => read());
+  writes.forEach((write) => write?.());
+}
+function onScrollOrResize() {
+  if (!scrollFrame) scrollFrame = requestAnimationFrame(runScrollReaders);
+}
+
+/** Runs `read` now and at most once per frame while the page scrolls or resizes. `read` may return a style write. */
 function useScrollRead(read) {
   useEffect(() => {
-    let raf = 0;
-    const run = () => {
-      raf = 0;
-      read();
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(run);
-    };
-    run();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    const write = read();
+    write?.();
+    if (scrollReaders.size === 0) {
+      window.addEventListener('scroll', onScrollOrResize, { passive: true });
+      window.addEventListener('resize', onScrollOrResize);
+    }
+    scrollReaders.add(read);
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      scrollReaders.delete(read);
+      if (scrollReaders.size === 0) {
+        cancelAnimationFrame(scrollFrame);
+        scrollFrame = 0;
+        window.removeEventListener('scroll', onScrollOrResize);
+        window.removeEventListener('resize', onScrollOrResize);
+      }
     };
     // `read` only touches refs and state setters, so one subscription for the life of the component is enough.
   }, []);
@@ -92,9 +105,7 @@ function Header({ t, onToggleLang }) {
   const bar = useRef(null);
   useScrollRead(() => {
     const y = window.scrollY;
-    setScrolled(y > 24);
     const max = document.documentElement.scrollHeight - window.innerHeight;
-    bar.current?.style.setProperty('--progress', max > 0 ? Math.min(1, y / max).toFixed(4) : '0');
     // The section being read is the last one whose top has passed 40% of the screen.
     const line = window.innerHeight * 0.4;
     let current = null;
@@ -102,7 +113,10 @@ function Header({ t, onToggleLang }) {
       const el = document.getElementById(id);
       if (el && el.getBoundingClientRect().top <= line) current = id;
     }
+    setScrolled(y > 24);
     setActive(current);
+    const progress = max > 0 ? Math.min(1, y / max).toFixed(4) : '0';
+    return () => bar.current?.style.setProperty('--progress', progress);
   });
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && setOpen(false);
@@ -113,7 +127,7 @@ function Header({ t, onToggleLang }) {
     <header className={`site-header${scrolled || open ? ' is-solid' : ''}`}>
       <div className="wrap header-row">
         <NavLink to="top" className="brand" onClick={() => setOpen(false)}>
-          <img src={logo} alt="FutureX Technical Solutions" width="200" height="27" />
+          <img src={logo} alt="FutureX Technical Solutions" width="200" height="27" translate="no" />
         </NavLink>
         <nav className={`nav${open ? ' is-open' : ''}`} aria-label={t.nav.menu} id="site-nav">
           {SECTIONS.map((id) => (
@@ -123,8 +137,9 @@ function Header({ t, onToggleLang }) {
           ))}
         </nav>
         <div className="header-actions">
-          <button type="button" className="lang" onClick={onToggleLang} aria-label={t.nav.langLabel} lang={t.dir === 'rtl' ? 'en' : 'ar'}>
-            {t.nav.lang}
+          {/* The spoken name is English on both pages; the visible word is in the language it switches to. */}
+          <button type="button" className="lang" onClick={onToggleLang} aria-label={t.nav.langLabel} lang="en">
+            <span lang={t.dir === 'rtl' ? 'en' : 'ar'}>{t.nav.lang}</span>
           </button>
           <NavLink to="contact" className="btn btn-small">
             {t.nav.cta}
@@ -286,7 +301,7 @@ function Products({ t }) {
                 <img src={ICONS[p.id]} alt="" width="64" height="64" className="product-icon" />
                 <span className="chip">{products.status}</span>
               </div>
-              <h3>
+              <h3 translate="no">
                 {p.name} {p.native !== p.name && <span className="native">{p.native}</span>}
               </h3>
               <p>{p.text}</p>
@@ -407,14 +422,14 @@ function Contact({ t }) {
         <div className="contact-grid">
           <div className="contact-item" data-reveal>
             <p className="label">{contact.email}</p>
-            <a className="value" href={`mailto:${CONTACT.email}`} dir="ltr">
+            <a className="value" href={`mailto:${CONTACT.email}`} dir="ltr" translate="no">
               {CONTACT.email}
             </a>
             <CopyButton text={CONTACT.email} t={t} />
           </div>
           <div className="contact-item" data-reveal="0.08">
             <p className="label">{contact.phone}</p>
-            <a className="value" href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} dir="ltr">
+            <a className="value" href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} dir="ltr" translate="no">
               {CONTACT.phone}
             </a>
             <CopyButton text={CONTACT.phone} t={t} />
@@ -442,7 +457,7 @@ function Footer({ t }) {
     <footer className="site-footer">
       <div className="wrap">
         <div className="footer-top">
-          <img src={logo} alt="FutureX Technical Solutions" width="170" height="23" className="footer-logo" />
+          <img src={logo} alt="FutureX Technical Solutions" width="170" height="23" className="footer-logo" translate="no" />
           <nav className="footer-nav" aria-label={t.nav.menu}>
             {SECTIONS.map((id) => (
               <NavLink key={id} to={id}>
@@ -484,7 +499,7 @@ function Page({ t, lang }) {
   const ref = useRef(null);
   useLayoutEffect(() => revealIn(ref.current), []);
   return (
-    <main ref={ref} lang={lang}>
+    <main ref={ref} lang={lang} id="content" tabIndex={-1}>
       <Hero t={t} lang={lang} />
       <Layers t={t} />
       <Products t={t} />
@@ -500,6 +515,13 @@ export default function App() {
   const t = CONTENT[lang];
 
   useEffect(() => startSmoothScroll(), []);
+
+  useEffect(() => {
+    const id = location.hash.slice(1);
+    if (!id || id === 'ar' || id === 'en' || !document.getElementById(id)) return;
+    // Wait for the fonts, so the section is where it will finally be, then jump there without the smooth glide.
+    (document.fonts?.ready ?? Promise.resolve()).then(() => requestAnimationFrame(() => goTo(id, { instant: true })));
+  }, []);
 
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -529,6 +551,9 @@ export default function App() {
 
   return (
     <>
+      <NavLink to="content" className="skip-link">
+        {t.nav.skip}
+      </NavLink>
       <Header t={t} onToggleLang={toggle} />
       <Page key={lang} t={t} lang={lang} />
       <Footer t={t} />

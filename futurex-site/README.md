@@ -10,6 +10,8 @@ The company website of FutureX Technical Solutions LLC (CR 1685674), in English 
 | `npm run dev` | Run the site locally while editing |
 | `npm run build` | Build the real site into `dist/` (for Cloudflare Pages) |
 | `npm run build:preview` | Build the private preview into `dist-preview/` (fonts and images inlined) |
+| `npm run verify` | Check the site builds, and test the impact script |
+| `npm run impact` | Before every push: which files the change touches (the `change-impact` skill). The site is one page, so a change in `src/` touches the whole page: check it in English and Arabic, on a phone and a laptop. |
 
 All words, in both languages, are in `src/i18n/content.js`. Keep English and Arabic in step, and keep claims factual: services offered, no invented clients, projects or numbers.
 

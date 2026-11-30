@@ -14,7 +14,7 @@ const en = {
     description:
       'FutureX Technical Solutions, Muscat: software applications, artificial intelligence, data centres and telecom infrastructure for organisations in Oman.',
   },
-  nav: { layers: 'What we do', products: 'Products', approach: 'How we work', company: 'Company', contact: 'Contact', cta: 'Talk to us', lang: 'العربية', langLabel: 'Read this site in Arabic', menu: 'Menu', close: 'Close' },
+  nav: { layers: 'What we do', products: 'Products', approach: 'How we work', company: 'Company', contact: 'Contact', cta: 'Talk to us', lang: 'العربية', langLabel: 'Read this site in Arabic', menu: 'Menu', close: 'Close', skip: 'Skip to content' },
   hero: {
     title: ['Four services.', 'One standard.'],
     lead: 'Software development, artificial intelligence, data centres and telecom infrastructure. FutureX Technical Solutions offers each as a separate service, so you hire us for exactly what your project needs.',
@@ -136,7 +136,7 @@ const ar = {
     title: 'فيوتشر اكس للحلول التقنية',
     description: 'فيوتشر اكس للحلول التقنية، مسقط: تطوير البرمجيات، والذكاء الاصطناعي، ومراكز البيانات، والبنية التحتية للاتصالات للمؤسسات في سلطنة عُمان.',
   },
-  nav: { layers: 'خدماتنا', products: 'منتجاتنا', approach: 'آلية العمل', company: 'الشركة', contact: 'تواصلوا معنا', cta: 'تحدّثوا معنا', lang: 'English', langLabel: 'Read this site in English', menu: 'القائمة', close: 'إغلاق' },
+  nav: { layers: 'خدماتنا', products: 'منتجاتنا', approach: 'آلية العمل', company: 'الشركة', contact: 'تواصلوا معنا', cta: 'تحدّثوا معنا', lang: 'English', langLabel: 'Read this site in English', menu: 'القائمة', close: 'إغلاق', skip: 'تخطَّ إلى المحتوى' },
   hero: {
     title: ['أربع خدمات.', 'بمعيار واحد.'],
     lead: 'تطوير البرمجيات، والذكاء الاصطناعي، ومراكز البيانات، والبنية التحتية للاتصالات. تقدّم فيوتشر اكس للحلول التقنية كلّاً منها خدمةً مستقلة، لتختاروا منها ما يحتاجه مشروعكم.',

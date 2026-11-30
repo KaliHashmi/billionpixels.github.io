@@ -65,11 +65,31 @@ h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 700; colo
 html[lang='ar'] h1, html[lang='ar'] h2, html[lang='ar'] h3 { font-family: var(--font-ar); letter-spacing: 0; }
 p { margin: 0; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
-section:focus { outline: none; }
+section:focus, main:focus { outline: none; }
 :focus-visible { outline: 2px solid var(--steel); outline-offset: 3px; border-radius: 4px; }
 ::selection { background: var(--white); color: var(--ink); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .mono { font-family: var(--font-mono); }
+/* Keyboard users can jump past the header; the link shows only while it has focus. */
+.skip-link {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  inset-inline-start: 16px;
+  z-index: 70;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible { transform: none; }
+/* Taps: no grey box over the rounded buttons on iPhone; a pressed control dims a little instead. No double-tap zoom delay. */
+a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+@media (hover: none) {
+  a:active, button:active { opacity: 0.75; }
+}
 
 .wrap {
   width: 100%;
@@ -222,8 +242,8 @@ html[dir='rtl'] .scroll-progress { transform-origin: right; }
   opacity: 0.85;
 }
 .lang:hover { opacity: 1; }
-.lang:lang(ar) { font-family: var(--font-ar); }
-.lang:lang(en) { font-family: var(--font-body); }
+.lang [lang='ar'] { font-family: var(--font-ar); }
+.lang [lang='en'] { font-family: var(--font-body); }
 .site-header .btn-small { background: var(--white); color: var(--ink); border-color: var(--white); }
 .menu-btn { display: none; }
 

@@ -8,7 +8,9 @@
     "dev": "vite",
     "build": "vite build",
     "build:preview": "vite build --mode preview --outDir dist-preview",
-    "serve": "vite preview"
+    "serve": "vite preview",
+    "impact": "node scripts/impact.mjs",
+    "verify": "vite build --outDir dist-verify --emptyOutDir && node --test scripts/impact.test.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "5.3.0",

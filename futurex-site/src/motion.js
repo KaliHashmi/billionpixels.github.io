@@ -31,16 +31,16 @@ export function startSmoothScroll() {
 const HEADER_OFFSET = -76;
 
 /** Scrolls to a section and moves keyboard focus there, without changing the address. */
-export function goTo(id) {
+export function goTo(id, { instant = false } = {}) {
   const el = id === 'top' ? document.body : document.getElementById(id);
   if (!el) return;
   // On phones the service drawing stays pinned under the header, so a service has to land below it.
   const pinned = el.classList?.contains('layer') && window.innerWidth <= 960 ? (document.querySelector('.layers-visual')?.offsetHeight ?? 0) : 0;
   const offset = HEADER_OFFSET - pinned;
-  if (lenis) lenis.scrollTo(id === 'top' ? 0 : el, { offset, duration: 1.4 });
+  if (lenis) lenis.scrollTo(id === 'top' ? 0 : el, instant ? { offset, immediate: true, force: true } : { offset, duration: 1.4 });
   else {
     const top = id === 'top' ? 0 : el.getBoundingClientRect().top + window.scrollY + offset;
-    window.scrollTo({ top, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    window.scrollTo({ top, behavior: instant || prefersReducedMotion() ? 'auto' : 'smooth' });
   }
   if (id !== 'top') el.focus?.({ preventScroll: true });
 }
