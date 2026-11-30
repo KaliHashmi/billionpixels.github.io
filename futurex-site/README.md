@@ -36,6 +36,8 @@ Every animation turns off for visitors whose device asks for reduced motion. The
 
 `public/_headers` sets the security headers (content security policy, no framing, HTTPS only).
 
+Owner's decision (30 Nov 2026): no pause button on the moving hero background. Don't propose one again; visitors who turn on "reduce motion" already see it still.
+
 ## Before going live
 
 - Remove the `robots` meta tag in `index.html`, the `X-Robots-Tag` line in `public/_headers`, and allow crawling in `public/robots.txt`. They keep the test site out of search engines.
