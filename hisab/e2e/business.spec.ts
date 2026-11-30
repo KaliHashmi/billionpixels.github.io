@@ -164,6 +164,9 @@ test('a backup restores the books after the company is deleted', async ({ page }
   const chooser = page.waitForEvent('filechooser');
   await page.getByText('Restore from Backup', { exact: true }).click();
   await (await chooser).setFiles(path);
+  // The confirmation names who the file lets sign in (a crafted backup could add a hidden administrator).
+  await expect(page.getByText('Administrators:').last()).toContainText('(admin)');
+  await page.getByText('Restore', { exact: true }).last().click();
   await expect(page.getByText('Backup Trading LLC')).toBeVisible(); // its sign-in screen
   await page.locator('input').nth(0).fill('admin');
   await page.locator('input').nth(1).fill(PASSWORD);

@@ -9,6 +9,7 @@ import { COUNTRIES } from '../domain/template';
 import { Settings } from '../domain/types';
 import { isValidISODate, today } from '../domain/utils';
 import { accountOptions, taxOptions, termOptions } from '../features/entities';
+import { restoreSummary } from '../features/restoreSummary';
 import { useT } from '../i18n';
 import { monthName } from '../i18n/translate';
 import { makeBackup, pickTextFile, readBackup, shareTextFile } from '../services/files';
@@ -46,7 +47,8 @@ export default function SettingsScreen() {
       const text = await pickTextFile(['application/json', '*/*']);
       if (!text) return;
       const state = migrate(readBackup(text));
-      if (await confirm(t('Restore backup'), t('Replace ALL current data with the backup of "{name}"? This cannot be undone.', { name: state.settings.companyName }), t('Restore'), true)) {
+      const question = t('Replace ALL current data with the backup of "{name}"? This cannot be undone.', { name: state.settings.companyName });
+      if (await confirm(t('Restore backup'), `${question}\n\n${restoreSummary(t, state, s)}`, t('Restore'), true)) {
         await replace(state);
         router.replace('/');
       }

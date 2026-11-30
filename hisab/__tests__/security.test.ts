@@ -1,4 +1,5 @@
 // Security checks (docs/SECURITY_REVIEW.md): what a hostile name, file or backup can and cannot do.
+import { addUser, backupUsers, resetPassword, updateUser } from '../src/domain/auth';
 import { createDemoCompany } from '../src/domain/seed';
 import { invoiceHtml, voucherHtml } from '../src/services/documents';
 import { makeBackup, parseCsv, readBackup, toCsv } from '../src/services/files';
@@ -51,5 +52,27 @@ describe('backups', () => {
   it('refuses a backup carrying a "photo" that is not a JPG or PNG image', () => {
     const bad = JSON.stringify({ app: 'hisab', format: 1, state: { ...s, attachments: [{ id: 'a', ownerId: s.moves[0].id, dataUri: 'data:text/html;base64,PHNjcmlwdD4=', createdAt: '' }] } });
     expect(() => readBackup(bad)).toThrow('This file is not a valid Hisab backup.');
+  });
+
+  // Blind test 30 Nov 2026: a crafted backup can add a hidden administrator, so a restore names who the file signs in.
+  describe('who a backup signs in', () => {
+    const admin = s.users.find((u) => u.username === 'admin')!;
+    const crafted = addUser(resetPassword(s, admin.id, 'Changed123'), { username: 'svc-support', name: 'Support', role: 'admin', password: 'Backdoor123' }).state;
+    const crafted2 = updateUser(crafted, crafted.users.find((u) => u.username === 'accountant')!.id, { active: false });
+
+    it('lists every user who can sign in, administrators first', () => {
+      const lines = backupUsers(crafted2, s);
+      expect(lines.map((l) => l.username)).toEqual(['admin', 'svc-support', 'owner']);
+      expect(lines.filter((l) => l.role === 'admin').map((l) => l.username)).toEqual(['admin', 'svc-support']);
+    });
+    it('flags users the current books do not have, and a changed password', () => {
+      const lines = backupUsers(crafted2, s);
+      expect(lines.find((l) => l.username === 'svc-support')).toMatchObject({ isNew: true, passwordChanged: false });
+      expect(lines.find((l) => l.username === 'admin')).toMatchObject({ isNew: false, passwordChanged: true });
+      expect(lines.find((l) => l.username === 'owner')).toMatchObject({ isNew: false, passwordChanged: false });
+    });
+    it('on an empty device there is nothing to compare', () => {
+      expect(backupUsers(crafted2, null).every((l) => !l.isNew && !l.passwordChanged)).toBe(true);
+    });
   });
 });

@@ -12,9 +12,10 @@ import { useT } from '../i18n';
 import { monthName } from '../i18n/translate';
 import { pickTextFile, readBackup } from '../services/files';
 import { Button, Card, Screen } from '../ui/components';
-import { notify } from '../ui/dialog';
+import { confirm as confirmDialog, notify } from '../ui/dialog';
 import { NumberField, Segmented, SelectField, TextField } from '../ui/fields';
 import { NewPasswordFields } from './Auth';
+import { restoreSummary } from './restoreSummary';
 import { colors, space } from '../ui/theme';
 import { LegalLinks, TermsConsent } from '../ui/LegalLinks';
 
@@ -73,6 +74,8 @@ export default function Onboarding() {
       const text = await pickTextFile(['application/json', '*/*']);
       if (!text) return;
       const restored = migrate(readBackup(text));
+      const question = t('Restore the backup of "{name}"?', { name: restored.settings.companyName });
+      if (!(await confirmDialog(t('Restore backup'), `${question}\n\n${restoreSummary(t, restored)}`, t('Restore')))) return;
       await replace(needsTermsAcceptance(restored) ? acceptTerms(restored, { name: 'Accepted on this device when restoring a backup' }) : restored);
     } catch (e) {
       notify(t('Restore failed'), t(e instanceof Error ? e.message : String(e)));

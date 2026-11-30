@@ -15,6 +15,37 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 
 export type RandomBytes = (n: number) => Uint8Array;
 
+export interface BackupUser {
+  name: string;
+  username: string;
+  role: UserRole;
+  /** Not in the books currently on this device. */
+  isNew: boolean;
+  /** In the current books too, but with a different password in the file. */
+  passwordChanged: boolean;
+}
+
+/**
+ * Who a backup file would let sign in, administrators first, compared with the books on this device (if any).
+ * A crafted backup can add a hidden administrator or change a password, so a restore names them before replacing the books.
+ */
+export function backupUsers(backup: AppState, current?: AppState | null): BackupUser[] {
+  const now = new Map((current?.users ?? []).map((u) => [u.username.toLowerCase(), u]));
+  return backup.users
+    .filter((u) => u.active)
+    .map((u) => {
+      const mine = now.get(u.username.toLowerCase());
+      return {
+        name: u.name,
+        username: u.username,
+        role: u.role,
+        isNew: !!current && !mine,
+        passwordChanged: !!mine && (mine.salt !== u.salt || mine.passwordHash !== u.passwordHash),
+      };
+    })
+    .sort((a, b) => Number(b.role === 'admin') - Number(a.role === 'admin'));
+}
+
 /** Fallback for tests; the app passes a cryptographically secure generator. */
 const insecureRandom: RandomBytes = (n) => Uint8Array.from({ length: n }, () => Math.floor(Math.random() * 256));
 
