@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import {
   ActivityIndicator,
+  GestureResponderEvent,
   Pressable,
   ScrollView,
   ScrollViewProps,
@@ -165,6 +166,18 @@ export function Badge({ label, tone }: { label: string; tone: string }) {
   );
 }
 
+// The second half of a double tap must not open something by accident: after a tap, a button that has just
+// appeared under the same finger (Confirm → Register Payment, or the next screen's buttons) ignores a tap on the
+// same spot for a moment. Buttons that were already on screen, and taps anywhere else, are not affected.
+const GHOST_TAP_MS = 400;
+const GHOST_TAP_PX = 30;
+let lastPress = { at: 0, x: 0, y: 0 };
+
+/** Typing in a field means the next tap is deliberate, not the second half of a double tap. */
+export function releaseTapGuard() {
+  lastPress.at = 0;
+}
+
 export function Button({
   title,
   onPress,
@@ -187,12 +200,21 @@ export function Button({
 }) {
   const bg = variant === 'primary' ? colors.primary : variant === 'danger' ? colors.danger : variant === 'secondary' ? '#fff' : 'transparent';
   const fg = variant === 'primary' || variant === 'danger' ? '#fff' : colors.primary;
+  const [shownAt] = React.useState(() => Date.now());
+  const press = (e: GestureResponderEvent) => {
+    const at = Date.now();
+    const { pageX: x = 0, pageY: y = 0 } = e.nativeEvent ?? {};
+    const sameSpot = Math.abs(x - lastPress.x) < GHOST_TAP_PX && Math.abs(y - lastPress.y) < GHOST_TAP_PX;
+    if (shownAt >= lastPress.at && at - lastPress.at < GHOST_TAP_MS && sameSpot) return;
+    lastPress = { at, x, y };
+    onPress();
+  };
   return (
     <Pressable
       accessibilityRole="button"
       testID={testID}
       disabled={disabled}
-      onPress={onPress}
+      onPress={press}
       style={({ pressed }) => [
         styles.button,
         small && styles.buttonSmall,
@@ -267,7 +289,10 @@ export function SearchBar({ value, onChangeText, placeholder }: { value: string;
       <TextInput
         aria-label={placeholder ?? t('Search…')}
         value={value}
-        onChangeText={onChangeText}
+        onChangeText={(v) => {
+          releaseTapGuard();
+          onChangeText(v);
+        }}
         placeholder={placeholder ?? t('Search…')}
         placeholderTextColor={colors.muted}
         style={styles.searchInput}

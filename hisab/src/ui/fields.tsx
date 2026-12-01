@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { addDays, isValidISODate, today } from '../domain/utils';
 import { matchesSearch } from './search';
 import { useT } from '../i18n';
-import { IconButton, IconName, SearchBar } from './components';
+import { IconButton, IconName, releaseTapGuard, SearchBar } from './components';
 import { colors, space } from './theme';
 
 function FieldLabel({ label, required }: { label: string; required?: boolean }) {
@@ -49,7 +49,10 @@ export function TextField({
       <TextInput
         aria-label={label}
         value={value}
-        onChangeText={onChange}
+        onChangeText={(v) => {
+          releaseTapGuard();
+          onChange(v);
+        }}
         placeholder={placeholder}
         placeholderTextColor={colors.muted}
         multiline={multiline}
@@ -97,6 +100,7 @@ export function NumberField({
         value={text}
         editable={editable}
         onChangeText={(t) => {
+          releaseTapGuard();
           setText(t);
           const n = Number(t.replace(',', '.'));
           if (!Number.isNaN(n)) onChange(n);
@@ -130,7 +134,10 @@ export function DateField({ label, value, onChange, required, editable = true }:
           aria-label={label}
           value={text}
           editable={editable}
-          onChangeText={set}
+          onChangeText={(v) => {
+            releaseTapGuard();
+            set(v);
+          }}
           placeholder="YYYY-MM-DD"
           placeholderTextColor={colors.muted}
           style={[s.input, { flex: 1, minWidth: 0 }, !valid && { borderColor: colors.danger }, !editable && s.readonly]}

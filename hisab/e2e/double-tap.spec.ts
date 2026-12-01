@@ -56,6 +56,9 @@ test('a double tap on Confirm records one invoice, one payment, one credit note 
   await page.getByLabel('Unit Price').last().fill('100');
   await doubleTap(page, page.getByText('Confirm', { exact: true }).first());
   expect(await books(page), 'after confirming the invoice').toMatchObject({ invoices: 1, payments: 0 });
+  // "Register Payment" appears where "Confirm" was; the second tap must not open it.
+  await expect(page.getByText(/^INV\/\d{4}\/00001$/).first()).toBeVisible();
+  await expect(page).not.toHaveURL(/\/payments\/new/);
 
   await page.goto('/moves?type=out_invoice');
   await page.getByText(/^INV\/\d{4}\/00001$/).first().click();
