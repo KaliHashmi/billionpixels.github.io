@@ -19,7 +19,7 @@ When the organization account is approved, in this order:
 2. Link Hisab to the Expo account (`eas init`), set `EAS_PROJECT_ID`, and the Apple team in EAS.
 3. Bump the version if needed, move the CHANGELOG "Unreleased" section to 1.0.0, run `npm run verify`, `npm run test:e2e`, `npm run test:e2e:prod`, `npm run test:perf`.
 4. `npm run build:prod` (with the owner's approval), then `npm run submit:prod` to App Store Connect: the build goes to **TestFlight** (internal testers, no review needed).
-5. The owner tests on a real iPhone in English and Arabic: the remove-line bin buttons, VoiceOver reading the Arabic button names, Face ID, receipt photos, PDF sharing. Replace the draft screenshots with real ones from that iPhone.
+5. The owner tests on a real iPhone in English and Arabic: the remove-line bin buttons, VoiceOver reading the Arabic button names, Face ID, receipt photos, PDF sharing, and a quick double tap on Confirm (an invoice and a payment: one document each, and the second tap does not open Register Payment; `e2e/double-tap.spec.ts` covers this on the web). Replace the draft screenshots with real ones from that iPhone.
 6. App Store Connect: paste the texts, the answers in section 1 and the review notes; submit for review.
 
 ## 0. Before either store
