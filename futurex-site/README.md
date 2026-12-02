@@ -57,5 +57,5 @@ Owner's decision (30 Nov 2026): keep the design as it is. No new sections, photo
 - Done: search engines allowed (no `robots` meta tag, no `X-Robots-Tag`, `robots.txt` allows all), `SITE_URL` is
   futurexoman.com by default, canonical link added. Owner's decision: public on Google.
 - Still for the owner: add the business activities (telecom, data centres, software, AI) to the Commercial Registration; it currently lists no licensed activities.
-- Connect the company domain in Cloudflare Pages, and set `SITE_URL` to it in the build settings so link previews point at the real address.
+- Done: futurexoman.com and www.futurexoman.com are custom domains of the `futurexoman` Pages project (proxied CNAMEs to futurexoman.pages.dev). First upload 2 Dec 2026.
 - Run the `legal-launch-checklist` and `security-launch-checklist` skills.
