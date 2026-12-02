@@ -27,7 +27,7 @@ When the organization account is approved, in this order:
 - [ ] `npm run verify` is green on the release commit.
 - [ ] The UAT build was tested on a real iPhone and a real Android phone, in English and Arabic, as admin, accountant and viewer.
 - [ ] The public pages are live and open without signing in:
-  - Privacy policy: `https://kalihashmi.github.io/billionpixels.github.io/hisab/privacy/`
+  - Privacy policy: `https://futurexoman.com/hisab/privacy/`
   - Delete data: `…/hisab/delete-data/`
   - Support: `…/hisab/support/`
   - Terms of Use: `…/hisab/terms/`. In App Store Connect, set it as the custom licence agreement (EULA), or keep Apple's standard EULA and link the terms in the description.

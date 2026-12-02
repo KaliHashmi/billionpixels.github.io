@@ -23,12 +23,15 @@ guard = '<script>if (!/\\/hisab-(uat|app)(\\/|$)/.test(location.pathname)) docum
 open(os.path.join(out, '404.html'), 'w', encoding='utf-8').write(HEAD + guard + app + '</body></html>')
 
 # Public pages the stores link to: /hisab/, /hisab/terms/, /hisab/privacy/, /hisab/delete-data/, /hisab/support/, /hisab/licenses/.
-SITE_PATH = os.environ.get('HISAB_SITE_PATH', '/billionpixels.github.io/hisab')
+# They are served from the company domain (Cloudflare, with the FutureX website) and written to <out>-pages/hisab/.
+# The old GitHub Pages addresses under <out>/hisab/ only forward there, so links already shared keep working.
+SITE_ORIGIN = os.environ.get('HISAB_SITE_ORIGIN', 'https://futurexoman.com')
+SITE_PATH = os.environ.get('HISAB_SITE_PATH', '/hisab')
 # FutureX Technical Solutions' support address, the same for every app we publish.
 CONTACT = os.environ.get('HISAB_CONTACT_EMAIL', 'futurex.om@outlook.com')
 CR = os.environ.get('HISAB_CR_NUMBER', '1685674')  # FutureX Technical Solutions' Commercial Registration number.
 # Keep in step with TERMS_VERSION in src/domain/legal.ts: a new date makes the app ask for acceptance again.
-EFFECTIVE, EFFECTIVE_AR = '8 November 2026', '٨ نوفمبر ٢٠٢٦'
+EFFECTIVE, EFFECTIVE_AR = '2 December 2026', '٢ ديسمبر ٢٠٢٦'
 mail = f'<a href="mailto:{html.escape(CONTACT)}">{html.escape(CONTACT)}</a>' if CONTACT else ''
 values = {
     'BASE': SITE_PATH, 'EFFECTIVE_DATE': EFFECTIVE, 'EFFECTIVE_DATE_AR': EFFECTIVE_AR,
@@ -70,6 +73,9 @@ def licenses_page(app_dir):
     return '\n'.join(body + ['</section>'])
 
 site = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'site')
+github = out
+out = out.rstrip('/') + '-pages'
+shutil.rmtree(out, ignore_errors=True)
 os.makedirs(os.path.join(out, 'hisab'))
 shutil.copy(os.path.join(site, 'site.css'), os.path.join(out, 'hisab', 'site.css'))
 pages = {name: open(os.path.join(site, name + '.html'), encoding='utf-8').read() for name in ('index', 'terms', 'privacy', 'delete-data', 'support')}
@@ -86,4 +92,16 @@ for name, body in pages.items():
     open(os.path.join(dest, 'index.html'), 'w', encoding='utf-8').write(page)
 for name in ('terms', 'privacy', 'support'):
     assert '{{' not in open(os.path.join(out, 'hisab', name, 'index.html'), encoding='utf-8').read(), name
-print(sorted(os.listdir(out)))
+
+# GitHub Pages cannot send a server redirect: each old page forwards at once and names the new address as canonical.
+for name in pages:
+    path = '/' if name == 'index' else f'/{name}/'
+    url = html.escape(SITE_ORIGIN + SITE_PATH + path)
+    dest = os.path.join(github, 'hisab') if name == 'index' else os.path.join(github, 'hisab', name)
+    os.makedirs(dest, exist_ok=True)
+    open(os.path.join(dest, 'index.html'), 'w', encoding='utf-8').write(
+        f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+        f'<title>Hisab</title><link rel="canonical" href="{url}"><meta name="robots" content="noindex, follow">'
+        f'<meta http-equiv="refresh" content="0; url={url}"></head>'
+        f'<body><p>This page has moved to <a href="{url}">{url}</a>.<br><span lang="ar" dir="rtl">انتقلت هذه الصفحة إلى <a href="{url}">العنوان الجديد</a>.</span></p></body></html>')
+print(sorted(os.listdir(github)), sorted(os.listdir(os.path.join(out, 'hisab'))))

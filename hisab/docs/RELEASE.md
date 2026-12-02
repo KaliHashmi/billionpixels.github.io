@@ -36,17 +36,22 @@ The variant comes from `APP_VARIANT`, which the EAS profiles in `eas.json` set.
 
 Builds can also run from GitHub: **Actions → Hisab → Run workflow** (choose `uat` or `production`, optionally *submit*). This needs the `EXPO_TOKEN` secret and the `EAS_PROJECT_ID` variable.
 
-## Web previews and public pages (GitHub Pages)
+## Web previews (GitHub Pages) and public pages (futurexoman.com)
 
 ```bash
-npm run build:web   # writes web-site/ (support email futurex.om@outlook.com is the default)
+npm run build:web   # writes web-site/ and web-pages/ (support email futurex.om@outlook.com is the default)
 ```
 
-Copy the contents of `web-site/` to the root of the `main` branch and push. Pages serves:
+Copy the contents of `web-site/` to the root of the `main` branch and push. GitHub Pages serves:
 
 - `/hisab-uat/` and `/hisab-app/`: the browser versions of the app.
-- `/hisab/`, `/hisab/privacy/`, `/hisab/delete-data/`, `/hisab/support/`: the pages the stores link to.
+- `/hisab/…`: the old public-page addresses, which forward to futurexoman.com/hisab/.
 - `/404.html`: boots the app when a deep link is reloaded.
+
+`web-pages/hisab/` holds the pages the app and the stores link to, served by Cloudflare at
+`https://futurexoman.com/hisab/` (home, `terms/`, `privacy/`, `delete-data/`, `support/`, `licenses/`). They are uploaded
+together with the FutureX website: see "Hosting" in `futurex-site/README.md`. Publish them before a build that links to
+them reaches testers or the stores.
 
 The script URL carries a content hash (`hisab.js?v=…`), so testers always load the latest build.
 

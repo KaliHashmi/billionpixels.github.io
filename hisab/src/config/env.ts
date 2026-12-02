@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 export type AppVariant = 'development' | 'uat' | 'production';
 
 /** Public website with the privacy policy, data deletion and support pages (change it when the app gets its own domain). */
-const SITE = ((Constants.expoConfig?.extra as { siteUrl?: string } | undefined)?.siteUrl ?? 'https://kalihashmi.github.io/billionpixels.github.io/hisab').replace(/\/$/, '');
+const SITE = ((Constants.expoConfig?.extra as { siteUrl?: string } | undefined)?.siteUrl ?? 'https://futurexoman.com/hisab').replace(/\/$/, '');
 
 const variant = ((Constants.expoConfig?.extra as { appVariant?: string } | undefined)?.appVariant ?? 'development') as AppVariant;
 

@@ -4,12 +4,13 @@ import { expectNoErrors, loadDemo, watchErrors } from './helpers';
 test('terms, privacy policy and support links open the public pages in a new tab', async ({ page, context }) => {
   const errors = watchErrors(page);
   const opened: string[] = [];
-  await context.route('https://kalihashmi.github.io/**', (route) => {
+  await context.route('https://futurexoman.com/**', (route) => {
     opened.push(route.request().url());
     return route.fulfill({ body: 'ok' });
   });
   await page.goto('/');
-  for (const [label, path] of [['Terms of Use', '/hisab/terms/'], ['Privacy Policy', '/hisab/privacy/'], ['Support', '/hisab/support/']] as const) {
+  // The public pages live on the company domain (moved from GitHub Pages on 2 Dec 2026).
+  for (const [label, path] of [['Terms of Use', 'https://futurexoman.com/hisab/terms/'], ['Privacy Policy', 'https://futurexoman.com/hisab/privacy/'], ['Support', 'https://futurexoman.com/hisab/support/']] as const) {
     const popup = context.waitForEvent('page');
     await page.getByText(label, { exact: true }).last().click();
     await (await popup).close();

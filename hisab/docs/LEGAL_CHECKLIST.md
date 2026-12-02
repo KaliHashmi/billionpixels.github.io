@@ -8,7 +8,7 @@ Hisab keeps all books on the device. It has no server, no accounts held by us, n
 
 | # | Item | Status | Evidence / what was done |
 |---|---|---|---|
-| 1 | Privacy policy | Done | `site/privacy.html`, linked before sign-in (`LegalLinks`), on the store listing and in Settings › About. Now names the publisher, the cookies position, GitHub Pages hosting and "no AI training" |
+| 1 | Privacy policy | Done | `site/privacy.html`, linked before sign-in (`LegalLinks`), on the store listing and in Settings › About. Now names the publisher, the cookies position, the hosts (Cloudflare for these pages on futurexoman.com, GitHub Pages for the web version; updated 2 Dec 2026, TERMS_VERSION 2026-12-02) and "no AI training" |
 | 2 | Terms of use | **Fixed** | New `site/terms.html` (bilingual). Covers the publisher, licence, tax responsibility (not OTA-approved, not a Fawtara provider), price and auto-renewal, refunds, no uptime promise, liability, Omani law and Muscat courts |
 | 3 | Accept checkbox | **Fixed** | `TermsConsent` on the welcome screen. Create Company, Restore and Load Demo are blocked until it is ticked (`e2e/terms.spec.ts`, English and Arabic) |
 | 4 | Record acceptance | **Fixed** | `src/domain/legal.ts` stores the version, time and who accepted, and writes an audit-log entry. Settings › About shows it. A new `TERMS_VERSION` asks the administrator again (`TermsGateScreen`). Tested in `__tests__/legal.test.ts` |
@@ -19,8 +19,8 @@ Hisab keeps all books on the device. It has no server, no accounts held by us, n
 | 9 | Data minimisation | Done | Only the accounting data the user enters. Permissions: biometrics (optional), the file picker, and the camera and photo library for receipt photos (asked only when the user takes or chooses a photo; microphone disabled). Photos are reduced to 1600 px and stay on the device. Only accounting documents are kept: every scan, upload and photo is read on the device and refused unless it shows an amount and an accounting sign (a text check, not an image classifier; an administrator may attach an unreadable receipt, recorded in the audit log) |
 | 10 | SDK and tracking audit | Done | No analytics, crash or ads SDKs. Dependencies in `package.json`; store labels say "Data not collected". Document scanning uses pdf.js and Tesseract (Apache-2.0) bundled in the app (`assets/ocr/`, copied by `scripts/vendor-ocr.mjs`) and run on the device: no CDN, no network call |
 | 11 | Trackers before consent / cookie banner | N/A | No cookies or trackers. Web local storage is strictly necessary, so no banner is needed (stated in the privacy policy) |
-| 12 | Data processing agreements | N/A | No processor handles user data. GitHub Pages only serves the files (its own terms apply) |
-| 13 | Sub-processors list | Done | Privacy policy states that there are none, and names GitHub Pages as host |
+| 12 | Data processing agreements | N/A | No processor handles user data. Cloudflare and GitHub Pages only serve the files (their own terms apply); no analytics turned on |
+| 13 | Sub-processors list | Done | Privacy policy states that there are none, and names Cloudflare and GitHub Pages as hosts |
 | 14 | No AI training | Done | No AI service in the app (document text recognition runs on the device); the privacy policy says data is never used to train AI |
 | 15 | Children | Done | Terms: 18+, business tool. Privacy §8: not directed at children |
 | 16 | Refund policy | Done | Terms §7: the app is free; future purchases are refunded through Apple and Google, without affecting Omani consumer rights |

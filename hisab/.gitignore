@@ -41,6 +41,7 @@ yarn-error.*
 /ios
 /android
 web-site/
+web-pages/
 
 # end-to-end tests
 /playwright-report/

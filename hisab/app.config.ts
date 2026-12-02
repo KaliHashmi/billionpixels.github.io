@@ -18,7 +18,7 @@ const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID;
 /** Only for hosted browser previews: a placeholder base path rewritten when the page loads. */
 const WEB_BASE = process.env.HISAB_WEB_BASE;
 /** Hosts the privacy policy, data deletion and support pages linked from the app and the store listings. */
-const SITE_URL = process.env.HISAB_SITE_URL ?? 'https://kalihashmi.github.io/billionpixels.github.io/hisab';
+const SITE_URL = process.env.HISAB_SITE_URL ?? 'https://futurexoman.com/hisab'; // the company domain since 2 Dec 2026
 
 const VARIANTS: Record<Variant, { name: string; suffix: string; scheme: string }> = {
   development: { name: 'Hisab (Dev)', suffix: '.dev', scheme: 'hisab-dev' },

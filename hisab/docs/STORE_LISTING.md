@@ -6,10 +6,10 @@ Seller / developer: **FutureX Technical Solutions LLC** (فيوتشر اكس ل�
 
 Links (the same on both stores):
 
-- Privacy policy: https://kalihashmi.github.io/billionpixels.github.io/hisab/privacy/
-- Support / marketing URL: https://kalihashmi.github.io/billionpixels.github.io/hisab/support/
-- Delete data (Google Play): https://kalihashmi.github.io/billionpixels.github.io/hisab/delete-data/
-- Terms of Use: https://kalihashmi.github.io/billionpixels.github.io/hisab/terms/
+- Privacy policy: https://futurexoman.com/hisab/privacy/
+- Support / marketing URL: https://futurexoman.com/hisab/support/
+- Delete data (Google Play): https://futurexoman.com/hisab/delete-data/
+- Terms of Use: https://futurexoman.com/hisab/terms/
 
 Change them in both stores if the pages move to futurexoman.com.
 

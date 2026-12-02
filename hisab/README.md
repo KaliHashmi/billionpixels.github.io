@@ -97,7 +97,7 @@ Translations live in `src/i18n/ar.ts` (keys are the English text). Switching to 
 | [CLAUDE.md](CLAUDE.md) | Rules for AI-assisted development, including store and legal guardrails |
 | [CHANGELOG.md](CHANGELOG.md) | Release history |
 
-Public pages (linked from the app and the store listings): [privacy policy](https://kalihashmi.github.io/billionpixels.github.io/hisab/privacy/), [delete your data](https://kalihashmi.github.io/billionpixels.github.io/hisab/delete-data/), [support](https://kalihashmi.github.io/billionpixels.github.io/hisab/support/). Sources are in `site/`.
+Public pages (linked from the app and the store listings): [privacy policy](https://futurexoman.com/hisab/privacy/), [delete your data](https://futurexoman.com/hisab/delete-data/), [support](https://futurexoman.com/hisab/support/). Sources are in `site/`.
 
 ## Known limitations / next steps
 
