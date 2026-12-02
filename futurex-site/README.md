@@ -53,6 +53,7 @@ branch, and the owner approves every publish in chat.
 `public/_headers` sets the security headers (content security policy, no framing, HTTPS only).
 
 Owner's decision (30 Nov 2026): no pause button on the moving hero background. Don't propose one again; visitors who turn on "reduce motion" already see it still.
+Owner's decision (2 Dec 2026): leave futurexoman.pages.dev as it is (no redirect, no Access lock); the canonical link names futurexoman.com. Don't propose it again.
 Owner's decision (30 Nov 2026): keep the design as it is. No new sections, photos, product screenshots or layout changes unless the owner asks.
 
 ## Launch (2 Dec 2026)
