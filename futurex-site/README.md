@@ -34,6 +34,10 @@ Every animation turns off for visitors whose device asks for reduced motion. The
 
 Domain: **futurexoman.com**, bought on Cloudflare Registrar on 2 Dec 2026 in the company's name (auto-renew on).
 
+Email: **info@futurexoman.com** forwards to futurex.om@outlook.com (Cloudflare Email Routing, set up 2 Dec 2026; MX, SPF and
+DKIM records in the zone). It can only receive: replies still go out from futurex.om@outlook.com. Sending from the
+domain needs a mail service (Microsoft 365, Google Workspace or Zoho) later. Other addresses are dropped.
+
 Publishing is done from a Claude session with direct upload, not a Git connection: the site's code lives on the working
 branch, and the owner approves every publish in chat.
 - API token (owner's Cloudflare account, 1 year): **Pages Write** (account) and **DNS Write** (futurexoman.com only).
