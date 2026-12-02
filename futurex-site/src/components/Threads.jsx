@@ -425,9 +425,25 @@ const Threads = ({
       gl.bindVertexArray(null);
     };
 
+    // While the page scrolls, the threads wait and the scroll gets the whole frame; they carry on from where they were.
+    let scrollingUntil = 0;
+    const onScroll = () => {
+      scrollingUntil = performance.now() + 150;
+    };
+
     const frame = now => {
       raf = 0;
       if (!alive || !visible || document.hidden) return;
+      if (now < scrollingUntil) {
+        last = 0;
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      // On 120 Hz and faster screens the slow drift is drawn at most about 80 times a second; scrolling keeps the full rate.
+      if (last && now - last < 12) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const s = settingsRef.current;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
@@ -495,6 +511,7 @@ const Threads = ({
       }
     });
     intersection.observe(container);
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     document.documentElement.addEventListener('pointerleave', onPointerLeave);
     document.addEventListener('visibilitychange', onVisibility);
@@ -511,6 +528,7 @@ const Threads = ({
       wakeRef.current = null;
       resizeObserver.disconnect();
       intersection.disconnect();
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('pointermove', onPointerMove);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
       document.removeEventListener('visibilitychange', onVisibility);
