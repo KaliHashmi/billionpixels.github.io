@@ -2,3 +2,4 @@ node_modules/
 dist/
 dist-preview/
 dist-verify/
+public/licenses.txt

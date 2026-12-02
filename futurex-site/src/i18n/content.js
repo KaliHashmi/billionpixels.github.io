@@ -127,7 +127,7 @@ const en = {
     copy: 'Copy',
     copied: 'Copied',
   },
-  footer: { rights: '© 2026 FutureX Technical Solutions LLC', place: 'Muscat, Sultanate of Oman', privacy: 'This website uses no cookies and no tracking.', top: 'Back to top', privacyLink: 'Privacy and cookies', legalLink: 'Company information', legalNav: 'Legal' },
+  footer: { rights: '© 2026 FutureX Technical Solutions LLC', place: 'Muscat, Sultanate of Oman', privacy: 'This website uses no cookies and no tracking.', top: 'Back to top', privacyLink: 'Privacy and cookies', termsLink: 'Terms of use', legalLink: 'Company information', legalNav: 'Legal' },
 };
 
 const ar = {
@@ -248,7 +248,7 @@ const ar = {
     copy: 'نسخ',
     copied: 'تم النسخ',
   },
-  footer: { rights: '© ٢٠٢٦ فيوتشر اكس للحلول التقنية ش.م.م', place: 'مسقط، سلطنة عُمان', privacy: 'هذا الموقع لا يستخدم ملفات تعريف الارتباط ولا يتتبّع زوّاره.', top: 'العودة إلى الأعلى', privacyLink: 'الخصوصية وملفات تعريف الارتباط', legalLink: 'معلومات الشركة', legalNav: 'معلومات قانونية' },
+  footer: { rights: '© ٢٠٢٦ فيوتشر اكس للحلول التقنية ش.م.م', place: 'مسقط، سلطنة عُمان', privacy: 'هذا الموقع لا يستخدم ملفات تعريف الارتباط ولا يتتبّع زوّاره.', top: 'العودة إلى الأعلى', privacyLink: 'الخصوصية وملفات تعريف الارتباط', termsLink: 'شروط الاستخدام', legalLink: 'معلومات الشركة', legalNav: 'معلومات قانونية' },
 };
 
 export const CONTENT = { en, ar };

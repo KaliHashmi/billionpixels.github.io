@@ -11,8 +11,8 @@ export default defineConfig(({ mode }) => ({
   base: './',
   plugins: [react(), { name: 'site-url', transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', SITE_URL) }],
   build: {
-    // The home page plus the two legal pages, each at its own address (/privacy/, /legal/).
-    rollupOptions: { input: { main: 'index.html', privacy: 'privacy/index.html', legal: 'legal/index.html' } },
+    // The home page plus the legal pages, each at its own address (/privacy/, /terms/, /legal/).
+    rollupOptions: { input: { main: 'index.html', privacy: 'privacy/index.html', terms: 'terms/index.html', legal: 'legal/index.html' } },
     assetsInlineLimit: mode === 'preview' ? 50_000_000 : 4096,
     cssCodeSplit: false,
     sourcemap: false,
