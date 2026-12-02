@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ATND — Privacy Policy</title>
+<meta name="description" content="How the ATND attendance and HR application handles personal data, written to meet Oman's Personal Data Protection Law (Royal Decree 6/2022)."/>
+<link rel="icon" href="/atnd/icon.png"/>
+<!--
+  Served as a static file so that it is reachable without signing in, without
+  JavaScript, and without the app bundle loading — which is what the App Store
+  listing and the PDPL transparency duty both require.
+
+  Served at futurexoman.com/atnd/ with the FutureX website (site/atnd/ in
+  this repository). No external fonts or scripts: a privacy policy that fails
+  to render is worse than a plain one.
+-->
+<style>
+  :root {
+    --cyan:#34DBE7; --blue:#3699EA; --indigo:#5847CE;
+    --ink:#3F3F46; --muted:#66666E; --border:#E2E2E6;
+    --card:#F8FAFC;
+  }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body {
+    margin:0; background:#fff; color:var(--ink);
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size:16px; line-height:1.65;
+  }
+  header {
+    /* The tint keeps white text at AA contrast (about 5:1) even over the light cyan. */
+    background:linear-gradient(rgba(10,20,60,.5),rgba(10,20,60,.5)),linear-gradient(135deg,#34DBE7 0%,#22BEDF 25%,#3699EA 50%,#4772E0 75%,#5847CE 100%);
+    color:#fff; padding:40px 20px 34px;
+  }
+  .wrap { max-width:760px; margin:0 auto; padding:0 20px; }
+  header .wrap { padding:0; }
+  .brand { display:flex; align-items:center; gap:14px; margin-bottom:22px; }
+  .brand img { width:46px; height:46px; border-radius:11px; display:block; }
+  .brand .name { font-size:19px; font-weight:700; letter-spacing:.5px; }
+  .brand .sub { font-size:13px; opacity:.85; }
+  header h1 { margin:0 0 10px; font-size:30px; line-height:1.2; font-weight:700; }
+  header p { margin:0; font-size:15px; opacity:.92; }
+  .lang { margin-top:24px; display:flex; flex-wrap:wrap; gap:10px; }
+  .lang a {
+    display:inline-block; color:#fff; text-decoration:none;
+    border:1px solid rgba(255,255,255,.55); border-radius:999px;
+    padding:7px 16px; font-size:14px; white-space:nowrap;
+  }
+  /* The link to the ATND home page, which lists the other pages. The app is
+     on its own site, so the phone's or the browser's back returns to it. */
+  .lang a.back { background:rgba(255,255,255,.18); border-color:rgba(255,255,255,.75); }
+  main { padding:34px 0 60px; }
+  h2 {
+    font-size:20px; line-height:1.3; margin:38px 0 12px;
+    padding-top:22px; border-top:1px solid var(--border); color:#2A2A30;
+  }
+  h2:first-of-type { border-top:0; padding-top:0; margin-top:0; }
+  h3 { font-size:16px; margin:22px 0 6px; color:#2A2A30; }
+  p { margin:0 0 14px; }
+  ul { margin:0 0 14px; padding-left:22px; }
+  li { margin-bottom:7px; }
+  strong { color:#2A2A30; }
+  a { color:#1A63B0; } /* the brand blue is 3:1 on white; this is 6:1 (WCAG AA) */
+  .card {
+    background:var(--card); border:1px solid #E6EBF0; border-radius:8px;
+    padding:18px 20px; margin:0 0 18px;
+  }
+  .card p:last-child, .card ul:last-child { margin-bottom:0; }
+  .card h3:first-child { margin-top:0; }
+  .lede { font-size:17px; color:#4A4A52; }
+  table { width:100%; border-collapse:collapse; margin:0 0 18px; font-size:15px; }
+  th, td { text-align:left; vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--border); }
+  th { background:var(--card); font-weight:700; color:#2A2A30; width:34%; }
+  footer {
+    border-top:1px solid var(--border); padding:26px 0 50px;
+    font-size:14px; color:var(--muted);
+  }
+  @media (max-width:560px) {
+    header { padding:28px 16px 26px; }
+    header h1 { font-size:24px; }
+    .wrap { padding:0 16px; }
+    th, td { display:block; width:auto; border-bottom:0; padding:6px 0; }
+    th { background:none; padding-top:12px; }
+    td { border-bottom:1px solid var(--border); padding-bottom:12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <img src="/atnd/icon.png" alt="ATND"/>
+      <div>
+        <div class="name">ATND</div>
+        <div class="sub">Attendance &amp; HR</div>
+      </div>
+    </div>
+    <h1>Privacy Policy</h1>
+    <p>Version 1.5 &middot; Effective 2 December 2026</p>
+    <div class="lang">
+      <a class="back" href="/atnd/">&larr; ATND</a>
+      <a href="/atnd/privacy/ar/" dir="rtl">اقرأ بالعربية</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <p class="lede">ATND is an attendance and HR application used by employees of the company that provides it to them. This policy explains what personal data the application holds, why, who can see it, where it is kept, and the rights you have over it under the Personal Data Protection Law of the Sultanate of Oman (Royal Decree 6/2022) and its Executive Regulations (Ministerial Decision 34/2024).</p>
+
+  <h2>1. Who is responsible for your data</h2>
+
+  <p>Two organisations are involved, and the distinction matters because it decides who you ask for what.</p>
+
+  <table>
+    <tr>
+      <th>Your employer<br/><span style="font-weight:400;color:#66666E">Data controller</span></th>
+      <td>The company that gave you your ATND account decides what is recorded about you, who inside the company may see it, and how long it is kept. Requests about your own data go to them first — normally through your HR department. They hold the database their company's data lives in.</td>
+    </tr>
+    <tr>
+      <th>FutureX Technical Solutions<br/><span style="font-weight:400;color:#66666E">Data processor</span></th>
+      <td>We develop and operate the ATND application. We act only on your employer's written instructions and on what the application itself needs to work. We do not decide what is collected about you, we do not use your data for any purpose of our own, and we do not sell or share it with anyone.</td>
+    </tr>
+  </table>
+
+  <p>Contact for privacy matters: <a href="mailto:futurex.om@outlook.com">futurex.om@outlook.com</a>. Your employer also has its own privacy contact; ask HR who that is.</p>
+
+  <h2>2. What ATND holds about you</h2>
+
+  <p>The list below is the complete set of personal data the application can hold. Which of it actually exists for you depends on what your employer has chosen to use and what HR has entered.</p>
+
+  <h3>Identity and employment</h3>
+  <ul>
+    <li>Your name, mobile number and, if recorded, email address</li>
+    <li>Your job title, department and the role your account has in the app</li>
+    <li>Your date of birth and employment start date, where HR has entered them</li>
+    <li>Your formal staff photo, if your employer adds one. Only HR or an administrator can set or change it; you cannot upload one yourself. It is shown to you and to the people who can already see your profile — your line manager, HR, your company's administrators and IT — and to no other employee. It is used only to show who you are in the app: never to recognise your face, and never for any automated decision.</li>
+  </ul>
+
+  <h3>Attendance</h3>
+  <ul>
+    <li>The date and time of each event: start of day, end of day, breaks, and stepping out and back</li>
+    <li>Your location — latitude and longitude — <strong>at the single moment</strong> you record each of those events, and how far that was from the workplace</li>
+    <li>Whether an event was confirmed by you or closed automatically because you forgot to record the end of your day</li>
+    <li>Any note attached to an event, and the reason given for stepping out</li>
+  </ul>
+
+  <h3>Leave</h3>
+  <ul>
+    <li>The leave you request: type, dates, number of working days, and any note you write</li>
+    <li>Whether it was approved, rejected or cancelled, by whom and when</li>
+    <li>Your leave entitlement and remaining balance for the year</li>
+  </ul>
+
+  <h3>Pay, where your employer uses ATND for payroll</h3>
+  <ul>
+    <li>Your basic salary, allowances, social insurance rate and any deductions</li>
+    <li>Your payslips, which are frozen once issued so that a later change cannot rewrite what was already paid</li>
+  </ul>
+
+  <h3>Performance, where your employer uses that part of ATND</h3>
+  <ul>
+    <li>Objectives set for you, your progress against them, and review outcomes and ratings</li>
+  </ul>
+
+  <h3>Records of how the application was used</h3>
+  <ul>
+    <li>An audit record of administrative actions on your data — what changed, who changed it and when</li>
+    <li>Notifications sent to you, and the technical session that keeps you signed in</li>
+    <li>If your account is HR, an administrator or IT: the secret key that links your authenticator app for the two-step sign-in code. The sign-in service holds it only to check that code, and it is removed when your two-step sign-in is reset or your account is deleted. Other employees are not asked for one.</li>
+  </ul>
+
+  <h2>3. What ATND never collects</h2>
+
+  <div class="card">
+    <ul>
+      <li><strong>No biometric data.</strong> No face template, no fingerprint, no image of either — see section 5.</li>
+      <li><strong>No camera.</strong> The application never opens your camera. The only photo it holds is the formal staff photo described in section 2.</li>
+      <li><strong>No background or continuous location.</strong> Your position is read only at the moment you record an event, and the application does not run in the background — see section 4.</li>
+      <li><strong>No advertising identifiers, no analytics or tracking services, no third-party trackers of any kind.</strong></li>
+      <li><strong>No sale or sharing of your data.</strong> It is never sold, rented, licensed or passed to anyone for marketing.</li>
+      <li><strong>No artificial intelligence processing of your data.</strong> There is no AI component in the application, and your data is not used to train any model.</li>
+      <li><strong>No identity documents.</strong> ATND does not hold passports, resident cards or scans of any document.</li>
+    </ul>
+
+  <h3>Cookies and storage on your device</h3>
+  <p>ATND sets no cookies. The web version keeps two things in your browser's own storage: your sign-in session, so you stay signed in, and your choice of language. Both are strictly necessary for the application to work and are never read by anyone else. Signing out removes the session; clearing your browser's data for the site removes both. Because there are no advertising, analytics or tracking cookies, there is no cookie banner to accept.</p>
+  </div>
+
+  <h2>4. Your location</h2>
+
+  <p>Your location is read at the single moment you press to record an event, in order to confirm you are at your workplace. It is not read again. The application does not request background location permission and cannot see where you go before, after or between those moments.</p>
+
+  <p>What is stored is one coordinate per recorded event, and the distance between it and the workplace. Your employer's HR and administrators can see those points on your attendance record. Nothing is recorded outside your working day.</p>
+
+  <h2>5. Face ID and fingerprint</h2>
+
+  <p>Where your employer enables it, the application may ask you to confirm your identity with Face ID or a fingerprint before recording attendance, or to unlock the app.</p>
+
+  <p>That check happens entirely inside your phone's own secure hardware. Your phone returns only "yes, this is them" or "no". No image and no biometric template reaches ATND, your employer, or us, and none is stored anywhere — it stays on your phone, exactly as when you unlock it.</p>
+
+  <p>This is deliberate. Under the Personal Data Protection Law, biometric data is a sensitive category whose processing requires a permit from the Ministry. ATND is built so that it never processes biometric data at all.</p>
+
+  <h2>6. Sensitive data</h2>
+
+  <p>The application is designed to avoid sensitive categories of personal data. It has no field for a diagnosis, a medical report or a medical certificate, and no field for religion, ethnicity, political opinion or trade union membership.</p>
+
+  <p>Two things are worth stating plainly:</p>
+
+  <ul>
+    <li>If your employer uses leave types that include sick leave, the record shows that a leave request of that type was made and approved. No medical detail is recorded with it.</li>
+    <li>The note you write on a leave request is free text that your HR and administrators can read. Please do not type medical or other sensitive detail into it.</li>
+  </ul>
+
+  <h2>7. Why your data is processed</h2>
+
+  <p>Your employer, as controller, relies on the following bases under the Personal Data Protection Law:</p>
+
+  <ul>
+    <li><strong>Your consent</strong>, which is the default basis under the law. You are asked for location permission by your phone, and you may refuse or withdraw it at any time in your device settings — you should then tell HR, as your attendance will need to be recorded another way.</li>
+    <li><strong>Performance of your employment contract</strong> — recording hours worked, leave taken and pay due.</li>
+    <li><strong>Your employer's own legal obligations</strong> — keeping the employment, wage and social insurance records that Omani law requires them to keep.</li>
+  </ul>
+
+  <p>Your data is not processed for any purpose beyond operating the application for your employer.</p>
+
+  <h2>8. Who can see your data</h2>
+
+  <ul>
+    <li><strong>You</strong> — your own attendance, leave and payslips, at any time in the app.</li>
+    <li><strong>Your HR department and your company's administrators</strong> — as needed to approve leave, run payroll and keep records. The application limits each role to what that role needs.</li>
+    <li><strong>No other employee.</strong> Colleagues cannot see your records. This is enforced by the database itself, per signed-in user, not only by what the app chooses to display.</li>
+  </ul>
+
+  <p>You cannot edit or delete your own attendance history, and neither can a colleague. That protects you as much as it protects the company: the record of when you were at work cannot be altered after the fact. Corrections are made by HR and leave a trace in the audit record.</p>
+
+  <p>Our own staff do not browse your company's data. Access for support or fault-finding happens only when your employer asks for it, is limited to what the specific problem requires, and is recorded in your employer's own database logs, which we cannot edit.</p>
+
+  <h2>9. Where your data is kept, and transfers outside Oman</h2>
+
+  <p>Each company using ATND has its own separate database. One company's data is never mixed with another's.</p>
+
+  <p>The parties that handle data on our behalf are:</p>
+
+  <table>
+    <tr><th>Supabase</th><td>Hosts your company's database and handles sign-in. <strong>Where:</strong> Singapore (Amazon Web Services, ap-southeast-1).</td></tr>
+    <tr><th>Cloudflare</th><td>Delivers the web version of the application, and serves this policy and ATND's other public pages on FutureX's own address, futurexoman.com, with no analytics turned on. It passes requests through its global network and does not store employee records. <strong>Where:</strong> the Cloudflare data centre nearest to you.</td></tr>
+    <tr><th>Expo (EAS)</th><td>Builds the mobile applications and delivers app updates. It carries no employee data. <strong>Where:</strong> United States.</td></tr>
+    <tr><th>Apple, Google</th><td>Distribute the mobile applications through their stores. They carry no employee data.</td></tr>
+  </table>
+
+  <p>No other party receives employee data, and no email, analytics, advertising or AI provider is used. If that changes, this list changes first.</p>
+
+  <p><strong>There is no hosting region inside Oman available from our database provider today, so your company's data is stored outside the Sultanate, in Singapore.</strong></p>
+
+  <p>The Personal Data Protection Law permits transfer outside Oman where you have given express consent and where the level of protection at the destination has been assessed. Your employer, as controller, is responsible for obtaining that consent; we are responsible for giving them accurate information about where the data sits and for holding our providers to written data protection terms.</p>
+
+  <h2>10. How long your data is kept</h2>
+
+  <ul>
+    <li>While you are employed, your records are kept so that you and your employer can refer to them.</li>
+    <li>After you leave, a retention schedule runs from your last day of employment. Free text, bank details, job title, your photo and performance comments are erased after the personnel period — by default <strong>2 years</strong>, never less than the one year the Labour Law (Royal Decree 53/2023, Art. 52) requires. Your name is removed from payroll records after the financial-records period — by default <strong>10 years</strong>, as the Commercial Companies Law and Income Tax Law require. Your employer may set different periods within those limits, and may hold records longer only while a legal dispute or official inspection concerning them is open.</li>
+    <li>If your employer stops using ATND, their database is deleted on their written instruction, and in any case no later than 90 days after their account ends, except where they have asked for an export first.</li>
+    <li>Audit records of administrative actions are kept for as long as the records they relate to, because their purpose is to show that nothing was changed quietly. When personal data is erased, it is erased from the audit records too; the fact that a change was made, and by whom, remains.</li>
+  </ul>
+
+  <h2>11. Your rights</h2>
+
+  <p>Under the Personal Data Protection Law you have the right to:</p>
+
+  <ul>
+    <li>be told what personal data is held about you and why;</li>
+    <li>obtain a copy of it;</li>
+    <li>have inaccurate data corrected and incomplete data completed;</li>
+    <li>have your data erased, where there is no legal reason for your employer to keep it;</li>
+    <li>withdraw consent you have given, for the future;</li>
+    <li>object to or ask to restrict particular processing;</li>
+    <li>be told if your data has been transferred outside Oman.</li>
+  </ul>
+
+  <p>You can download a copy of everything ATND holds about you at any time, from <strong>Settings → Copy of your data → Download my data</strong>.</p>
+
+  <p><strong>How to exercise them:</strong> submit a written request to your employer, normally through HR, because your employer is the controller. They must answer within <strong>45 days</strong>. We assist them in answering, and will not act on a request about your data without their instruction — we have no way to verify who you are within your company.</p>
+
+  <p><strong>Deleting your account:</strong> you can ask from inside the app, under Settings &rarr; Delete my account, or by writing to HR. Your login is deleted and your contact details, photo and clock-in location points are erased; the records your employer must keep follow the schedule in section 10. The details are on the <a href="/atnd/delete-data/">account deletion page</a>.</p>
+
+  <p><strong>If you are not satisfied:</strong> if your employer does not answer or refuses your request, you may complain to the <strong>Ministry of Transport, Communications and Information Technology (MTCIT)</strong>, which supervises the Personal Data Protection Law in Oman.</p>
+
+  <h2>12. How your data is protected</h2>
+
+  <p>No system is perfectly secure, and we will not claim that. These are the specific controls in place, each of which your employer's own IT staff can verify:</p>
+
+  <ul>
+    <li>All traffic between the application and the database is encrypted in transit.</li>
+    <li>Access is enforced in the database per signed-in user, not merely hidden in the interface. An employee's request for a colleague's record is refused by the database.</li>
+    <li>Each company's data is in a separate database, with separate credentials.</li>
+    <li>Administrative actions are written to an audit record that shows what changed, who changed it and when.</li>
+    <li>Attendance history cannot be edited or deleted by employees; corrections by HR are recorded.</li>
+    <li>The web application sends a Content-Security-Policy that permits the page to connect only to your own company's database. Any attempt to send data elsewhere is refused by the browser itself.</li>
+    <li>Passwords are stored only as cryptographic hashes and cannot be read by us or by your employer.</li>
+  </ul>
+
+  <h2>13. If something goes wrong</h2>
+
+  <p>If we become aware of a breach of personal data, we notify your employer without undue delay, with what we know and what we are doing about it. Your employer, as controller, is responsible for notifying the MTCIT within <strong>72 hours</strong> and for informing affected employees where the law requires it.</p>
+
+  <h2>14. Children</h2>
+
+  <p>ATND is a workplace application provided to employees by their employer. It is for people aged 18 or over, is not directed at children and is not offered to the general public. If you are under 18, do not use ATND; ask your employer to record your attendance another way.</p>
+
+  <h2>15. Changes to this policy</h2>
+
+  <p>If this policy changes, the version number and effective date at the top change with it, and your employer is told in advance of any change that affects what is collected or who can see it. ATND asks you to read and accept the new version before you continue.</p>
+
+  <h2>16. Contact</h2>
+
+  <div class="card">
+    <p><strong>FutureX Technical Solutions</strong> (فيوتشر اكس للحلول التقنية) — developer and operator of ATND<br/>
+    Commercial Registration No. 1685674<br/>
+    Al Wizarat, Bausher, Muscat Governorate, Sultanate of Oman<br/>
+    Email: <a href="mailto:futurex.om@outlook.com">futurex.om@outlook.com</a></p>
+    <p>For anything about your own records — a correction, a copy, a question about what your employer records — contact your HR department first. They hold your data and can act on it directly.</p>
+  </div>
+
+  <p>The <a href="/atnd/terms/">Terms of Use</a> for ATND are published alongside this policy.</p>
+
+</main>
+
+<footer class="wrap">
+  <p>ATND &middot; Privacy Policy version 1.5 &middot; 2 December 2026<br/>
+  <a class="back" href="/atnd/">&larr; ATND</a> &middot; <a href="/atnd/privacy/ar/">هذه السياسة بالعربية</a></p>
+</footer>
+
+</body>
+</html>

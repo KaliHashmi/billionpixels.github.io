@@ -46,6 +46,9 @@ branch, and the owner approves every publish in chat.
   settings) works from the session. Don't run wrangler here: it also rewrites package.json, vite.config.js and
   .gitignore and adds a wrangler.jsonc ("autoconfig"); undo those if it ever runs.
 - Custom domains: `futurexoman.com` and `www.futurexoman.com`. The canonical link in `index.html` names the main address.
+- Upload file: `npm run zip:cloudflare -- <file.zip>`. It holds the website, Hisab's pages (`/hisab/`) and the other apps'
+  pages in `app-pages/` (`/atnd/`); see `app-pages/README.md`. The website never links to the app pages.
+- Upload to **Preview** first (branch `preview`, address preview.futurexoman.pages.dev), check it, then to Production.
 
 `public/_headers` sets the security headers (content security policy, no framing, HTTPS only).
 
