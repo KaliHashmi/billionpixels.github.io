@@ -32,9 +32,16 @@ Every animation turns off for visitors whose device asks for reduced motion. The
 
 ## Hosting (Cloudflare Pages, free plan, commercial use allowed)
 
-1. Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → this repository.
-2. Root directory `futurex-site`, build command `npm run build`, output directory `dist`.
-3. While testing, protect it with Cloudflare Access (free) so only the team can open it.
+Domain: **futurexoman.com**, bought on Cloudflare Registrar on 2 Dec 2026 in the company's name (auto-renew on).
+
+Publishing is done from a Claude session with direct upload, not a Git connection: the site's code lives on the working
+branch, and the owner approves every publish in chat.
+- API token (owner's Cloudflare account, 1 year): **Pages Write** (account) and **DNS Write** (futurexoman.com only).
+  It is saved as a network secret for `api.cloudflare.com` on the "Hisab" cloud environment, never in the repository.
+  Wrangler needs the variable set, so give it a dummy value; the proxy puts in the real token:
+  `CLOUDFLARE_API_TOKEN=dummy CLOUDFLARE_ACCOUNT_ID=<account id> npx wrangler pages deploy dist --project-name futurex-site`
+- First publish: create the Pages project `futurex-site`, deploy `dist` built with `SITE_URL=https://futurexoman.com/`,
+  then add the custom domains `futurexoman.com` and `www.futurexoman.com` (www redirects to the main address).
 
 `public/_headers` sets the security headers (content security policy, no framing, HTTPS only).
 
