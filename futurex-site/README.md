@@ -38,19 +38,24 @@ Publishing is done from a Claude session with direct upload, not a Git connectio
 branch, and the owner approves every publish in chat.
 - API token (owner's Cloudflare account, 1 year): **Pages Write** (account) and **DNS Write** (futurexoman.com only).
   It is saved as a network secret for `api.cloudflare.com` on the "Hisab" cloud environment, never in the repository.
-  Wrangler needs the variable set, so give it a dummy value; the proxy puts in the real token:
-  `CLOUDFLARE_API_TOKEN=dummy CLOUDFLARE_ACCOUNT_ID=<account id> npx wrangler pages deploy dist --project-name futurex-site`
-- First publish: create the Pages project `futurex-site`, deploy `dist` built with `SITE_URL=https://futurexoman.com/`,
-  then add the custom domains `futurexoman.com` and `www.futurexoman.com` (www redirects to the main address).
+  Use it with `curl -H "Authorization: Bearer dummy" https://api.cloudflare.com/client/v4/...`; the proxy puts in the
+  real token. Account ID `d9a33b614c66cc1b7bcaa57fc7625994`. Pages project: **futurexoman** (futurexoman.pages.dev).
+- Uploading files does **not** work from a cloud session: `wrangler pages deploy` uploads with a temporary key of its
+  own, and the proxy replaces it with the saved token (error 8000013). So `npm run build`, zip the contents of `dist/`,
+  and the owner uploads the zip: Workers & Pages → futurexoman → Create deployment. The API (custom domains, DNS,
+  settings) works from the session. Don't run wrangler here: it also rewrites package.json, vite.config.js and
+  .gitignore and adds a wrangler.jsonc ("autoconfig"); undo those if it ever runs.
+- Custom domains: `futurexoman.com` and `www.futurexoman.com`. The canonical link in `index.html` names the main address.
 
 `public/_headers` sets the security headers (content security policy, no framing, HTTPS only).
 
 Owner's decision (30 Nov 2026): no pause button on the moving hero background. Don't propose one again; visitors who turn on "reduce motion" already see it still.
 Owner's decision (30 Nov 2026): keep the design as it is. No new sections, photos, product screenshots or layout changes unless the owner asks.
 
-## Before going live
+## Launch (2 Dec 2026)
 
-- Remove the `robots` meta tag in `index.html`, the `X-Robots-Tag` line in `public/_headers`, and allow crawling in `public/robots.txt`. They keep the test site out of search engines.
-- Add the business activities (telecom, data centres, software, AI) to the Commercial Registration; it currently lists no licensed activities.
+- Done: search engines allowed (no `robots` meta tag, no `X-Robots-Tag`, `robots.txt` allows all), `SITE_URL` is
+  futurexoman.com by default, canonical link added. Owner's decision: public on Google.
+- Still for the owner: add the business activities (telecom, data centres, software, AI) to the Commercial Registration; it currently lists no licensed activities.
 - Connect the company domain in Cloudflare Pages, and set `SITE_URL` to it in the build settings so link previews point at the real address.
 - Run the `legal-launch-checklist` and `security-launch-checklist` skills.
