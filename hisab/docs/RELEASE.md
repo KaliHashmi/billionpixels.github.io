@@ -39,7 +39,7 @@ Builds can also run from GitHub: **Actions → Hisab → Run workflow** (choose 
 ## Web previews (GitHub Pages) and public pages (futurexoman.com)
 
 ```bash
-npm run build:web   # writes web-site/ and web-pages/ (support email futurex.om@outlook.com is the default)
+npm run build:web   # writes web-site/ and web-pages/ (support email info@futurexoman.com is the default)
 ```
 
 Copy the contents of `web-site/` to the root of the `main` branch and push. GitHub Pages serves:

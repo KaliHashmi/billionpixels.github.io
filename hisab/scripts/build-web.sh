@@ -4,7 +4,7 @@
 #   web-site/hisab/ (the old public-page addresses, which now forward to futurexoman.com/hisab/)
 # Copy that folder's contents to the root of the GitHub Pages branch to publish.
 # The public pages themselves (privacy policy, terms, data deletion, support, licences; contact address
-# futurex.om@outlook.com, HISAB_CONTACT_EMAIL overrides it) go to ./web-pages/hisab/, which is uploaded to Cloudflare
+# info@futurexoman.com, HISAB_CONTACT_EMAIL overrides it) go to ./web-pages/hisab/, which is uploaded to Cloudflare
 # with the FutureX website (futurex-site/README.md).
 set -euo pipefail
 cd "$(dirname "$0")/.."

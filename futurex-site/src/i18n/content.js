@@ -2,7 +2,7 @@
 // Claims stay factual: services offered, no invented clients, projects or numbers.
 
 export const CONTACT = {
-  email: 'futurex.om@outlook.com',
+  email: 'info@futurexoman.com',
   phone: '+968 9657 7780',
   whatsapp: 'https://wa.me/96896577780',
 };

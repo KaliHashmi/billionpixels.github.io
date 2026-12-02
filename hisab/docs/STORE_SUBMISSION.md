@@ -33,7 +33,7 @@ When the organization account is approved, in this order:
   - Terms of Use: `…/hisab/terms/`. In App Store Connect, set it as the custom licence agreement (EULA), or keep Apple's standard EULA and link the terms in the description.
   - Open-source licences: `…/hisab/licenses/`
 - [ ] `docs/LEGAL_CHECKLIST.md` was re-run for this release.
-- [x] Support email: **futurex.om@outlook.com** (the company address for all our apps). It is built into the public pages; use the same address in both store listings.
+- [x] Support email: **info@futurexoman.com** (the company address for all our apps). It is built into the public pages; use the same address in both store listings.
 - [x] Final bundle id / package is decided: `om.hisab.app` (UAT `om.hisab.app.uat`, development `om.hisab.app.dev`). **It can never change after the first upload.**
 - [ ] Optional: move the site to your own domain, then set `HISAB_SITE_URL` (app) and `HISAB_SITE_PATH` (site build).
 
@@ -47,7 +47,7 @@ Checked against the current guidelines text (developer.apple.com/app-store/revie
 
 | Guideline | What Apple checks | Hisab |
 | --- | --- | --- |
-| **1.5 Developer information** | A support URL with a way to contact you | ✅ Support page with futurex.om@outlook.com, the company, address and CR number |
+| **1.5 Developer information** | A support URL with a way to contact you | ✅ Support page with info@futurexoman.com, the company, address and CR number |
 | **2.1 App completeness** | Final build, no placeholder content, tested on a device, no crash; demo account info if there is a login; working URLs | ✅ No placeholders (production has no demo company or UAT label: `e2e/production.spec.ts`); all public pages live. Sign-in is local with no server, so there is no account to give: the review notes tell the reviewer to create the company and administrator. ☐ Test the TestFlight build on a real iPhone before submitting |
 | **2.3.1 / 2.3.7 Accurate metadata** | No hidden features; name ≤ 30 characters, unique; honest keywords (no competitor names) | ✅ `docs/STORE_LISTING.md` (lengths checked by `scripts/listing-lengths.mjs`; no other app or brand names). ☐ App Store Connect confirms the name is free when the app record is created |
 | **2.3.3 Screenshots** | Show the app in use, not a title or sign-in screen | ✅ Seven working screens per language. ☐ Replace the drafts with screenshots from the iPhone (status bar, real fonts) |

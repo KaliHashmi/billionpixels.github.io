@@ -70,7 +70,7 @@ This is not legal advice. Before a paid launch, have a qualified lawyer in the t
 
 ## Good defaults for our apps (FutureX Technical Solutions)
 
-- Publisher: FutureX Technical Solutions (فيوتشر اكس للحلول التقنية), Al Wizarat, Bausher, Muscat Governorate, Sultanate of Oman. Commercial Registration No. 1685674. Support email for every app: futurex.om@outlook.com.
+- Publisher: FutureX Technical Solutions (فيوتشر اكس للحلول التقنية), Al Wizarat, Bausher, Muscat Governorate, Sultanate of Oman. Commercial Registration No. 1685674. Support email for every app: info@futurexoman.com.
 - Write the pages bilingually (English and Arabic, with Arabic in right-to-left). The Terms state that the Arabic version prevails, under Omani law and the courts of Muscat.
 - Hisab (`hisab/`) is the reference implementation:
   - `site/terms.html` and `site/privacy.html`;

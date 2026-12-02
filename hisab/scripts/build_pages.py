@@ -28,7 +28,7 @@ open(os.path.join(out, '404.html'), 'w', encoding='utf-8').write(HEAD + guard + 
 SITE_ORIGIN = os.environ.get('HISAB_SITE_ORIGIN', 'https://futurexoman.com')
 SITE_PATH = os.environ.get('HISAB_SITE_PATH', '/hisab')
 # FutureX Technical Solutions' support address, the same for every app we publish.
-CONTACT = os.environ.get('HISAB_CONTACT_EMAIL', 'futurex.om@outlook.com')
+CONTACT = os.environ.get('HISAB_CONTACT_EMAIL', 'info@futurexoman.com')
 CR = os.environ.get('HISAB_CR_NUMBER', '1685674')  # FutureX Technical Solutions' Commercial Registration number.
 # Keep in step with TERMS_VERSION in src/domain/legal.ts: a new date makes the app ask for acceptance again.
 EFFECTIVE, EFFECTIVE_AR = '2 December 2026', '٢ ديسمبر ٢٠٢٦'

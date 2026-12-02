@@ -2,7 +2,7 @@
 
 Ready to paste into App Store Connect and Play Console, in English and Arabic. Every claim matches what the app does today. Never add "OTA approved", "Fawtara certified" or similar (see `CLAUDE.md`). Lengths are checked by `node scripts/listing-lengths.mjs`.
 
-Seller / developer: **FutureX Technical Solutions LLC** (فيوتشر اكس للحلول التقنية ش.م.م). Support: futurex.om@outlook.com. Price: **Free** (nothing is sold in the app).
+Seller / developer: **FutureX Technical Solutions LLC** (فيوتشر اكس للحلول التقنية ش.م.م). Support: info@futurexoman.com. Price: **Free** (nothing is sold in the app).
 
 Links (the same on both stores):
 
