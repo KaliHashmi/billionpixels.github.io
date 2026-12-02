@@ -555,6 +555,9 @@ html[lang='ar'] .contact-item .label { font-family: var(--font-ar); letter-spaci
 .footer-nav a:hover, .to-top:hover { color: var(--white); }
 .to-top { margin-inline-start: auto; }
 .footer-meta { display: flex; flex-wrap: wrap; gap: 0.3rem 1.6rem; font-size: 0.85rem; padding-top: 1.4rem; }
+.footer-legal { display: flex; flex-wrap: wrap; gap: 0.3rem 1.6rem; font-size: 0.85rem; padding-top: 0.6rem; }
+.footer-legal a { color: var(--mist); text-underline-offset: 3px; }
+.footer-legal a:hover { color: var(--white); }
 
 /* Floating contact button: phones and tablets only, where the header has no room for "Talk to us" */
 .float-contact { display: none; }

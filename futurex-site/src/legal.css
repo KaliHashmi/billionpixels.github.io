@@ -1,0 +1,36 @@
+/* The website's legal pages (privacy and cookies, company information): plain reading pages in the site's black theme.
+   The build puts all styles in one file, so every rule is scoped to body.legal and never touches the home page. */
+@import '@fontsource/montserrat/latin-700.css';
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
+
+body.legal { color-scheme: dark; --ink: #0a0a0a; --line: rgba(255, 255, 255, 0.12); --text: #d9dde3; --muted: #9aa0aa; --white: #fff; }
+body.legal * { box-sizing: border-box; }
+html:has(body.legal) { background: var(--ink); -webkit-text-size-adjust: 100%; }
+body.legal { margin: 0; background: var(--ink); color: var(--text); font: 1rem/1.7 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif; }
+body.legal a { color: var(--white); text-underline-offset: 3px; }
+body.legal a:focus-visible { outline: 2px solid #8a909b; outline-offset: 3px; border-radius: 4px; }
+body.legal .wrap { max-width: 760px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
+body.legal header { border-bottom: 1px solid var(--line); }
+body.legal header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 68px; }
+body.legal header img { height: 22px; width: auto; display: block; }
+body.legal header nav { display: flex; gap: 1.2rem; font-size: 0.92rem; }
+body.legal header nav a { text-decoration: none; color: var(--muted); }
+body.legal header nav a:hover, body.legal header nav a[aria-current] { color: var(--white); }
+body.legal main { padding: 3rem 0 4rem; }
+body.legal h1, body.legal h2 { color: var(--white); font-family: 'Montserrat', 'IBM Plex Sans Arabic', sans-serif; line-height: 1.25; text-wrap: balance; }
+body.legal h1 { font-size: clamp(1.8rem, 1.3rem + 2vw, 2.6rem); margin: 0 0 0.4rem; }
+body.legal h2 { font-size: 1.15rem; margin: 2rem 0 0.4rem; }
+body.legal p, body.legal li { margin: 0 0 0.8rem; }
+body.legal ul { padding-inline-start: 1.2rem; }
+body.legal .meta { color: var(--muted); font-size: 0.92rem; }
+body.legal dl { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: 0.6rem 1.5rem; margin: 1.5rem 0; }
+body.legal dt { color: var(--muted); }
+body.legal dd { margin: 0; color: var(--white); overflow-wrap: anywhere; }
+@media (max-width: 560px) { body.legal dl { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; } body.legal dd { margin-bottom: 0.7rem; } }
+body.legal section + section { margin-top: 3.5rem; padding-top: 3rem; border-top: 1px solid var(--line); }
+body.legal [lang='ar'] { font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif; line-height: 1.9; }
+body.legal [lang='ar'] h1, body.legal [lang='ar'] h2 { font-family: 'IBM Plex Sans Arabic', sans-serif; }
+body.legal footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; padding: 1.6rem 0 calc(1.6rem + env(safe-area-inset-bottom)); }

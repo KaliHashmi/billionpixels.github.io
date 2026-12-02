@@ -474,6 +474,11 @@ function Footer({ t }) {
           <li>{t.footer.place}</li>
           <li>{t.footer.privacy}</li>
         </ul>
+        {/* The legal pages are plain pages of their own; the Arabic site opens their Arabic half. */}
+        <nav className="footer-legal" aria-label={t.footer.legalNav}>
+          <a href={`./privacy/${t.dir === 'rtl' ? '#ar' : ''}`}>{t.footer.privacyLink}</a>
+          <a href={`./legal/${t.dir === 'rtl' ? '#ar' : ''}`}>{t.footer.legalLink}</a>
+        </nav>
       </div>
     </footer>
   );
