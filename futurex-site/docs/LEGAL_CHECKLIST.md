@@ -33,7 +33,7 @@ scan of every page made no request outside the site). The only stored value is t
 | 26 | AI-generated content | N/A | The site generates nothing |
 | 27 | Uptime promises | Done | None; `/terms/` says the site may sometimes be unavailable |
 | 28 | Customer logos | Done | None |
-| 29 | Colour contrast | **Open (owner's decision)** | axe scan: every page passes except the dimmed services in "What we do" (opacity 0.4, text contrast 2.1:1; WCAG needs 4.5:1). Fix ready: opacity 0.75 (4.6:1), a visible but smaller dimming |
+| 29 | Colour contrast | Fix → Done | axe scan of every page, English and Arabic, laptop and phone: no violations. The dimmed services in "What we do" went from opacity 0.4 (2.1:1) to 0.75 (4.6:1), owner's choice 2 Dec 2026 |
 | 30 | Alt text and names | Done | axe scan clean on all pages; logo alt text, icon buttons named |
 | 31 | Keyboard | Done | Skip link, visible focus, every control reachable (design audit 30 Nov 2026) |
 | 32 | Image, font, icon licences | Done | Fonts SIL OFL 1.1; logo, icons and drawings our own; React Bits MIT + Commons Clause (README "Tools and licences") |
