@@ -1,0 +1,35 @@
+# Status (updated 3 Dec 2026)
+
+Where the work stands, so a fresh Claude session can carry on without the old conversation. Update this file whenever something below changes. Private details (Apple case number, Riyada forms, personal data) are in the private repository `FutureX-Oman/company-files`, file `STATUS.md`.
+
+## Live now
+
+| What | Where | State |
+| --- | --- | --- |
+| FutureX website | futurexoman.com and www (Cloudflare Pages project `futurexoman`) | Live. Last upload 2 Dec 2026, 15:22 UTC: email info@futurexoman.com, smoother scrolling. |
+| Hisab public pages | futurexoman.com/hisab/ (terms, privacy, support, delete data, licences) | Live, in the same upload. Linked from the app only, never from the website. |
+| ATND public pages | futurexoman.com/atnd/ | Live, from the ATND team's zip of 2 Dec 2026 (`futurex-site/app-pages/atnd/`). |
+| Company email | info@futurexoman.com | Receives: Cloudflare Email Routing forwards it to the futurex.om@outlook.com inbox. Sending from it needs Microsoft 365, Google Workspace or Zoho (not set up). |
+| Old GitHub Pages addresses | kalihashmi.github.io/billionpixels.github.io/futurex/ and /hisab/ | Forward to futurexoman.com (branch `main`). |
+| Hisab web previews | GitHub Pages `hisab-uat/` and `hisab-app/` on `main` | Up to date with the ghost-tap fix. |
+
+## Waiting
+
+1. **Apple: individual → organization conversion** of the developer account. Owner replied to Apple on 2 Dec 2026 that everything is ready. Usually 3–10 working days; if nothing by about 16 Dec, the owner writes via developer.apple.com/contact. When the account shows "Organization": follow `hisab/docs/STORE_SUBMISSION.md`, "Go-live runbook" (app ID `om.hisab.app`, then EAS, then TestFlight; store builds only with the owner's approval).
+2. **Google Play** organization account ($25, same D-U-N-S) and Huawei AppGallery: not opened yet; owner's call.
+3. **ATND session** (separate repository `FutureX-Oman/atnd-app`): point the app's links to futurexoman.com/atnd/ and use info@futurexoman.com. When it sends a new atnd.zip, replace `futurex-site/app-pages/atnd/` with it, rebuild the upload zip and give it to the owner.
+
+## Owner's to-dos (reminders only)
+
+- Cloudflare: turn on two-step sign-in; delete the stray Worker "square-shape-f91a" if still there; download Cloudflare's data processing agreement for the records; click the domain-verification email if not done.
+- Add the licensed activities to the Commercial Registration.
+
+## How we publish
+
+- **Website:** `cd futurex-site && npm run zip:cloudflare -- <path>.zip`, give the zip to the owner. The owner uploads it: Workers & Pages → futurexoman → Create deployment (Preview first if they want, then Production). Check the result with the Cloudflare API (`GET /accounts/d9a33b614c66cc1b7bcaa57fc7625994/pages/projects/futurexoman/deployments`). Never run wrangler (see `futurex-site/README.md`).
+- **GitHub Pages (`main`):** only with the owner's approval in chat, each time.
+- **Code:** branch `claude/hisab-accounting-app-lxbi0i`, pushed. No pull request unless asked.
+
+## Decisions to respect
+
+Recorded with dates in the files that own them: `CLAUDE.md` (service order, publisher, support email), `hisab/CLAUDE.md` (app ID, legal and store rules), `futurex-site/README.md` (keep the design, no pause button, leave pages.dev, the website never links to app pages, public on Google).

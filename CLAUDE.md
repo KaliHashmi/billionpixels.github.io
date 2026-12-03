@@ -12,6 +12,14 @@ Publisher of every app in this account: FutureX Technical Solutions (فيوتش�
 
 GitHub organization: the company's code is moving to the `FutureX-Oman` organization (created 16 Nov 2026). ATND moves first. This repository moves only after the company domain (futurexoman.com) serves Hisab's public pages and the FutureX site, because GitHub Pages addresses are not redirected after a move and the store listings link to them. After any move, update the cloud environment, Claude's GitHub access, CI, EAS and Cloudflare connections, and test every public link.
 
+**Start here:** `STATUS.md` says what is live, what is waiting and how we publish. Private status (Apple case, Riyada forms) is in `FutureX-Oman/company-files`, `STATUS.md`. Update both when something changes.
+
+Working rules (owner's, standing):
+- `FutureX-Oman/company-files` stays **private**: the CR, ID numbers, personal addresses and emails, the stamp, quotations, the Riyada forms and security evidence never go into this public repository or any public page.
+- Nothing goes to `main` (GitHub Pages) without the owner's approval in chat, every time.
+- Nothing goes live on Cloudflare except through the owner: Claude builds the zip, the owner uploads it. Never run wrangler in a cloud session.
+- The Cloudflare API key lives only in the cloud environment's network secrets (host api.cloudflare.com; send `Authorization: Bearer dummy` and the proxy adds the real key). Never put a key in a file, an environment variable or the chat, and never ask the owner to paste one.
+
 Branches:
 - Development happens on feature branches. Never push to another branch without permission.
 - `main` is served by GitHub Pages. It also carries the built Hisab web previews (`hisab-uat/`, `hisab-app/`), the public pages (`hisab/`) and `404.html`, all produced by `hisab/scripts/build-web.sh`.
