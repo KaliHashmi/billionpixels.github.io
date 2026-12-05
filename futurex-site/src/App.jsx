@@ -535,11 +535,6 @@ export default function App() {
     root.dir = t.dir;
     document.title = t.meta.title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', t.meta.description);
-    try {
-      localStorage.setItem(STORE_KEY, lang);
-    } catch {
-      /* ignore */
-    }
     // Fonts change line breaks; let the scroll positions catch up.
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
   }, [lang, t]);
@@ -550,6 +545,12 @@ export default function App() {
       history.replaceState(null, '', `#${next}`);
     } catch {
       /* ignore */
+    }
+    // The choice is remembered only once the visitor makes it (the privacy page says so).
+    try {
+      localStorage.setItem(STORE_KEY, next);
+    } catch {
+      /* storage can be blocked */
     }
     window.scrollTo(0, 0);
     setLang(next);

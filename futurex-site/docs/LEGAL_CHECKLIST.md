@@ -4,8 +4,8 @@ Run of the `legal-launch-checklist` skill, 2 December 2026, after the launch on 
 legal pages say nothing about our apps (owner's instruction). This is not legal advice; a licensed Omani lawyer should
 review the pages before any paid campaign.
 
-The site is static: no forms, no accounts, no cookies, no analytics, no third-party requests (checked: a browser
-scan of every page made no request outside the site). The only stored value is the language choice in local storage.
+The site is static: no forms, no accounts, no tracking cookies, no analytics, no third-party requests (checked: a browser
+scan of every page made no request outside the site). The only value the site stores is the language choice in local storage, saved only when the visitor presses the language button (5 Dec 2026). Cloudflare may set a strictly necessary security cookie (`cf_clearance`, `__cf_bm`) when it challenges a suspicious visitor; the privacy page says so.
 
 | # | Item | Status | Evidence |
 |---|------|--------|----------|
@@ -19,7 +19,7 @@ scan of every page made no request outside the site). The only stored value is t
 | 8 | Retention | Done | `/privacy/`: messages kept as long as the conversation or contract needs, longer only where Omani law requires |
 | 9 | Unnecessary data | Done | Nothing is collected; no permissions asked |
 | 10 | Third-party SDKs and tracking | Done | None. Libraries are bundled (React, GSAP, Lenis, fonts); CSP `default-src 'self'` in `public/_headers` |
-| 11 | Trackers before consent | Done | No cookies or trackers, so no banner; the language choice is strictly functional and disclosed in `/privacy/` |
+| 11 | Trackers before consent | Done | No tracking cookies or trackers, so no banner. The language choice is saved only when the visitor presses the button, and Cloudflare's security cookie is strictly necessary; both are disclosed in `/privacy/` |
 | 12 | Data processing agreements | Done | Cloudflare (hosting) only; its customer DPA is part of its standard terms. Owner: download a copy from Cloudflare's legal pages for the company files |
 | 13 | Sub-processors | Done | `/privacy/` names Cloudflare (hosting) and Meta (WhatsApp, when the visitor chooses it) |
 | 14 | No AI training | Done | `/privacy/` says personal data is not used to train AI |

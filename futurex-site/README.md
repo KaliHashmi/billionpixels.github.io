@@ -24,7 +24,7 @@ All words, in both languages, are in `src/i18n/content.js`. Keep English and Ara
 | React Bits: Threads, SpotlightCard (`src/components/`) | Hero background, product cards | MIT + Commons Clause (`src/components/REACT-BITS-LICENSE.md`): free inside a site; the components may not be resold on their own |
 | Montserrat, IBM Plex Sans / Sans Arabic / Mono | Type, bundled with the site | SIL Open Font License |
 
-Every animation turns off for visitors whose device asks for reduced motion. There are no analytics, cookies, forms or third-party requests: the site only shows contact details. The footer says so ("This website uses no cookies and no tracking"); if analytics are ever added, change that line and add a privacy notice first.
+Every animation turns off for visitors whose device asks for reduced motion. There are no analytics, tracking cookies, forms or third-party requests: the site only shows contact details. The footer says so ("This website uses no tracking cookies and no analytics"; Cloudflare's strictly necessary security cookie is disclosed on the privacy page); if analytics are ever added, change that line and add a privacy notice first.
 
 ## Link preview
 
