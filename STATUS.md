@@ -1,4 +1,4 @@
-# Status (updated 3 Dec 2026)
+# Status (updated 5 Dec 2026)
 
 Where the work stands, so a fresh Claude session can carry on without the old conversation. Update this file whenever something below changes. Private details (Apple case number, Riyada forms, personal data) are in the private repository `FutureX-Oman/company-files`, file `STATUS.md`.
 
@@ -6,7 +6,7 @@ Where the work stands, so a fresh Claude session can carry on without the old co
 
 | What | Where | State |
 | --- | --- | --- |
-| FutureX website | futurexoman.com and www (Cloudflare Pages project `futurexoman`) | Live: upload of 2 Dec 2026, 15:22 UTC. Zip of 5 Dec 2026 (cookie wording, language saved only on button press) waiting for the owner's upload. |
+| FutureX website | futurexoman.com and www (Cloudflare Pages project `futurexoman`) | Live. Last upload 5 Dec 2026, 14:03 UTC: exact cookie wording, language saved only when the visitor presses the button. |
 | Hisab public pages | futurexoman.com/hisab/ (terms, privacy, support, delete data, licences) | Live, in the same upload. Linked from the app only, never from the website. |
 | ATND public pages | futurexoman.com/atnd/ | Live, from the ATND team's zip of 2 Dec 2026 (`futurex-site/app-pages/atnd/`). |
 | Company email | info@futurexoman.com | Receives: Cloudflare Email Routing forwards it to the futurex.om@outlook.com inbox. Sending from it needs Microsoft 365, Google Workspace or Zoho (not set up). |
