@@ -21,7 +21,13 @@ All notable changes to Hisab. Versions follow [semantic versioning](https://semv
 - Settings says plainly that a backup file holds all the books and is not encrypted.
 - Fixed: Print on the web printed the app screen instead of the document. It now prints the invoice, voucher or reminder itself.
 
+### Phones and text sizes (20-phone test, 8 Dec 2026)
+- Dashboard amounts are never cut: on a small Android screen, or with amounts in the millions, the web version cut them to "OMR 1,250.5…"; they now take a second line (the phone apps already shrink them to fit). Labels may take two lines.
+- Long button titles (large text, Arabic) wrap inside the button instead of running off the screen; an invoice's status drops under its number instead of being cut; list titles may take two lines; report figures shrink to fit on the phone apps.
+- The bottom tab labels keep their size when the phone's text is made larger, like the iPhone's own tab bars (they were cut or clipped).
+
 ### Development
+- `npm run test:phones`: 20 phone testers (iPhone SE to iPad and foldables, English and Arabic, text from normal to 200%, large amounts and long names) go through the main screens and save a screenshot and findings for each, on this computer.
 - `npm run impact`: before each push, lists the screens, shared code and tests that use the changed files, worked out from the imports in the code (no AI, nothing to keep up to date). Its own tests run in `npm run verify`.
 
 ### Look

@@ -3,6 +3,7 @@ import React from 'react';
 import {
   ActivityIndicator,
   GestureResponderEvent,
+  Platform,
   Pressable,
   ScrollView,
   ScrollViewProps,
@@ -93,7 +94,7 @@ export function ListItem({
     <Pressable onPress={onPress} style={({ pressed }) => [styles.listItem, pressed && onPress && styles.pressed]}>
       {icon && <Ionicons name={icon} size={22} color={colors.primary} style={{ marginEnd: space.md }} />}
       <View style={{ flex: 1 }}>
-        <Text style={styles.listTitle} numberOfLines={1}>
+        <Text style={styles.listTitle} numberOfLines={2}>
           {title}
         </Text>
         {!!subtitle && (
@@ -225,7 +226,8 @@ export function Button({
       ]}
     >
       {icon && <Ionicons name={icon} size={small ? 16 : 18} color={fg} style={{ marginEnd: 6 }} />}
-      <Text style={[styles.buttonText, small && { fontSize: 13 }, { color: fg }]}>{title}</Text>
+      {/* A long title (large text, Arabic) wraps inside the button instead of running off the screen. */}
+      <Text style={[styles.buttonText, small && { fontSize: 13 }, { color: fg, flexShrink: 1, textAlign: 'center' }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -324,12 +326,13 @@ export function Chips<T extends string>({ options, value, onChange }: { options:
 export function Kpi({ label, value, tone, onPress }: { label: string; value: string; tone?: 'danger' | 'success' | 'default'; onPress?: () => void }) {
   return (
     <Card style={styles.kpi} onPress={onPress}>
-      <Text style={styles.kpiLabel} numberOfLines={1}>
+      <Text style={styles.kpiLabel} numberOfLines={2}>
         {label}
       </Text>
+      {/* The phone apps shrink a long amount to fit; browsers cannot, so there it may take a second line instead of being cut. */}
       <Text
         style={[styles.kpiValue, tone === 'danger' && { color: colors.danger }, tone === 'success' && { color: colors.success }]}
-        numberOfLines={1}
+        numberOfLines={Platform.OS === 'web' ? 2 : 1}
         adjustsFontSizeToFit
       >
         {value}
@@ -406,7 +409,7 @@ export const styles = StyleSheet.create({
   countText: { color: '#fff', fontSize: 12, fontWeight: '700' },
   badge: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2, marginTop: 4, alignSelf: 'flex-start' },
   badgeText: { fontSize: 11, fontWeight: '700' },
-  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: 8, paddingVertical: 12, paddingHorizontal: 16, borderWidth: 1 },
+  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: 8, paddingVertical: 12, paddingHorizontal: 16, borderWidth: 1, maxWidth: '100%' },
   buttonSmall: { paddingVertical: 7, paddingHorizontal: 12 },
   buttonText: { fontSize: 15, fontWeight: '600' },
   buttonRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },

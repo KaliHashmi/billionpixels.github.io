@@ -144,8 +144,9 @@ export default function MoveScreen() {
     <Screen>
       <Stack.Screen options={{ title: t(MOVE_TYPE_LABELS[draft.moveType]) }} />
       <Card>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm }}>
-          <Text style={{ fontSize: 20, fontWeight: '800', color: colors.text, flex: 1 }}>{title}</Text>
+        {/* With large text the status drops under the number instead of being cut off. */}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: space.sm }}>
+          <Text style={{ fontSize: 20, fontWeight: '800', color: colors.text, flexGrow: 1, flexShrink: 1 }}>{title}</Text>
           <Badge label={t(badge.label)} tone={badge.tone} />
         </View>
         {draft.reversedEntryId && (

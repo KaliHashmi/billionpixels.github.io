@@ -406,7 +406,7 @@ function ReportView({ report, preset, extra }: { report: string; preset?: Preset
             </View>
           ) : (
             r.cells.slice(1).map((c, i) => (
-              <Text key={i} numberOfLines={1} style={[st.cell, st.num, r.bold && { fontWeight: '700' }, neg(c)]}>
+              <Text key={i} numberOfLines={1} adjustsFontSizeToFit style={[st.cell, st.num, r.bold && { fontWeight: '700' }, neg(c)]}>
                 {fmt(c)}
               </Text>
             ))

@@ -24,6 +24,7 @@
     "test:e2e:live": "playwright test --config playwright.live.config.ts",
     "test:e2e:prod": "APP_VARIANT=production CI=1 expo export --platform web --output-dir dist-prod --clear && playwright test --config playwright.prod.config.ts",
     "test:perf": "jest --ci --testMatch '**/__tests__/**/*.perf.ts'",
+    "test:phones": "APP_VARIANT=production CI=1 expo export --platform web --output-dir dist-prod --clear && (node e2e/serve.mjs dist-prod 4189 & SERVER=$!; sleep 2; node scripts/phone-testers.cjs http://127.0.0.1:4189 test-results/phones; CODE=$?; kill $SERVER; exit $CODE)",
     "postinstall": "node scripts/vendor-ocr.mjs"
   },
   "dependencies": {

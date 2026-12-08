@@ -29,6 +29,9 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: colors.muted,
         tabBarStyle: { height: 58 + bottom, paddingTop: 0, paddingBottom: bottom },
         tabBarLabelStyle: { fontSize: 11, lineHeight: 16 },
+        // Like the iPhone's own tab bars, the labels keep their size when the phone's text is made larger; larger
+        // labels were cut or clipped in five tabs. The screens above still grow with the text setting.
+        tabBarAllowFontScaling: false,
         sceneStyle: { backgroundColor: colors.bg },
         headerRight: () => (
           <Pressable accessibilityLabel={t('My Account')} hitSlop={10} onPress={() => router.push('/account')} style={{ paddingHorizontal: 16 }}>
