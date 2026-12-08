@@ -1,4 +1,4 @@
-// 20 phone testers for Hisab, run on this computer (no outside service, no key): each one is a phone size,
+// 25 phone testers for Hisab, run on this computer (no outside service, no key): each one is a phone size,
 // a language and a text size. It creates a company, issues an invoice, records a payment and opens the main
 // screens, taking a screenshot of each and recording what it finds (text cut with "…" or past the screen's
 // edge, buttons too small or off-screen, error messages). Read every screenshot: the checks only point.
@@ -14,7 +14,7 @@ const BASE = process.argv[2];
 const OUT = process.argv[3];
 const PASSWORD = 'Secret123';
 
-// 20 phones: sizes from the smallest iPhone to tablets and foldables, English and Arabic,
+// 25 phones: sizes from the smallest iPhone to tablets, foldables and Huawei phones, English and Arabic,
 // text from normal to 200%, and some with very large amounts and long names.
 const personas = [
   { id: '01-iphone-se-en', device: 'iPhone SE (3rd gen)', lang: 'en', scale: 1 },
@@ -37,7 +37,24 @@ const personas = [
   { id: '18-flip7-ar-115', device: 'Galaxy Z Flip 7', lang: 'ar', scale: 1.15 },
   { id: '19-pixel-9-en-200', device: 'Pixel 9', lang: 'en', scale: 2 },
   { id: '20-pixel-7a-ar-160-bignum', device: 'Pixel 7a', lang: 'ar', scale: 1.6, big: true },
+  // Huawei (for AppGallery): Playwright has no Huawei devices, so they are defined below.
+  { id: '21-huawei-mate60pro-ar', device: 'HUAWEI Mate 60 Pro', lang: 'ar', scale: 1 },
+  { id: '22-huawei-p60pro-en-135-bignum', device: 'HUAWEI P60 Pro', lang: 'en', scale: 1.35, big: true },
+  { id: '23-huawei-nova12s-ar-115', device: 'HUAWEI nova 12s', lang: 'ar', scale: 1.15 },
+  { id: '24-huawei-y7a-en-200', device: 'HUAWEI Y7a', lang: 'en', scale: 2 },
+  { id: '25-huawei-p30-ar-135', device: 'HUAWEI P30', lang: 'ar', scale: 1.35 },
 ];
+
+// Huawei phones. Viewport = the maker's screen resolution ÷ the screen's pixel density (approximate: Huawei
+// does not publish the density Chrome uses). User agent: Android with Huawei Browser.
+const huaweiUA = (model) =>
+  `Mozilla/5.0 (Linux; Android 12; HUAWEI ${model}; HMSCore 6.13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.5735.196 HuaweiBrowser/14.0.6 Mobile Safari/537.36`;
+const huawei = (model, width, height) => ({ userAgent: huaweiUA(model), viewport: { width, height }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, defaultBrowserType: 'chromium' });
+devices['HUAWEI Mate 60 Pro'] = huawei('Mate 60 Pro', 420, 907); // 1260 x 2720 px ÷ 3
+devices['HUAWEI P60 Pro'] = huawei('P60 Pro', 407, 900); // 1220 x 2700 px ÷ 3
+devices['HUAWEI nova 12s'] = huawei('nova 12s', 361, 804); // 1084 x 2412 px ÷ 3
+devices['HUAWEI Y7a'] = huawei('Y7a', 360, 800); // 720 x 1600 px ÷ 2, the budget range
+devices['HUAWEI P30'] = huawei('P30', 360, 780); // 1080 x 2340 px ÷ 3, an older phone
 
 // Text size: makes every piece of text bigger without changing the boxes, like the phone's text-size setting.
 const scaleScript = (scale) => `(() => {
@@ -89,7 +106,9 @@ const inspect = () => {
       const k = 'clip:' + text.slice(0, 40);
       if (!seen.has(k)) { seen.add(k); found.push({ kind: 'text-cut', detail: text.slice(0, 80) }); }
     }
-    if (cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 2) {
+    // Shortened with "…": on one line (text-overflow) or after a set number of lines (line clamp).
+    const clamp = cs.webkitLineClamp && cs.webkitLineClamp !== 'none';
+    if ((cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 2) || (clamp && el.scrollHeight > el.clientHeight + 2)) {
       const k = 'ell:' + text.slice(0, 40);
       if (!seen.has(k)) { seen.add(k); found.push({ kind: 'text-shortened-with-dots', detail: text.slice(0, 80) }); }
     }

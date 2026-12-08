@@ -27,7 +27,7 @@ All notable changes to Hisab. Versions follow [semantic versioning](https://semv
 - The bottom tab labels keep their size when the phone's text is made larger, like the iPhone's own tab bars (they were cut or clipped).
 
 ### Development
-- `npm run test:phones`: 20 phone testers (iPhone SE to iPad and foldables, English and Arabic, text from normal to 200%, large amounts and long names) go through the main screens and save a screenshot and findings for each, on this computer.
+- `npm run test:phones`: 25 phone testers (iPhone SE to iPad, foldables and five Huawei phones for AppGallery, English and Arabic, text from normal to 200%, large amounts and long names) go through the main screens and save a screenshot and findings for each, on this computer.
 - `npm run impact`: before each push, lists the screens, shared code and tests that use the changed files, worked out from the imports in the code (no AI, nothing to keep up to date). Its own tests run in `npm run verify`.
 
 ### Look

@@ -19,7 +19,8 @@ const cutTexts = (page: Page) =>
         const cs = getComputedStyle(el);
         const r = el.getBoundingClientRect();
         if (r.width === 0) return false;
-        const shortened = cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1;
+        const clamped = cs.webkitLineClamp && cs.webkitLineClamp !== 'none' && el.scrollHeight > el.clientHeight + 1;
+        const shortened = (cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1) || clamped;
         return shortened || r.right > vw + 1 || r.left < -1;
       })
       .map((el) => el.textContent!.trim());
