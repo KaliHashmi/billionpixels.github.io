@@ -38,6 +38,10 @@ Email: **info@futurexoman.com** forwards to futurex.om@outlook.com (Cloudflare E
 DKIM records in the zone). It can only receive: replies still go out from futurex.om@outlook.com. Sending from the
 domain needs a mail service (Microsoft 365, Google Workspace or Zoho) later. Other addresses are dropped.
 
+Google Search Console: futurexoman.com is a verified Domain property (8 Dec 2026, Google account futurex.om@outlook.com),
+through a `google-site-verification=` TXT record in the zone. Keep that record: Google Play's organization account uses
+it to prove the company owns its website.
+
 Publishing is done from a Claude session with direct upload, not a Git connection: the site's code lives on the working
 branch, and the owner approves every publish in chat.
 - API token (owner's Cloudflare account, 1 year): **Pages Write** (account) and **DNS Write** (futurexoman.com only).
