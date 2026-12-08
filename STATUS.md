@@ -1,4 +1,4 @@
-# Status (updated 5 Dec 2026)
+# Status (updated 8 Dec 2026)
 
 Where the work stands, so a fresh Claude session can carry on without the old conversation. Update this file whenever something below changes. Private details (Apple case number, Riyada forms, personal data) are in the private repository `FutureX-Oman/company-files`, file `STATUS.md`.
 
@@ -11,7 +11,7 @@ Where the work stands, so a fresh Claude session can carry on without the old co
 | ATND public pages | futurexoman.com/atnd/ | Live, from the ATND team's zip of 2 Dec 2026 (`futurex-site/app-pages/atnd/`). |
 | Company email | info@futurexoman.com | Receives: Cloudflare Email Routing forwards it to the futurex.om@outlook.com inbox. Sending from it needs Microsoft 365, Google Workspace or Zoho (not set up). |
 | Old GitHub Pages addresses | kalihashmi.github.io/billionpixels.github.io/futurex/ and /hisab/ | Forward to futurexoman.com (branch `main`). |
-| Hisab web previews | GitHub Pages `hisab-uat/` and `hisab-app/` on `main` | Up to date with the ghost-tap fix. |
+| Hisab web previews | GitHub Pages `hisab-uat/` and `hisab-app/` on `main` | Up to date (8 Dec 2026): small-phone and large-text fixes from the 20-phone test (`npm run test:phones`). Live tests pass. |
 
 ## Waiting
 
