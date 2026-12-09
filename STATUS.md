@@ -1,4 +1,4 @@
-# Status (updated 8 Dec 2026)
+# Status (updated 9 Dec 2026)
 
 Where the work stands, so a fresh Claude session can carry on without the old conversation. Update this file whenever something below changes. Private details (Apple case number, Riyada forms, personal data) are in the private repository `FutureX-Oman/company-files`, file `STATUS.md`.
 
@@ -16,7 +16,7 @@ Where the work stands, so a fresh Claude session can carry on without the old co
 ## Waiting
 
 1. **Apple: individual → organization conversion** of the developer account. Owner replied to Apple on 2 Dec 2026 that everything is ready. Usually 3–10 working days; if nothing by about 16 Dec, the owner writes via developer.apple.com/contact. When the account shows "Organization": follow `hisab/docs/STORE_SUBMISSION.md`, "Go-live runbook" (app ID `om.hisab.app`, then EAS, then TestFlight; store builds only with the owner's approval).
-2. **Huawei AppGallery:** enterprise account (FutureX, Oman) registered and identity verification submitted on 8 Dec 2026; Huawei said 1–2 business days. **Google Play:** organization account ($25, same D-U-N-S) being opened next.
+2. **Huawei AppGallery:** enterprise account (FutureX, Oman) registered and identity verification submitted on 8 Dec 2026; Huawei said 1–2 business days. **Google Play:** organization account open since 9 Dec 2026 (FUTUREX TECHNICAL SOLUTIONS LLC); developer page set up. No apps created yet. Hisab needs an Android build (with the owner's approval), the store listing and a 1024 × 500 feature graphic.
 3. **ATND session** (separate repository `FutureX-Oman/atnd-app`): point the app's links to futurexoman.com/atnd/ and use info@futurexoman.com. When it sends a new atnd.zip, replace `futurex-site/app-pages/atnd/` with it, rebuild the upload zip and give it to the owner.
 
 ## Owner's to-dos (reminders only)
