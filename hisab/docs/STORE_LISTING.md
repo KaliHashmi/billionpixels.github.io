@@ -141,6 +141,8 @@ Hisab helps you keep your books. It is not certified by the Oman Tax Authority, 
 
 Huawei AppGallery uses the same texts: app name (title), brief introduction (short description) and introduction (full description).
 
+The full descriptions are the App Store ones with one change: in English, "Optional unlock with Face ID or Touch ID" becomes "Optional unlock with your fingerprint or face". Apple's names must not appear in Google Play or Huawei texts, and Android's must not appear in Apple's. The Arabic wording "ببصمة الوجه أو الإصبع" fits both stores.
+
 ### English
 
 <!-- field: play.en.title max 30 -->
@@ -150,7 +152,49 @@ Hisab: Accounting & VAT
 Invoices, Oman VAT, payroll and reports in English and Arabic. Works offline.
 
 <!-- field: play.en.full max 4000 -->
-(Use the App Store English description above, with one change for Android: "Optional unlock with Face ID or Touch ID" becomes "Optional unlock with your fingerprint or face". Apple's names must not appear in Google Play or Huawei texts, and Android's must not appear in Apple's.)
+Hisab is complete accounting for small businesses in Oman, in English and Arabic. It works offline, and your books stay on your device.
+
+SELL AND GET PAID
+• Bilingual tax invoices and credit notes with your company stamp and signature, as PDF or print
+• Customer receipts by cash, card, bank transfer or cheque
+• Follow-up of overdue invoices with reminders
+
+BUY AND PAY
+• Purchase bills, vendor credit notes and cash expenses
+• Scan or upload a supplier invoice or receipt: Hisab reads it on your phone and fills in the vendor, number, date, amount and VAT for you to check
+• Import purchases from a spreadsheet (CSV), with a ready template
+• Keep a photo of each receipt with its bill
+
+BANK AND CASH
+• Bank statement import and reconciliation
+• Cheques received and issued: clear or bounce them
+• Cash book and daily cash closing
+
+VAT (OMAN, 5%)
+• VAT return for any period, with the taxable amount behind each figure
+• Close the period: the VAT entry is posted and the period is locked
+
+PAYROLL
+• Employees, allowances, overtime and deductions
+• Social Protection Fund contributions for Omani and expatriate staff, with the wage ceiling
+• Salary sheet PDF and bank details for the salary transfer
+
+REPORTS
+• Profit and loss, balance sheet, cash flow, trial balance
+• General ledger, partner ledger, aged receivables and payables
+• VAT report, expenses, budgets, fixed assets and an executive summary
+
+YOUR TEAM
+• Administrator, accountant and read-only viewer roles
+• An audit log of every change to issued documents
+• Issued documents are never deleted: they are corrected or cancelled with a credit note, as Oman's records rules require
+
+PRIVATE BY DESIGN
+• No account with us, no server, no ads, no tracking
+• Optional unlock with your fingerprint or face
+• Back up your books to a file and restore them on another phone
+
+Hisab helps you keep your books. It is not certified by the Oman Tax Authority, and you remain responsible for your tax filings.
 
 ### Arabic (العربية)
 
@@ -161,7 +205,49 @@ Invoices, Oman VAT, payroll and reports in English and Arabic. Works offline.
 فواتير وضريبة القيمة المضافة في عُمان ورواتب وتقارير بالعربية والإنجليزية
 
 <!-- field: play.ar.full max 4000 -->
-(Use the App Store Arabic description above; its wording "ببصمة الوجه أو الإصبع" fits both stores.)
+حساب نظام محاسبة متكامل للمنشآت الصغيرة في عُمان، بالعربية والإنجليزية. يعمل دون اتصال بالإنترنت، وتبقى دفاترك على جهازك.
+
+البيع والتحصيل
+• فواتير ضريبية وإشعارات دائنة بلغتين مع ختم شركتك وتوقيعك، بصيغة PDF أو للطباعة
+• سندات قبض نقداً أو بالبطاقة أو بالتحويل البنكي أو بالشيك
+• متابعة الفواتير المتأخرة مع رسائل التذكير
+
+الشراء والدفع
+• فواتير المشتريات وإشعارات الموردين الدائنة والمصروفات النقدية
+• امسح ضوئياً أو ارفع فاتورة المورد أو الإيصال: يقرؤه حساب على هاتفك ويملأ اسم المورد والرقم والتاريخ والمبلغ والضريبة لتراجعها
+• استيراد المشتريات من جدول بيانات (CSV) مع نموذج جاهز
+• احتفظ بصورة كل إيصال مع فاتورته
+
+البنك والنقد
+• استيراد كشوف الحساب البنكي ومطابقتها
+• الشيكات الواردة والصادرة: تحصيلها أو إرجاعها
+• دفتر النقدية والإقفال اليومي للصندوق
+
+ضريبة القيمة المضافة (عُمان، 5%)
+• إقرار ضريبي لأي فترة مع المبلغ الخاضع للضريبة وراء كل رقم
+• إقفال الفترة: يُرحَّل قيد الضريبة وتُقفل الفترة
+
+الرواتب
+• الموظفون والبدلات والعمل الإضافي والخصومات
+• اشتراكات صندوق الحماية الاجتماعية للموظفين العُمانيين والوافدين مع الحد الأقصى للأجر
+• كشف رواتب PDF وبيانات البنك لتحويل الرواتب
+
+التقارير
+• قائمة الدخل والميزانية العمومية والتدفقات النقدية وميزان المراجعة
+• دفتر الأستاذ العام ودفتر الشركاء وأعمار الذمم المدينة والدائنة
+• تقرير الضريبة والمصروفات والموازنات والأصول الثابتة وملخص تنفيذي
+
+فريقك
+• صلاحيات المسؤول والمحاسب والمشاهد (للاطلاع فقط)
+• سجل تدقيق لكل تغيير على المستندات الصادرة
+• لا تُحذف المستندات الصادرة أبداً: تُصحَّح أو تُلغى بإشعار دائن، كما تتطلب أنظمة حفظ السجلات في عُمان
+
+خصوصية في التصميم
+• لا حساب لدينا ولا خادم ولا إعلانات ولا تتبّع
+• فتح التطبيق ببصمة الوجه أو الإصبع (اختياري)
+• نسخ احتياطي لدفاترك في ملف واستعادتها على هاتف آخر
+
+يساعدك حساب على مسك دفاترك، وهو غير معتمد من جهاز الضرائب في عُمان، وتبقى مسؤولاً عن إقراراتك الضريبية.
 
 ---
 

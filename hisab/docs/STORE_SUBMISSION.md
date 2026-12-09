@@ -140,6 +140,10 @@ First reviews usually take 1–3 days. A rejection plus a fix and resubmission a
 | **Data safety form** completed | Answers below |
 | **Closed testing**: *personal* developer accounts created after 13 Nov 2023 need **12 testers opted in for 14 consecutive days** before production access | Plan for it (below). *Organisation* accounts (with a D-U-N-S number) are exempt |
 | **Generative-AI content reporting** | Not applicable (no AI) |
+| **Photo and video permissions policy**: no `READ_MEDIA_IMAGES`/`READ_MEDIA_VIDEO` unless photos are the app's core purpose | ✅ Checked 9 Dec 2026 with `expo prebuild`: the manifest asks only for camera, biometrics/fingerprint, internet and vibrate; the storage, overlay and microphone permissions are removed. Photos come through the system photo picker, which needs no permission |
+| **No code downloaded from outside Google Play** | ✅ The text-recognition and PDF engines are bundled in the app (`assets/ocr/`) and run on the phone; `expo-updates` is not installed |
+| **16 KB memory pages** (required for new apps targeting Android 15+) | ✅ React Native 0.88 / Expo SDK 58 build 16 KB-aligned native libraries |
+| **Advertising ID** | ✅ Not used; no `AD_ID` permission. Answer *No* in App content › Advertising ID |
 | **Permissions** declared and justified | Biometrics (unlock), camera and photo library (receipt photos, only when the user taps Take Photo or Choose Photo; purpose strings in the `expo-image-picker` plugin) and internet. Storage, overlay and microphone permissions are blocked in `app.config.ts`. Receipt photos stay on the device, so the privacy labels stay "Data Not Collected" |
 
 ### Data safety answers
@@ -154,7 +158,7 @@ First reviews usually take 1–3 days. A rejection plus a fix and resubmission a
 - **Content rating (IARC):** category *Utility / Productivity*; answer *No* to everything. The result is *Everyone* / 3+.
 - **Target audience:** 18+. This is a business tool and is not designed for children, which keeps you out of the Families policy.
 - **Ads:** *No ads*.
-- **App access:** "All functionality is available without special access". Add the same instructions as the Apple review notes.
+- **App access:** choose "All or some functionality is restricted" and add instructions, so a reviewer who meets the first-run screen is not stuck: "No login credentials are needed. Hisab works offline and has no server accounts. On first launch, enter any company name, tick the box accepting the Terms and Privacy Policy, choose a password (the username is filled in as admin) and tap Create Company. You are then signed in as the administrator with access to every feature." (Checked 9 Dec 2026: the production build has no demo company.)
 - **Government app / financial features:** Not a government app. Financial features: *None of the above* (it is accounting software, not a bank, lender or wallet).
 - **Store listing:** an English and an Arabic listing, a 512 × 512 icon, a 1024 × 500 feature graphic, and 2–8 phone screenshots.
 
