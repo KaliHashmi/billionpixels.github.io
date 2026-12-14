@@ -21,8 +21,8 @@ const shot = (lang) => `data:image/png;base64,${readFileSync(`store-assets/scree
 
 // Only claims the app backs up: it makes invoices, prepares the Oman VAT figures, runs payroll and works offline.
 const TEXT = {
-  en: { dir: 'ltr', font: "'Montserrat'", title: 'Hisab', sub: 'Accounting &amp; VAT<br>for businesses in Oman', tags: ['Invoices', 'VAT', 'Payroll', 'Works offline'] },
-  ar: { dir: 'rtl', font: "'Plex Arabic'", title: 'حساب', sub: 'المحاسبة وضريبة القيمة المضافة للشركات في عُمان', tags: ['الفواتير', 'الضريبة', 'الرواتب', 'يعمل بدون إنترنت'] },
+  en: { dir: 'ltr', font: "'Montserrat'", title: 'Hisab', sub: 'Accounting &amp; VAT<br>for businesses in Oman', tags: ['Invoices', 'VAT', 'Payroll', 'English &amp; Arabic'] },
+  ar: { dir: 'rtl', font: "'Plex Arabic'", title: 'حساب', sub: 'المحاسبة وضريبة القيمة المضافة للشركات في عُمان', tags: ['الفواتير', 'الضريبة', 'الرواتب', 'عربي وإنجليزي'] },
 };
 
 const page = (lang) => {
