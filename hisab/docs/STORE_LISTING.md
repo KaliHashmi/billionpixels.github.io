@@ -143,16 +143,18 @@ Huawei AppGallery uses the same texts: app name (title), brief introduction (sho
 
 The full descriptions are the App Store ones with one change: in English, "Optional unlock with Face ID or Touch ID" becomes "Optional unlock with your fingerprint or face". Apple's names must not appear in Google Play or Huawei texts, and Android's must not appear in Apple's. The Arabic wording "ببصمة الوجه أو الإصبع" fits both stores.
 
+The English Google Play texts below were made true for both the offline app and the coming online version on 14 Dec 2026 (no "works offline", "no account" or "no server" claims), because the Play listing is being prepared before the online version ships. The Arabic Play texts still need the same change before they are entered. The App Store texts are unchanged.
+
 ### English
 
 <!-- field: play.en.title max 30 -->
 Hisab: Accounting & VAT
 
 <!-- field: play.en.short max 80 -->
-Invoices, Oman VAT, payroll and reports in English and Arabic. Works offline.
+Invoices, Oman VAT, payroll and reports in English and Arabic.
 
 <!-- field: play.en.full max 4000 -->
-Hisab is complete accounting for small businesses in Oman, in English and Arabic. It works offline, and your books stay on your device.
+Hisab is complete accounting for small businesses in Oman, in English and Arabic.
 
 SELL AND GET PAID
 • Bilingual tax invoices and credit notes with your company stamp and signature, as PDF or print
@@ -190,7 +192,7 @@ YOUR TEAM
 • Issued documents are never deleted: they are corrected or cancelled with a credit note, as Oman's records rules require
 
 PRIVATE BY DESIGN
-• No account with us, no server, no ads, no tracking
+• No ads and no tracking
 • Optional unlock with your fingerprint or face
 • Back up your books to a file and restore them on another phone
 
