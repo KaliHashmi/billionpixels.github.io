@@ -143,7 +143,7 @@ Huawei AppGallery uses the same texts: app name (title), brief introduction (sho
 
 The full descriptions are the App Store ones with one change: in English, "Optional unlock with Face ID or Touch ID" becomes "Optional unlock with your fingerprint or face". Apple's names must not appear in Google Play or Huawei texts, and Android's must not appear in Apple's. The Arabic wording "ببصمة الوجه أو الإصبع" fits both stores.
 
-The English Google Play texts below were made true for both the offline app and the coming online version on 14 Dec 2026 (no "works offline", "no account" or "no server" claims), because the Play listing is being prepared before the online version ships. The Arabic Play texts still need the same change before they are entered. The App Store texts are unchanged.
+The English Google Play texts below were made true for both the offline app and the coming online version on 14 Dec 2026 (no "works offline", "no account" or "no server" claims), because the Play listing is being prepared before the online version ships. The Arabic Play texts got the same change. The App Store texts are unchanged.
 
 ### English
 
@@ -207,7 +207,7 @@ Hisab helps you keep your books. It is not certified by the Oman Tax Authority, 
 فواتير وضريبة القيمة المضافة في عُمان ورواتب وتقارير بالعربية والإنجليزية
 
 <!-- field: play.ar.full max 4000 -->
-حساب نظام محاسبة متكامل للمنشآت الصغيرة في عُمان، بالعربية والإنجليزية. يعمل دون اتصال بالإنترنت، وتبقى دفاترك على جهازك.
+حساب نظام محاسبة متكامل للمنشآت الصغيرة في عُمان، بالعربية والإنجليزية.
 
 البيع والتحصيل
 • فواتير ضريبية وإشعارات دائنة بلغتين مع ختم شركتك وتوقيعك، بصيغة PDF أو للطباعة
@@ -245,7 +245,7 @@ Hisab helps you keep your books. It is not certified by the Oman Tax Authority, 
 • لا تُحذف المستندات الصادرة أبداً: تُصحَّح أو تُلغى بإشعار دائن، كما تتطلب أنظمة حفظ السجلات في عُمان
 
 خصوصية في التصميم
-• لا حساب لدينا ولا خادم ولا إعلانات ولا تتبّع
+• لا إعلانات ولا تتبّع
 • فتح التطبيق ببصمة الوجه أو الإصبع (اختياري)
 • نسخ احتياطي لدفاترك في ملف واستعادتها على هاتف آخر
 
