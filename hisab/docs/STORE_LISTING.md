@@ -17,6 +17,8 @@ Change them in both stores if the pages move to futurexoman.com.
 
 ## Apple App Store
 
+The App Store texts below were made true for both the offline app and the coming online version on 17 Dec 2026, the same change as the Google Play texts (no "works offline", "books stay on your device", "no account" or "no server" claims).
+
 ### English
 
 <!-- field: ios.en.name max 30 -->
@@ -26,13 +28,13 @@ Hisab: Accounting & VAT
 Invoices, VAT and payroll
 
 <!-- field: ios.en.promo max 170 -->
-Bilingual tax invoices, Oman VAT returns, payroll with social insurance and full financial reports. Your books stay on your phone.
+Bilingual tax invoices, Oman VAT returns, payroll with social insurance and full financial reports.
 
 <!-- field: ios.en.keywords max 100 -->
 accounting,invoice,VAT,Oman,bookkeeping,payroll,receipt,expense,ledger,tax,business,SME,Arabic
 
 <!-- field: ios.en.description max 4000 -->
-Hisab is complete accounting for small businesses in Oman, in English and Arabic. It works offline, and your books stay on your device.
+Hisab is complete accounting for small businesses in Oman, in English and Arabic.
 
 SELL AND GET PAID
 • Bilingual tax invoices and credit notes with your company stamp and signature, as PDF or print
@@ -70,7 +72,7 @@ YOUR TEAM
 • Issued documents are never deleted: they are corrected or cancelled with a credit note, as Oman's records rules require
 
 PRIVATE BY DESIGN
-• No account with us, no server, no ads, no tracking
+• No ads and no tracking
 • Optional unlock with Face ID or Touch ID
 • Back up your books to a file and restore them on another phone
 
@@ -85,13 +87,13 @@ Hisab helps you keep your books. It is not certified by the Oman Tax Authority, 
 فواتير وضريبة ورواتب
 
 <!-- field: ios.ar.promo max 170 -->
-فواتير ضريبية بالعربية والإنجليزية، وإقرارات ضريبة القيمة المضافة في عُمان، ورواتب مع التأمينات الاجتماعية، وتقارير مالية كاملة. دفاترك تبقى على هاتفك.
+فواتير ضريبية بالعربية والإنجليزية، وإقرارات ضريبة القيمة المضافة في عُمان، ورواتب مع التأمينات الاجتماعية، وتقارير مالية كاملة.
 
 <!-- field: ios.ar.keywords max 100 -->
 محاسبة,فاتورة,ضريبة,عمان,دفاتر,رواتب,إيصال,مصروفات,قيود,أعمال,مؤسسات,حسابات
 
 <!-- field: ios.ar.description max 4000 -->
-حساب نظام محاسبة متكامل للمنشآت الصغيرة في عُمان، بالعربية والإنجليزية. يعمل دون اتصال بالإنترنت، وتبقى دفاترك على جهازك.
+حساب نظام محاسبة متكامل للمنشآت الصغيرة في عُمان، بالعربية والإنجليزية.
 
 البيع والتحصيل
 • فواتير ضريبية وإشعارات دائنة بلغتين مع ختم شركتك وتوقيعك، بصيغة PDF أو للطباعة
@@ -129,7 +131,7 @@ Hisab helps you keep your books. It is not certified by the Oman Tax Authority, 
 • لا تُحذف المستندات الصادرة أبداً: تُصحَّح أو تُلغى بإشعار دائن، كما تتطلب أنظمة حفظ السجلات في عُمان
 
 خصوصية في التصميم
-• لا حساب لدينا ولا خادم ولا إعلانات ولا تتبّع
+• لا إعلانات ولا تتبّع
 • فتح التطبيق ببصمة الوجه أو الإصبع (اختياري)
 • نسخ احتياطي لدفاترك في ملف واستعادتها على هاتف آخر
 
