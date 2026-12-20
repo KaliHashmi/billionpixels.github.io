@@ -37,6 +37,9 @@ Domain: **futurexoman.com**, bought on Cloudflare Registrar on 2 Dec 2026 in the
 Email: **info@futurexoman.com** forwards to futurex.om@outlook.com (Cloudflare Email Routing, set up 2 Dec 2026; MX, SPF and
 DKIM records in the zone). It can only receive: replies still go out from futurex.om@outlook.com. Sending from the
 domain needs a mail service (Microsoft 365, Google Workspace or Zoho) later. Other addresses are dropped.
+DMARC (added 20 Dec 2026, owner's approval): TXT `_dmarc` = `v=DMARC1; p=none; rua=mailto:info@futurexoman.com`,
+monitoring only. When a mail service sends from the domain, add its SPF and DKIM first, then tighten to `p=quarantine`.
+If the domain still sends nothing by then, `p=reject` stops others faking @futurexoman.com.
 
 Google Search Console: futurexoman.com is a verified Domain property (8 Dec 2026, Google account futurex.om@outlook.com),
 through a `google-site-verification=` TXT record in the zone. Keep that record: Google Play's organization account uses
