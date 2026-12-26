@@ -114,7 +114,7 @@ export function NumberField({
 }
 
 export function DateField({ label, value, onChange, required, editable = true }: { label: string; value: string; onChange: (v: string) => void; required?: boolean; editable?: boolean }) {
-  const { t } = useT();
+  const { t, fmtDate } = useT();
   const [text, setText] = useState(value);
   const [prev, setPrev] = useState(value);
   if (value !== prev) {
@@ -132,16 +132,17 @@ export function DateField({ label, value, onChange, required, editable = true }:
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <TextInput
           aria-label={label}
-          value={text}
+          // Typed as YYYY-MM-DD; read-only, it reads like every other date on the screen ("02 Dec 2026").
+          value={editable ? text : fmtDate(value)}
           editable={editable}
           onChangeText={(v) => {
             releaseTapGuard();
             set(v);
           }}
-          placeholder="YYYY-MM-DD"
+          placeholder={editable ? 'YYYY-MM-DD' : undefined}
           placeholderTextColor={colors.muted}
-          style={[s.input, { flex: 1, minWidth: 0 }, !valid && { borderColor: colors.danger }, !editable && s.readonly]}
-          maxLength={10}
+          style={[s.input, { flex: 1, minWidth: 0 }, editable && !valid && { borderColor: colors.danger }, !editable && s.readonly]}
+          maxLength={editable ? 10 : undefined}
         />
         {editable && (
           <>

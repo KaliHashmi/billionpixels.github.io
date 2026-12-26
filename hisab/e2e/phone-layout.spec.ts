@@ -1,5 +1,5 @@
 import { devices, expect, Page, test } from '@playwright/test';
-import { expectNoErrors, watchErrors } from './helpers';
+import { demoSignIn, expectNoErrors, openPostedInvoice, watchErrors } from './helpers';
 
 // Found by the 20-phone test (8 Dec 2026): on a 360-point Android screen, and with amounts in the millions on
 // any phone, the dashboard cut amounts to "OMR 1,250.5…", and a long invoice header pushed its status off the
@@ -54,6 +54,59 @@ for (const lang of ['en', 'ar'] as const) {
     await page.goto('/');
     await expect(page.getByText(/987,654\.321/).first()).toBeVisible();
     expect((await cutTexts(page)).filter((x) => /\d/.test(x)), 'amounts cut on the dashboard').toEqual([]);
+    await expectNoErrors(page, errors);
+  });
+}
+
+// Found in the design review of the store screenshots (26 Dec 2026).
+for (const lang of ['en', 'ar'] as const) {
+  const ar = lang === 'ar';
+
+  test(`${ar ? 'Arabic: ' : ''}buttons keep a space between the icon and the word`, async ({ page }) => {
+    const errors = watchErrors(page);
+    await demoSignIn(page, 'admin', lang);
+    await openPostedInvoice(page);
+    // Every visible button made of an icon and a word (Register Payment, Credit Note, Print and the others).
+    const gaps = await page.evaluate(() =>
+      [...document.querySelectorAll('[role=button]')]
+        .filter((b) => b.children.length === 2 && b.getBoundingClientRect().width > 0)
+        .map((b) => {
+          const [icon, word] = [...b.children].map((c) => c.getBoundingClientRect());
+          const gap = word.left >= icon.right ? word.left - icon.right : icon.left - word.right;
+          return { text: b.textContent!.trim(), gap };
+        }),
+    );
+    expect(gaps.length, 'buttons with an icon').toBeGreaterThan(3);
+    expect(gaps.filter((g) => g.gap < 4)).toEqual([]);
+    await expectNoErrors(page, errors);
+  });
+
+  test(`${ar ? 'Arabic: ' : ''}a posted invoice shows its dates in one format`, async ({ page }) => {
+    const errors = watchErrors(page);
+    await demoSignIn(page, 'admin', lang);
+    await openPostedInvoice(page);
+    const invoiceDate = page.getByLabel(ar ? 'تاريخ الفاتورة' : 'Invoice Date');
+    // Read-only dates read like the due date ("01 Jan 2027"), not "2026-12-02" beside it.
+    await expect(invoiceDate).toHaveValue(ar ? /^\d{2} \S+ \d{4}$/ : /^\d{2} [A-Z][a-z]{2} \d{4}$/);
+    await expect(page.getByPlaceholder('YYYY-MM-DD')).toHaveCount(0);
+    await expectNoErrors(page, errors);
+  });
+
+  test(`${ar ? 'Arabic: ' : ''}VAT return amounts stay on one line`, async ({ page }) => {
+    const errors = watchErrors(page);
+    await demoSignIn(page, 'admin', lang);
+    await page.goto('/tax-return');
+    await expect(page.getByText(ar ? 'إجمالي ضريبة المدخلات' : 'Total input VAT')).toBeVisible();
+    const wrapped = await page.evaluate(() =>
+      [...document.querySelectorAll('div[dir], div')]
+        .filter((el) => el.childElementCount === 0 && /^OMR [\d,]+\.\d{3}$/.test(el.textContent!.trim()))
+        .filter((el) => {
+          const lh = parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.4;
+          return el.getBoundingClientRect().height > lh * 1.5;
+        })
+        .map((el) => el.textContent!.trim()),
+    );
+    expect(wrapped).toEqual([]);
     await expectNoErrors(page, errors);
   });
 }

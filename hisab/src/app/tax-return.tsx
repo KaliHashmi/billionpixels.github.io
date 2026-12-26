@@ -58,7 +58,7 @@ export default function TaxReturnScreen() {
     if (ok && run((st) => postTaxClosing(st, period.from, period.to))) notify(t('VAT return closed'), t('Pay or claim the VAT balance with a payment when due.'));
   };
 
-  const line = (l: VatReturnLine) => <Row key={l.key} label={`${t(l.label)}\n${t('Taxable amount')} ${money(l.base, false)}`} value={money(l.vat)} />;
+  const line = (l: VatReturnLine) => <Row key={l.key} label={`${t(l.label)}\n${t('Taxable amount')} ${money(l.base, false)}`} value={money(l.vat)} valueStyle={{ flexShrink: 0 }} />;
 
   const pdf = () =>
     sharePdf(

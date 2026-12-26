@@ -274,9 +274,9 @@ function InvoiceHeader({ draft, update, editable, sale }: { draft: Move; update:
       {sale && (
         <TextField
           label={t('Date of Supply (if different)')}
-          value={draft.supplyDate ?? ''}
+          value={editable ? draft.supplyDate ?? '' : formatDate(draft.supplyDate)}
           editable={editable}
-          placeholder="YYYY-MM-DD"
+          placeholder={editable ? 'YYYY-MM-DD' : undefined}
           onChange={(v) => update({ supplyDate: v.trim() || undefined })}
         />
       )}
