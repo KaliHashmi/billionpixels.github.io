@@ -18,9 +18,10 @@ env:
   EXPO_NO_TELEMETRY: 1
 
 jobs:
-  app:
+  # One Mac for everything: GitHub is short of Macs, and a job that gets none within 15 minutes is cancelled.
+  iphone:
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: hisab
@@ -28,10 +29,10 @@ jobs:
       - uses: actions/checkout@v4
       # The app is rebuilt only when something that goes into it changes, not when only the test steps change.
       - id: app
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: hisab/simulator-app
-          key: ios-sim-uat-${{ hashFiles('hisab/src/**', 'hisab/assets/**', 'hisab/scripts/vendor-ocr.mjs', 'hisab/*.json', 'hisab/*.js', 'hisab/app.config.ts', '.github/workflows/hisab-ios.yml') }}
+          key: ios-sim-uat-${{ hashFiles('hisab/src/**', 'hisab/assets/**', 'hisab/scripts/vendor-ocr.mjs', 'hisab/*.json', 'hisab/*.js', 'hisab/app.config.ts') }}
       - if: steps.app.outputs.cache-hit != 'true'
         uses: actions/setup-node@v4
         with:
@@ -53,25 +54,11 @@ jobs:
           mkdir -p simulator-app
           tar -czf simulator-app/Hisab.app.tar.gz -C build/Build/Products/Release-iphonesimulator HisabUAT.app
           ls -lh simulator-app
-      - uses: actions/upload-artifact@v4
+      - if: steps.app.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
         with:
-          name: simulator-app
           path: hisab/simulator-app
-          retention-days: 3
-
-  test:
-    needs: app
-    runs-on: macos-26
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        lang: [en, ar]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: simulator-app
+          key: ${{ steps.app.outputs.cache-primary-key }}
       - name: Install Maestro
         # A fixed version from GitHub, checked against its fingerprint.
         run: |
@@ -79,11 +66,15 @@ jobs:
           echo "8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  maestro.zip" | shasum -a 256 -c -
           unzip -q maestro.zip -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
-      - run: tar -xzf Hisab.app.tar.gz
-      - run: hisab/e2e-ios/run.sh "$PWD/HisabUAT.app" ${{ matrix.lang }} out
+      - run: tar -xzf simulator-app/Hisab.app.tar.gz -C "$RUNNER_TEMP"
+      - name: English
+        run: e2e-ios/run.sh "$RUNNER_TEMP/HisabUAT.app" en out/en
+      - name: Arabic
+        if: ${{ !cancelled() }}
+        run: e2e-ios/run.sh "$RUNNER_TEMP/HisabUAT.app" ar out/ar
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: iphone-${{ matrix.lang }}
-          path: out
+          name: iphone
+          path: hisab/out
           retention-days: 7
