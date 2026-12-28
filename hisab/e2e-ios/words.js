@@ -124,6 +124,18 @@ var words = {
     "Search…",
     "بحث…"
   ],
+  "savingFailed": [
+    "Saving failed",
+    "فشل الحفظ"
+  ],
+  "receiveMoney": [
+    "Receive Money",
+    "قبض مبلغ"
+  ],
+  "receiptVoucher": [
+    "Receipt Voucher",
+    "سند قبض"
+  ],
   "createCompany": [
     "Create Company",
     "إنشاء الشركة"
@@ -139,6 +151,7 @@ var words = {
 };
 var i = L === 'ar' ? 1 : 0;
 output.shop = ['Al Noor Stores', 'متجر النور'][i];
+output.company = ['Al Bahja Trading', 'البهجة للتجارة'][i];
 output.item = ['Cement', 'أسمنت'][i];
 output.w = {};
 output.b = {}; // the same words on a button, which the iPhone reads together with its icon ("<icon>, Confirm")

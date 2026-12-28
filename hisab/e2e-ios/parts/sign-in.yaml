@@ -19,3 +19,5 @@ appId: om.hisab.app.uat
 - tapOn:
     text: "Not Now|ليس الآن"
     optional: true
+- waitForAnimationToEnd
+- assertNotVisible: ${output.w.savingFailed}

@@ -70,3 +70,27 @@ export interface Storage {
   getPref(key: string): Promise<string | null>;
   setPref(key: string, value: string): Promise<void>;
 }
+
+/** Saves one state after another. A change that could not be saved is not lost: it goes in with the next save. */
+export function createSaver(storage: Pick<Storage, 'apply' | 'replaceAll' | 'clear'>) {
+  let saved: AppState | null = null;
+  let queue: Promise<void> = Promise.resolve();
+  const add = (work: () => Promise<void>, next: AppState | null) => {
+    const mine = queue.then(work).then(() => {
+      saved = next;
+    });
+    queue = mine.catch(() => undefined);
+    return mine;
+  };
+  return {
+    loaded(state: AppState | null) {
+      saved = state;
+    },
+    save: (next: AppState) =>
+      add(async () => {
+        const change = diffStates(saved, next);
+        if (!isEmptyChange(change)) await storage.apply(change, next);
+      }, next),
+    replace: (next: AppState | null) => add(() => (next ? storage.replaceAll(next) : storage.clear()), next),
+  };
+}

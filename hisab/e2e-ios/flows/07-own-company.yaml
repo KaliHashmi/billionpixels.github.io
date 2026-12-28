@@ -1,0 +1,64 @@
+# A customer's own start: a new company typed in by hand, still there after closing the app. Erases what is on the phone.
+appId: om.hisab.app.uat
+name: 07-own-company
+tags: [last]
+---
+- runScript: ../words.js
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "العربية"
+    timeout: 90000
+- runFlow:
+    when:
+      true: ${L == 'ar'}
+    commands:
+      - tapOn: "العربية"
+      - waitForAnimationToEnd
+      - tapOn: "OK|حسناً"
+      - stopApp
+      - launchApp
+      - extendedWaitUntil:
+          visible: "العربية"
+          timeout: 60000
+- tapOn: ${output.w.companyName}
+- inputText: ${output.company}
+- hideKeyboard:
+    optional: true
+- scrollUntilVisible:
+    element:
+      text: ${output.w.password}
+    centerElement: true
+- tapOn: ${output.w.password}
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-own-01-password-keyboard
+- inputText: Hisab2026
+- hideKeyboard:
+    optional: true
+- scrollUntilVisible:
+    element:
+      text: ${output.w.confirmPassword}
+    centerElement: true
+- tapOn: ${output.w.confirmPassword}
+- inputText: Hisab2026
+- hideKeyboard:
+    optional: true
+- scrollUntilVisible:
+    element:
+      text: ${output.b.createCompany}
+- tapOn:
+    id: terms-consent
+- takeScreenshot: ${L}-own-02-filled
+- tapOn: ${output.b.createCompany}
+- extendedWaitUntil:
+    visible: ${output.b.myAccount}
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-own-03-dashboard
+- assertNotVisible: ${output.w.savingFailed}
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: ".*${output.company}.*"
+    timeout: 60000
+- takeScreenshot: ${L}-own-04-reopened

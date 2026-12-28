@@ -13,6 +13,7 @@ appId: om.hisab.app.uat
 - assertNotVisible:
     text: ".*(Unexpected error|خطأ غير متوقع|Unmatched Route|This screen doesn't exist).*"
     optional: true
+- assertNotVisible: "Saving failed|فشل الحفظ"
 - runFlow:
     when:
       true: ${typeof SCROLL !== 'undefined'}

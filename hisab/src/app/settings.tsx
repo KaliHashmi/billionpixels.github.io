@@ -60,7 +60,7 @@ export default function SettingsScreen() {
   const reset = async () => {
     if (!(await confirm(t('Delete company'), t('This permanently deletes all accounting data on this device. Oman law requires you to keep accounting and VAT records for 10 years: export a backup first and keep it safe.'), t('Delete Everything'), true))) return;
     if (!(await confirm(t('Are you absolutely sure?'), t('All invoices, bills, payments and settings will be erased.'), t('Yes, erase'), true))) return;
-    await replace(null);
+    await replace(null).catch((e) => notify(t('Saving failed'), String(e)));
   };
 
   const accountField = (label: string, key: AccountKey, filter?: Parameters<typeof accountOptions>[1]) => (

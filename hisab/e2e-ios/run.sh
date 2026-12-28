@@ -2,7 +2,7 @@
 # Runs the Maestro flows on an iPhone Simulator (GitHub's Macs; see .github/workflows/hisab-ios.yml).
 # Usage: run.sh <Hisab.app> <en|ar> <out dir>
 # Keeps going after a failed flow, so one run shows as much as possible; ends with an error if any failed.
-# Large text is last, so its setting can't affect the other flows.
+# Large text comes after the others, so its setting can't affect them; then a new company, which erases the demo one.
 set -uo pipefail
 APP=$1; LANG_CODE=$2; OUT=$3; DEVICE="${DEVICE:-iPhone 17}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -27,7 +27,7 @@ FAILED=0
 cd "$OUT" || exit 1
 flows() { maestro --device "$UDID" test -e "L=$LANG_CODE" --flatten-debug-output "$@" || FAILED=1; }
 
-flows --debug-output "$OUT/debug" --exclude-tags large "$HERE/flows"
+flows --debug-output "$OUT/debug" --exclude-tags large,last "$HERE/flows"
 echo "== On screen at the end:"
 maestro --device "$UDID" hierarchy > "$OUT/end.json" 2>/dev/null; python3 "$HERE/screen-text.py" "$OUT/end.json"
 xcrun simctl spawn "$UDID" launchctl list | grep -i hisab || echo "== Hisab is NOT running"
@@ -35,6 +35,7 @@ xcrun simctl spawn "$UDID" launchctl list | grep -i hisab || echo "== Hisab is N
 xcrun simctl ui "$UDID" content_size accessibility-extra-large
 flows --debug-output "$OUT/debug-large" "$HERE/flows/06-large-text.yaml"
 xcrun simctl ui "$UDID" content_size large
+flows --debug-output "$OUT/debug-own" "$HERE/flows/07-own-company.yaml"
 
 for c in "$HOME"/Library/Logs/DiagnosticReports/HisabUAT*; do
   [ -f "$c" ] && { cp "$c" "$OUT/"; echo "== CRASH: $c"; head -c 6000 "$c"; echo; }

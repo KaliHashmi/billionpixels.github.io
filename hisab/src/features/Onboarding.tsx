@@ -39,6 +39,8 @@ export default function Onboarding() {
     return !agreed;
   };
 
+  const saveFailed = (e: unknown) => notify(t('Saving failed'), String(e));
+
   const chooseCountry = (code: string) => {
     const c = COUNTRIES.find((x) => x.code === code);
     setCountry(code);
@@ -62,7 +64,7 @@ export default function Onboarding() {
       const company = createCompany({ companyName: companyName.trim(), currency, vatRate, country, fiscalYearLastMonth: Number(lastMonth) });
       const { state, user } = addUser(company, { username, name: adminName || companyName, role: 'admin', password }, randomBytes);
       startSession(user.id, true);
-      replace(acceptTerms(state, { id: user.id, name: `${user.name} (${user.username})` }));
+      replace(acceptTerms(state, { id: user.id, name: `${user.name} (${user.username})` })).catch(saveFailed);
     } catch (e) {
       notify(t('Validation Error'), t(e instanceof Error ? e.message : String(e)));
     }
@@ -121,7 +123,7 @@ export default function Onboarding() {
         </Card>
         <Button title={t('Restore from Backup')} icon="cloud-download-outline" variant="secondary" onPress={restore} />
         {ENV.allowDemoData && (
-          <Button title={`${t('Load Demo Company')} (${ENV.label})`} icon="flask-outline" variant="secondary" onPress={() => !mustAgree() && replace(acceptTerms(createDemoCompany(), { name: 'Demo company' }))} />
+          <Button title={`${t('Load Demo Company')} (${ENV.label})`} icon="flask-outline" variant="secondary" onPress={() => !mustAgree() && replace(acceptTerms(createDemoCompany(), { name: 'Demo company' })).catch(saveFailed)} />
         )}
         <Text style={{ textAlign: 'center', color: colors.muted, fontSize: 12 }}>
           {t('Version')} {ENV.version}

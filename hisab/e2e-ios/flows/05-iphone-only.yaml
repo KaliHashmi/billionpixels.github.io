@@ -1,8 +1,16 @@
-# What only a phone shows: reopening, the share sheet for a backup, scanning without a camera, a wrong password.
+# What only a phone shows: Receive Money by tapping, reopening, the share sheet for a backup, scanning without a camera, a wrong password.
 appId: om.hisab.app.uat
 name: 05-iphone-only
 ---
 - runScript: ../words.js
+- openLink: hisab-uat:///
+- waitForAnimationToEnd
+- tapOn: ${output.b.receiveMoney}
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-ph-00-receive-money
+- assertVisible:
+    text: ${output.w.receiptVoucher}
+    optional: true
 - openLink: "hisab-uat:///moves/new?type=out_invoice"
 - waitForAnimationToEnd
 - pressKey: Home
@@ -33,6 +41,10 @@ name: 05-iphone-only
     speed: 70
 - takeScreenshot: ${L}-ph-04-backup
 - tapOn: ${output.b.exportBackup}
+- extendedWaitUntil:
+    visible: ".*hisab-backup.*"
+    timeout: 15000
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: ${L}-ph-05-backup-share
 - stopApp

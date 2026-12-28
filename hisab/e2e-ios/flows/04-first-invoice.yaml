@@ -1,9 +1,10 @@
-# A first-time user's first invoice, by tapping: customer, line, confirm, PDF, half paid.
+# A first-time user's first invoice, by tapping: customer, line, confirm, PDF, payment. It must still be there after closing the app.
 appId: om.hisab.app.uat
 name: 04-first-invoice
 ---
 - runScript: ../words.js
 - openLink: hisab-uat:///
+- waitForAnimationToEnd
 - tapOn: ${output.b.customers}
 - waitForAnimationToEnd
 - takeScreenshot: ${L}-inv-01-customers-tab
@@ -79,6 +80,12 @@ name: 04-first-invoice
 - tapOn: ${output.b.register}
 - waitForAnimationToEnd
 - takeScreenshot: ${L}-inv-12-payment
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: ${output.b.myAccount}
+    timeout: 60000
 - openLink: "hisab-uat:///moves?type=out_invoice"
 - waitForAnimationToEnd
 - takeScreenshot: ${L}-inv-13-list
+- assertVisible: ".*${output.shop}.*"

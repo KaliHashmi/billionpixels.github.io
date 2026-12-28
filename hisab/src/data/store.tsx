@@ -8,7 +8,7 @@ import { AccountingError, Account, AnalyticAccount, AppState, AuditEntry, ID, Jo
 import { byId, formatAmount, newId } from '../domain/utils';
 import { useT } from '../i18n';
 import { notify } from '../ui/dialog';
-import { diffStates, isEmptyChange } from './persistence';
+import { createSaver } from './persistence';
 import { storage } from './storage';
 
 /** Lock the app after this long in the background (unless the user chose to stay signed in). */
@@ -65,7 +65,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AppState | null>(null);
   const [ready, setReady] = useState(false);
   const ref = useRef<AppState | null>(null);
-  const queue = useRef<Promise<void>>(Promise.resolve());
+  const [saver] = useState(() => createSaver(storage));
   const [userId, setUserId] = useState<string | null>(null);
   const userRef = useRef<string | null>(null);
   const backgroundAt = useRef<number | null>(null);
@@ -102,6 +102,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     storage
       .load()
       .then(async (s) => {
+        saver.loaded(s);
         ref.current = s;
         setState(s);
         // Pick up "Keep me signed in" from an earlier visit (and extend it).
@@ -110,18 +111,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       })
       .catch((e) => notify('Could not open the database', String(e)))
       .finally(() => setReady(true));
-  }, [setSession]);
+  }, [saver, setSession]);
 
   const commit = useCallback((next: AppState) => {
-    const prev = ref.current;
     ref.current = next;
     setState(next);
-    const change = diffStates(prev, next);
-    if (isEmptyChange(change)) return;
-    queue.current = queue.current
-      .then(() => storage.apply(change, next))
-      .catch((e) => notify(t('Saving failed'), String(e)));
-  }, [t]);
+    saver.save(next).catch((e) => notify(t('Saving failed'), String(e)));
+  }, [saver, t]);
 
   const runWith = useCallback(
     <T,>(op: (s: AppState) => { state: AppState; value: T }, opts?: RunOptions): T | undefined => {
@@ -180,14 +176,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(() => setSession(null), [setSession]);
 
   const replace = useCallback(async (next: AppState | null) => {
-    await queue.current;
     // A different set of books needs its own sign-in.
     if (!next || !next.users.some((u) => u.id === userRef.current)) setSession(null);
     ref.current = next;
     setState(next);
-    queue.current = next ? storage.replaceAll(next) : storage.clear();
-    await queue.current;
-  }, [setSession]);
+    await saver.replace(next);
+  }, [saver, setSession]);
 
   const value = useMemo(
     () => ({ ready, state, user, login, startSession: setSession, logout, run, runWith, replace }),

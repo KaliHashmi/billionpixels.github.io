@@ -65,14 +65,14 @@ name: 02-every-screen
 - runFlow:
     file: ../parts/screen.yaml
     env:
-      ROUTE: "moves/new?type=entry"
-      NAME: new-entry
-      SCROLL: yes
+      ROUTE: "payments?partnerType=customer"
+      NAME: receipts
 - runFlow:
     file: ../parts/screen.yaml
     env:
-      ROUTE: "payments?partnerType=customer"
-      NAME: receipts
+      ROUTE: "moves/new?type=entry"
+      NAME: new-entry
+      SCROLL: yes
 - runFlow:
     file: ../parts/screen.yaml
     env:

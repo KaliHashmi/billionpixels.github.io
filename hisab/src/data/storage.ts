@@ -26,6 +26,15 @@ function db(): Promise<SQLite.SQLiteDatabase> {
   return dbPromise;
 }
 
+let turn: Promise<unknown> = Promise.resolve();
+
+/** One at a time: a transaction has a connection of its own, and SQLite refuses two writers ("database is locked"). */
+function inTurn<T>(work: () => Promise<T>): Promise<T> {
+  const mine = turn.then(work);
+  turn = mine.catch(() => undefined);
+  return mine;
+}
+
 async function write(change: Change, wipe = false): Promise<void> {
   const conn = await db();
   await conn.withExclusiveTransactionAsync(async (txn) => {
@@ -60,21 +69,24 @@ export const storage: Storage = {
     for (const r of rows) (state[r.collection] as unknown[] | undefined)?.push(JSON.parse(r.data));
     return migrate(state as unknown as AppState);
   },
-  apply: (change) => write(change),
-  replaceAll: (state: AppState) => write(diffStates(null, state), true),
-  async clear() {
-    await write({ upserts: [], deletes: [], meta: [] }, true);
-    // Deleting the company also forgets sign-in details kept on this device (last username, remembered session, biometrics).
-    const conn = await db();
-    await conn.runAsync("DELETE FROM meta WHERE key LIKE 'pref:%' AND key <> 'pref:lang'");
-  },
-  async getPref(key) {
-    const conn = await db();
-    const row = await conn.getFirstAsync<{ value: string }>('SELECT value FROM meta WHERE key = ?', `pref:${key}`);
-    return row?.value ?? null;
-  },
-  async setPref(key, value) {
-    const conn = await db();
-    await conn.runAsync('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)', `pref:${key}`, value);
-  },
+  apply: (change) => inTurn(() => write(change)),
+  replaceAll: (state: AppState) => inTurn(() => write(diffStates(null, state), true)),
+  clear: () =>
+    inTurn(async () => {
+      await write({ upserts: [], deletes: [], meta: [] }, true);
+      // Deleting the company also forgets sign-in details kept on this device (last username, remembered session, biometrics).
+      const conn = await db();
+      await conn.runAsync("DELETE FROM meta WHERE key LIKE 'pref:%' AND key <> 'pref:lang'");
+    }),
+  getPref: (key) =>
+    inTurn(async () => {
+      const conn = await db();
+      const row = await conn.getFirstAsync<{ value: string }>('SELECT value FROM meta WHERE key = ?', `pref:${key}`);
+      return row?.value ?? null;
+    }),
+  setPref: (key, value) =>
+    inTurn(async () => {
+      const conn = await db();
+      await conn.runAsync('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)', `pref:${key}`, value);
+    }),
 };
