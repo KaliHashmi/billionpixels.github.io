@@ -15,6 +15,10 @@ xcrun simctl boot "$UDID" || true
 xcrun simctl bootstatus "$UDID" -b
 xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100
 xcrun simctl install "$UDID" "$APP"
+BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
+# The first opening after installing is slow: do it once before the tests start.
+xcrun simctl launch "$UDID" "$BUNDLE"; sleep 25
+xcrun simctl io "$UDID" screenshot "$OUT/first-opening.png"
 
 xcrun simctl io "$UDID" recordVideo --codec h264 --force "$OUT/video-$LANG_CODE.mp4" & REC=$!
 FAILED=0
@@ -29,6 +33,11 @@ for f in "$HERE"/flows/*.yaml; do
     --debug-output "$OUT/$n/debug" --flatten-debug-output "$f" || { FAILED=1; echo "FAILED: $n"; }
   xcrun simctl io "$UDID" screenshot "$OUT/$n/zz-end.png"
   maestro --device "$UDID" hierarchy > "$OUT/$n/zz-end.json" 2>/dev/null
+  echo "== On screen after $n:"; python3 "$HERE/screen-text.py" "$OUT/$n/zz-end.json"
+  xcrun simctl spawn "$UDID" launchctl list | grep -i hisab || echo "== Hisab is NOT running"
+done
+for c in "$HOME"/Library/Logs/DiagnosticReports/HisabUAT*; do
+  [ -f "$c" ] && { cp "$c" "$OUT/"; echo "== CRASH: $c"; head -c 6000 "$c"; echo; }
 done
 kill -INT $REC; wait $REC
 exit $FAILED
