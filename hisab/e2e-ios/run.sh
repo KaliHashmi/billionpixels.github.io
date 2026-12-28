@@ -2,6 +2,7 @@
 # Runs the Maestro flows on an iPhone Simulator (GitHub's Macs; see .github/workflows/hisab-ios.yml).
 # Usage: run.sh <Hisab.app> <en|ar> <out dir>
 # Keeps going after a failed flow, so one run shows as much as possible; ends with an error if any failed.
+# Large text is last, so its setting can't affect the other flows.
 set -uo pipefail
 APP=$1; LANG_CODE=$2; OUT=$3; DEVICE="${DEVICE:-iPhone 17}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -22,22 +23,23 @@ xcrun simctl io "$UDID" screenshot "$OUT/first-opening.png"
 
 xcrun simctl io "$UDID" recordVideo --codec h264 --force "$OUT/video-$LANG_CODE.mp4" & REC=$!
 FAILED=0
-# The words on the buttons, in the language under test.
-WORDS=(-e "L=$LANG_CODE")
-while IFS= read -r line; do [ -n "$line" ] && WORDS+=(-e "$line"); done < "$HERE/words.$LANG_CODE.env"
-for f in "$HERE"/flows/*.yaml; do
-  n=$(basename "$f" .yaml)
-  # Maestro writes takeScreenshot images to the current folder.
-  mkdir -p "$OUT/$n" && cd "$OUT/$n" || exit 1
-  maestro --device "$UDID" test "${WORDS[@]}" \
-    --debug-output "$OUT/$n/debug" --flatten-debug-output "$f" || { FAILED=1; echo "FAILED: $n"; }
-  xcrun simctl io "$UDID" screenshot "$OUT/$n/zz-end.png"
-  maestro --device "$UDID" hierarchy > "$OUT/$n/zz-end.json" 2>/dev/null
-  echo "== On screen after $n:"; python3 "$HERE/screen-text.py" "$OUT/$n/zz-end.json"
-  xcrun simctl spawn "$UDID" launchctl list | grep -i hisab || echo "== Hisab is NOT running"
-done
+# maestro writes takeScreenshot images to the current folder.
+cd "$OUT" || exit 1
+flows() { maestro --device "$UDID" test -e "L=$LANG_CODE" --flatten-debug-output "$@" || FAILED=1; }
+
+flows --debug-output "$OUT/debug" --exclude-tags large "$HERE/flows"
+echo "== On screen at the end:"
+maestro --device "$UDID" hierarchy > "$OUT/end.json" 2>/dev/null; python3 "$HERE/screen-text.py" "$OUT/end.json"
+xcrun simctl spawn "$UDID" launchctl list | grep -i hisab || echo "== Hisab is NOT running"
+
+xcrun simctl ui "$UDID" content_size accessibility-extra-large
+flows --debug-output "$OUT/debug-large" "$HERE/flows/06-large-text.yaml"
+xcrun simctl ui "$UDID" content_size large
+
 for c in "$HOME"/Library/Logs/DiagnosticReports/HisabUAT*; do
   [ -f "$c" ] && { cp "$c" "$OUT/"; echo "== CRASH: $c"; head -c 6000 "$c"; echo; }
 done
+# The phone's own log is huge (over 100 MB); keep only Hisab's lines.
+find "$OUT" -name "device-simulator.log" | while read -r f; do grep -a "HisabUAT\[" "$f" > "$f.hisab" || true; rm "$f"; done
 kill -INT $REC; wait $REC
 exit $FAILED

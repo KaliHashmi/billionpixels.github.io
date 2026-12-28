@@ -1,37 +1,46 @@
-# First opening: language, terms, demo company, sign-in, dashboard.
+# First opening: language (Arabic needs the app closed and reopened), terms, demo company, sign-in, dashboard.
 appId: om.hisab.app.uat
+name: 01-start
 ---
+- runScript: ../words.js
 - launchApp:
     clearState: true
 - extendedWaitUntil:
     visible: "العربية"
-    timeout: 60000
-- takeScreenshot: 01-welcome
-- tapOn: ${LANGUAGE}
-- takeScreenshot: 02-language
+    timeout: 90000
+- takeScreenshot: ${L}-01-welcome
+- runFlow:
+    when:
+      true: ${L == 'ar'}
+    commands:
+      - tapOn: "العربية"
+      - waitForAnimationToEnd
+      - takeScreenshot: ar-02-restart-message
+      - tapOn: "OK|حسناً"
+      - takeScreenshot: ar-03-before-restart
+      - stopApp
+      - launchApp
+      - extendedWaitUntil:
+          visible: "العربية"
+          timeout: 60000
+      - takeScreenshot: ar-04-after-restart
 - scrollUntilVisible:
     element:
-      text: ${LOAD_DEMO}
-    centerElement: true
-- takeScreenshot: 03-terms
+      text: ${output.b.loadDemo}
+    timeout: 60000
+- takeScreenshot: ${L}-05-terms
+- tapOn: ${output.b.loadDemo}
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-06-terms-not-accepted
+- tapOn:
+    text: "OK|حسناً"
+    optional: true
 - tapOn:
     id: terms-consent
-- tapOn: ${LOAD_DEMO}
+- tapOn: ${output.b.loadDemo}
 - extendedWaitUntil:
-    visible: ${SIGN_IN}
-    timeout: 30000
-- takeScreenshot: 04-sign-in
-- tapOn:
-    text: ${USERNAME}
-    index: 1
-- inputText: admin
-- takeScreenshot: 05-keyboard
-- tapOn:
-    text: ${PASSWORD}
-    index: 1
-- inputText: demo1234
-- pressKey: Enter
-- extendedWaitUntil:
-    visible: ${MY_ACCOUNT}
-    timeout: 30000
-- takeScreenshot: 06-dashboard
+    visible: ${output.w.password}
+    timeout: 60000
+- takeScreenshot: ${L}-07-sign-in
+- runFlow: ../parts/sign-in.yaml
+- takeScreenshot: ${L}-09-dashboard

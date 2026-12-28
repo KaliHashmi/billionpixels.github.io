@@ -1,0 +1,191 @@
+# Every screen, opened by its link.
+appId: om.hisab.app.uat
+name: 02-every-screen
+---
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: ""
+      NAME: tab-dashboard
+      SCROLL: yes
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "customers"
+      NAME: tab-customers
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "vendors"
+      NAME: tab-vendors
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "accounting"
+      NAME: tab-accounting
+      SCROLL: yes
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports"
+      NAME: tab-reports
+      SCROLL: yes
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "account"
+      NAME: account
+      SCROLL: yes
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "moves?type=out_invoice"
+      NAME: sales
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "moves?type=in_invoice"
+      NAME: bills
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "moves?type=out_refund"
+      NAME: credit-notes
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "moves?type=entry"
+      NAME: entries
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "moves/new?type=out_invoice"
+      NAME: new-invoice
+      SCROLL: yes
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "moves/new?type=entry"
+      NAME: new-entry
+      SCROLL: yes
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "payments?partnerType=customer"
+      NAME: receipts
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "payments/new"
+      NAME: new-payment
+      SCROLL: yes
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "scan"
+      NAME: scan
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "bank"
+      NAME: bank
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "cashbook"
+      NAME: cashbook
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "cheques"
+      NAME: cheques
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "cash-closing"
+      NAME: cash-closing
+      SCROLL: yes
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "followups"
+      NAME: followups
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "assets"
+      NAME: assets
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "budgets"
+      NAME: budgets
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "payroll"
+      NAME: payroll
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "tax-return"
+      NAME: tax-return
+      SCROLL: yes
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "items"
+      NAME: items
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "config/products"
+      NAME: products
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "config/partners?kind=customer"
+      NAME: partners
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "config/employees"
+      NAME: employees
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "config/employees/new"
+      NAME: new-employee
+      SCROLL: yes
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "config/accounts"
+      NAME: accounts
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "settings"
+      NAME: settings
+      SCROLL: yes
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "users"
+      NAME: users
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "users/new"
+      NAME: new-user
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "stamp"
+      NAME: stamp
+      SCROLL: yes
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "audit"
+      NAME: audit

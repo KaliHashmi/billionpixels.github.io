@@ -1,0 +1,64 @@
+# What only a phone shows: reopening, the share sheet for a backup, scanning without a camera, a wrong password.
+appId: om.hisab.app.uat
+name: 05-iphone-only
+---
+- runScript: ../words.js
+- openLink: "hisab-uat:///moves/new?type=out_invoice"
+- waitForAnimationToEnd
+- pressKey: Home
+- launchApp:
+    stopApp: false
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-ph-01-back-from-home
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: ${output.b.myAccount}
+    timeout: 60000
+    optional: true
+- takeScreenshot: ${L}-ph-02-reopened
+- openLink: hisab-uat:///scan
+- tapOn:
+    text: ${output.b.scan}
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-ph-03-camera
+- stopApp
+- launchApp
+- openLink: hisab-uat:///settings
+- scrollUntilVisible:
+    element:
+      text: ${output.b.exportBackup}
+    timeout: 90000
+    speed: 70
+- takeScreenshot: ${L}-ph-04-backup
+- tapOn: ${output.b.exportBackup}
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-ph-05-backup-share
+- stopApp
+- launchApp
+- openLink: hisab-uat:///account
+- scrollUntilVisible:
+    element:
+      text: ${output.b.signOut}
+    timeout: 60000
+- tapOn: ${output.b.signOut}
+- waitForAnimationToEnd
+- tapOn:
+    text: ${output.w.username}
+    index: 1
+- eraseText
+- inputText: admin
+- tapOn:
+    text: ${output.w.password}
+    index: 1
+- inputText: wrong-one
+- pressKey: Enter
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-ph-06-wrong-password
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: ${output.w.password}
+    timeout: 60000
+- runFlow: ../parts/sign-in.yaml

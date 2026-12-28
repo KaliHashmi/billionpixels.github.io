@@ -1,0 +1,48 @@
+# The main screens with the phone's text size at a large accessibility setting (set by run.sh before this flow).
+appId: om.hisab.app.uat
+name: 06-large-text
+tags: [large]
+---
+- stopApp
+- launchApp
+- waitForAnimationToEnd
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: ""
+      NAME: large-tab-dashboard
+      SCROLL: yes
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports"
+      NAME: large-tab-reports
+      SCROLL: yes
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "account"
+      NAME: large-account
+      SCROLL: yes
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "moves?type=out_invoice"
+      NAME: large-sales
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "moves/new?type=out_invoice"
+      NAME: large-new-invoice
+      SCROLL: yes
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "payroll"
+      NAME: large-payroll
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "tax-return"
+      NAME: large-tax-return
+      SCROLL: yes

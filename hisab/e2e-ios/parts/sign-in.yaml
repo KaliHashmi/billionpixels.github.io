@@ -1,0 +1,21 @@
+# From the sign-in screen, as the demo administrator.
+appId: om.hisab.app.uat
+---
+- tapOn:
+    text: ${output.w.username}
+    index: 1
+- eraseText
+- inputText: admin
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-08-sign-in-keyboard
+- tapOn:
+    text: ${output.w.password}
+    index: 1
+- inputText: demo1234
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: ${output.b.myAccount}
+    timeout: 60000
+- tapOn:
+    text: "Not Now|ليس الآن"
+    optional: true

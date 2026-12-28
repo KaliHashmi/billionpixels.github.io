@@ -1,0 +1,84 @@
+# A first-time user's first invoice, by tapping: customer, line, confirm, PDF, half paid.
+appId: om.hisab.app.uat
+name: 04-first-invoice
+---
+- runScript: ../words.js
+- openLink: hisab-uat:///
+- tapOn: ${output.b.customers}
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-inv-01-customers-tab
+- tapOn: ${output.b.salesInvoices}
+- waitForAnimationToEnd
+- tapOn: ${output.w.add}
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-inv-02-empty
+- tapOn: ${output.b.confirm}
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-inv-03-confirm-empty
+- tapOn:
+    text: "OK|حسناً"
+    optional: true
+- tapOn: "${output.w.customer}:.*"
+- waitForAnimationToEnd
+- tapOn: ${output.w.search}
+- inputText: ${output.shop}
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-inv-04-new-customer
+- tapOn: "(.*, )?${output.w.create} \".*"
+- scrollUntilVisible:
+    element:
+      text: ${output.b.addLine}
+- tapOn: ${output.b.addLine}
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-inv-05-line
+- scrollUntilVisible:
+    element:
+      text: ${output.w.description}
+- tapOn:
+    text: ${output.w.description}
+    index: 1
+- inputText: ${output.item}
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-inv-06-description-keyboard
+- hideKeyboard:
+    optional: true
+- scrollUntilVisible:
+    element:
+      text: ${output.w.unitPrice}
+- tapOn:
+    text: ${output.w.unitPrice}
+    index: 1
+- inputText: "100.555"
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-inv-07-price-keyboard
+- scroll
+- takeScreenshot: ${L}-inv-08-below-keyboard
+- scrollUntilVisible:
+    element:
+      text: ${output.b.confirm}
+    direction: UP
+    timeout: 60000
+- doubleTapOn: ${output.b.confirm}
+- extendedWaitUntil:
+    visible: ${output.b.register}
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-inv-09-confirmed
+- tapOn: ${output.b.pdf}
+- extendedWaitUntil:
+    notVisible: ${output.b.register}
+    timeout: 20000
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-inv-10-share-sheet
+- swipe:
+    start: 50%, 45%
+    end: 50%, 98%
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-inv-11-after-share
+- tapOn: ${output.b.register}
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-inv-12-payment
+- openLink: "hisab-uat:///moves?type=out_invoice"
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-inv-13-list

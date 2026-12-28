@@ -1,0 +1,84 @@
+# Every report, opened by its link.
+appId: om.hisab.app.uat
+name: 03-every-report
+---
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/profit-loss"
+      NAME: report-profit-loss
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/balance-sheet"
+      NAME: report-balance-sheet
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/cash-flow"
+      NAME: report-cash-flow
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/executive-summary"
+      NAME: report-executive-summary
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/trial-balance"
+      NAME: report-trial-balance
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/general-ledger"
+      NAME: report-general-ledger
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/partner-ledger"
+      NAME: report-partner-ledger
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/journal-audit"
+      NAME: report-journal-audit
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/aged-receivable"
+      NAME: report-aged-receivable
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/aged-payable"
+      NAME: report-aged-payable
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/cash-position"
+      NAME: report-cash-position
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/vat"
+      NAME: report-vat
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/expenses"
+      NAME: report-expenses
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/budget"
+      NAME: report-budget
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/payroll"
+      NAME: report-payroll
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/analytic"
+      NAME: report-analytic

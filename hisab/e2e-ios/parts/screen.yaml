@@ -1,0 +1,21 @@
+# Opens one screen by its link, and photographs it: the top, and further down when SCROLL is set.
+appId: om.hisab.app.uat
+---
+- openLink: hisab-uat:///${ROUTE}
+- runFlow:
+    when:
+      visible: "Open|فتح"
+    commands:
+      - tapOn: "Open|فتح"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: ${L}-${NAME}
+- assertNotVisible:
+    text: ".*(Unexpected error|خطأ غير متوقع|Unmatched Route|This screen doesn't exist).*"
+    optional: true
+- runFlow:
+    when:
+      true: ${typeof SCROLL !== 'undefined'}
+    commands:
+      - scroll
+      - takeScreenshot: ${L}-${NAME}-2
