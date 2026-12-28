@@ -1,10 +1,12 @@
 # Hisab on Apple's iPhone Simulator (a test copy only: no signing, no store upload, no secrets, demo data only).
-# Runs only when this file or the test steps change, so ordinary Hisab pushes don't start a Mac.
+# Runs only when this file, the test steps or the packages change, so ordinary Hisab pushes don't start a Mac.
+# Packages are on the list because a mismatched one closed the iPhone app at opening (28 Dec 2026), which the browser
+# tests can't see.
 name: Hisab iPhone Simulator
 
 on:
   push:
-    paths: ['.github/workflows/hisab-ios.yml', 'hisab/e2e-ios/**']
+    paths: ['.github/workflows/hisab-ios.yml', 'hisab/e2e-ios/**', 'hisab/package-lock.json', 'hisab/app.config.ts']
 
 permissions:
   contents: read

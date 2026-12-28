@@ -36,6 +36,16 @@ The variant comes from `APP_VARIANT`, which the EAS profiles in `eas.json` set.
 
 Builds can also run from GitHub: **Actions → Hisab → Run workflow** (choose `uat` or `production`, optionally *submit*). This needs the `EXPO_TOKEN` secret and the `EAS_PROJECT_ID` variable.
 
+## Changing a package
+
+Expo's iPhone libraries come ready-made, and each one only fits certain versions of the others. A mismatch isn't an error
+when building: the finished app closes at opening, on the simulator and on TestFlight, while the browser version works.
+So after any package change, the **Hisab iPhone Simulator** run on GitHub (`.github/workflows/hisab-ios.yml`) must pass
+before a store build.
+
+- `expo-image-manipulator` is held at exactly **58.0.15** (28 Dec 2026). 58.0.16 needs `expo-modules-jsi` 58.0.21, and
+  `expo` 58.0.20 brings 58.0.20. Release the hold when `expo` is updated, and check the iPhone run.
+
 ## Web previews (GitHub Pages) and public pages (futurexoman.com)
 
 ```bash
