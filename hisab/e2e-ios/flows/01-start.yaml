@@ -1,0 +1,37 @@
+# First opening: language, terms, demo company, sign-in, dashboard.
+appId: om.hisab.app.uat
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "العربية"
+    timeout: 60000
+- takeScreenshot: 01-welcome
+- tapOn: ${LANGUAGE}
+- takeScreenshot: 02-language
+- scrollUntilVisible:
+    element:
+      text: ${LOAD_DEMO}
+    centerElement: true
+- takeScreenshot: 03-terms
+- tapOn:
+    id: terms-consent
+- tapOn: ${LOAD_DEMO}
+- extendedWaitUntil:
+    visible: ${SIGN_IN}
+    timeout: 30000
+- takeScreenshot: 04-sign-in
+- tapOn:
+    text: ${USERNAME}
+    index: 1
+- inputText: admin
+- takeScreenshot: 05-keyboard
+- tapOn:
+    text: ${PASSWORD}
+    index: 1
+- inputText: demo1234
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: ${MY_ACCOUNT}
+    timeout: 30000
+- takeScreenshot: 06-dashboard

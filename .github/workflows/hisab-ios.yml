@@ -10,23 +10,80 @@ permissions:
   contents: read
 
 concurrency:
-  group: hisab-ios-${{ github.ref }}
+  group: hisab-iphone-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  APP_VARIANT: uat
+  EXPO_NO_TELEMETRY: 1
+
 jobs:
-  simulator:
+  app:
     runs-on: macos-26
-    timeout-minutes: 15
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: hisab
     steps:
-      - name: Open a simulated iPhone and take a screenshot
+      - uses: actions/checkout@v4
+      # The app is rebuilt only when something that goes into it changes, not when only the test steps change.
+      - id: app
+        uses: actions/cache@v4
+        with:
+          path: hisab/simulator-app
+          key: ios-sim-uat-${{ hashFiles('hisab/src/**', 'hisab/assets/**', 'hisab/scripts/vendor-ocr.mjs', 'hisab/*.json', 'hisab/*.js', 'hisab/app.config.ts', '.github/workflows/hisab-ios.yml') }}
+      - if: steps.app.outputs.cache-hit != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: hisab/package-lock.json
+      - name: Build the app for the simulator
+        if: steps.app.outputs.cache-hit != 'true'
+        # Release, not Debug: a Debug build opens the developer launcher instead of Hisab.
         run: |
-          mkdir -p out
-          xcodebuild -version
-          xcrun simctl boot "iPhone 17" || true
-          xcrun simctl bootstatus "iPhone 17" -b
-          xcrun simctl io "iPhone 17" screenshot out/home.png
+          set -o pipefail
+          npm ci
+          npx expo prebuild -p ios --no-install
+          (cd ios && pod install)
+          xcodebuild -workspace ios/HisabUAT.xcworkspace -scheme HisabUAT -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO > xcodebuild.log 2>&1 \
+            || { grep -n -E "error:|\*\* BUILD" xcodebuild.log | head -40; tail -40 xcodebuild.log; exit 1; }
+          mkdir -p simulator-app
+          tar -czf simulator-app/Hisab.app.tar.gz -C build/Build/Products/Release-iphonesimulator HisabUAT.app
+          ls -lh simulator-app
       - uses: actions/upload-artifact@v4
         with:
-          name: iphone
+          name: simulator-app
+          path: hisab/simulator-app
+          retention-days: 3
+
+  test:
+    needs: app
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [en, ar]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: simulator-app
+      - name: Install Maestro
+        # A fixed version from GitHub, checked against its fingerprint.
+        run: |
+          curl -fsSL -o maestro.zip https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.14.0/maestro.zip
+          echo "8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  maestro.zip" | shasum -a 256 -c -
+          unzip -q maestro.zip -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - run: tar -xzf Hisab.app.tar.gz
+      - run: hisab/e2e-ios/run.sh "$PWD/HisabUAT.app" ${{ matrix.lang }} out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-${{ matrix.lang }}
           path: out
           retention-days: 7
