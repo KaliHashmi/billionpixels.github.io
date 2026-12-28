@@ -1,11 +1,10 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo, useState } from 'react';
 import { FlatList, KeyboardTypeOptions, Modal, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { addDays, isValidISODate, today } from '../domain/utils';
 import { matchesSearch } from './search';
 import { useT } from '../i18n';
-import { IconButton, IconName, releaseTapGuard, SearchBar } from './components';
+import { Icon, IconButton, IconName, releaseTapGuard, SearchBar, useLargeText } from './components';
 import { colors, space } from './theme';
 
 function FieldLabel({ label, required }: { label: string; required?: boolean }) {
@@ -115,6 +114,7 @@ export function NumberField({
 
 export function DateField({ label, value, onChange, required, editable = true }: { label: string; value: string; onChange: (v: string) => void; required?: boolean; editable?: boolean }) {
   const { t, fmtDate } = useT();
+  const large = useLargeText();
   const [text, setText] = useState(value);
   const [prev, setPrev] = useState(value);
   if (value !== prev) {
@@ -129,7 +129,7 @@ export function DateField({ label, value, onChange, required, editable = true }:
   return (
     <View style={s.field}>
       <FieldLabel label={label} required={required} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+      <View style={{ flexDirection: 'row', flexWrap: large ? 'wrap' : 'nowrap', alignItems: 'center', gap: space.sm }}>
         <TextInput
           aria-label={label}
           // Typed as YYYY-MM-DD; read-only, it reads like every other date on the screen ("02 Dec 2026").
@@ -141,7 +141,7 @@ export function DateField({ label, value, onChange, required, editable = true }:
           }}
           placeholder={editable ? 'YYYY-MM-DD' : undefined}
           placeholderTextColor={colors.muted}
-          style={[s.input, { flex: 1, minWidth: 0 }, editable && !valid && { borderColor: colors.danger }, !editable && s.readonly]}
+          style={[s.input, { flex: 1, minWidth: large ? '100%' : 0 }, editable && !valid && { borderColor: colors.danger }, !editable && s.readonly]}
           maxLength={editable ? 10 : undefined}
         />
         {editable && (
@@ -266,7 +266,7 @@ function OptionModal({
           ListHeaderComponent={
             onCreate && q.trim() ? (
               <Pressable style={s.option} onPress={() => onCreate(q.trim())}>
-                <Ionicons name="add-circle-outline" size={20} color={colors.primary} />
+                <Icon name="add-circle-outline" size={20} color={colors.primary} />
                 <Text style={[s.optionText, { color: colors.primary, marginStart: 8 }]}>{t('Create "{name}"', { name: q.trim() })}</Text>
               </Pressable>
             ) : undefined
@@ -285,7 +285,7 @@ function OptionModal({
                   <Text style={s.optionText}>{item.label}</Text>
                   {!!item.hint && <Text style={s.hint}>{item.hint}</Text>}
                 </View>
-                {active && <Ionicons name="checkmark" size={20} color={colors.primary} />}
+                {active && <Icon name="checkmark" size={20} color={colors.primary} />}
               </Pressable>
             );
           }}
@@ -329,7 +329,7 @@ export function SelectField({
         <Text style={{ color: current ? colors.text : colors.muted, flex: 1, fontSize: 15 }} numberOfLines={1}>
           {shown}
         </Text>
-        {editable && <Ionicons name="chevron-down" size={18} color={colors.muted} />}
+        {editable && <Icon name="chevron-down" size={18} color={colors.muted} />}
       </Pressable>
       <OptionModal
         visible={open}
@@ -368,7 +368,7 @@ export function MultiSelectField({ label, value, options, onChange, editable = t
         <Text style={{ color: labels.length ? colors.text : colors.muted, flex: 1, fontSize: 15 }} numberOfLines={2}>
           {shown}
         </Text>
-        {editable && <Ionicons name="chevron-down" size={18} color={colors.muted} />}
+        {editable && <Icon name="chevron-down" size={18} color={colors.muted} />}
       </Pressable>
       <OptionModal
         visible={open}

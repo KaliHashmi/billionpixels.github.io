@@ -46,3 +46,9 @@ tags: [large]
       ROUTE: "tax-return"
       NAME: large-tax-return
       SCROLL: yes
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/profit-loss"
+      NAME: large-profit-loss
+      SCROLL: yes

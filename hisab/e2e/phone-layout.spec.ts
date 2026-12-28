@@ -87,7 +87,7 @@ for (const lang of ['en', 'ar'] as const) {
     await openPostedInvoice(page);
     const invoiceDate = page.getByLabel(ar ? 'تاريخ الفاتورة' : 'Invoice Date');
     // Read-only dates read like the due date ("01 Jan 2027"), not "2026-12-02" beside it.
-    await expect(invoiceDate).toHaveValue(ar ? /^\d{2} \S+ \d{4}$/ : /^\d{2} [A-Z][a-z]{2} \d{4}$/);
+    await expect(invoiceDate).toHaveValue(ar ? /^\u2067\d{2} \S+ \d{4}\u2069$/ : /^\d{2} [A-Z][a-z]{2} \d{4}$/);
     await expect(page.getByPlaceholder('YYYY-MM-DD')).toHaveCount(0);
     await expectNoErrors(page, errors);
   });
@@ -110,3 +110,18 @@ for (const lang of ['en', 'ar'] as const) {
     await expectNoErrors(page, errors);
   });
 }
+
+test('screen readers hear a button\'s words, not its icon', async ({ page }) => {
+  await demoSignIn(page, 'admin');
+  await expect(page.getByRole('button', { name: 'Receive Money', exact: true })).toBeVisible();
+  await page.goto('/moves/new?type=out_invoice');
+  await expect(page.getByRole('button', { name: 'Confirm', exact: true })).toBeVisible();
+});
+
+test('the payment, reversal and bank transaction screens have proper titles', async ({ page }) => {
+  await demoSignIn(page, 'admin');
+  await page.getByText('Receive Money', { exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Receipt Voucher' })).toBeVisible();
+  await page.goto('/bank/line');
+  await expect(page.getByRole('heading', { name: 'New Bank Transaction' })).toBeVisible();
+});

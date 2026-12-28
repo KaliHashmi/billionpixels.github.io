@@ -1,3 +1,4 @@
+import { reloadAppAsync } from 'expo';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { I18nManager, Platform } from 'react-native';
 import { storage } from '../data/storage';
@@ -22,7 +23,8 @@ function applyDirection(lang: Lang): boolean {
     if (typeof document !== 'undefined') document.documentElement.dir = rtl ? 'rtl' : 'ltr';
     return false;
   }
-  I18nManager.allowRTL(true);
+  // Off for English, or a phone set to Arabic would keep the English screens right to left.
+  I18nManager.allowRTL(rtl);
   if (I18nManager.isRTL === rtl) return false;
   I18nManager.forceRTL(rtl);
   // Native layout direction only flips after the app restarts.
@@ -47,10 +49,15 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
-    storage.setPref('lang', l).catch(() => undefined);
-    if (applyDirection(l)) {
-      notify(translate(l, 'Restart required'), translate(l, 'Close and reopen Hisab to switch the layout direction.'));
+    const saved = storage.setPref('lang', l);
+    if (!applyDirection(l)) {
+      saved.catch(() => undefined);
+      return;
     }
+    // Restart by itself once the choice, and anything still being saved before it, is stored.
+    saved
+      .then(() => reloadAppAsync('language'))
+      .catch(() => notify(translate(l, 'Restart required'), translate(l, 'Close and reopen Hisab to switch the layout direction.')));
   }, []);
 
   const value = useMemo<I18n>(

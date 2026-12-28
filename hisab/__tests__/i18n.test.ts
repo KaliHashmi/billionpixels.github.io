@@ -9,7 +9,8 @@ import { AGED_BUCKETS, balanceSheet, cashFlow, dashboard, executiveSummary, prof
 import { createDemoCompany } from '../src/domain/seed';
 import { ACCOUNT_TYPE_LABELS, COUNTRIES, CURRENCIES } from '../src/domain/template';
 import { ENTITIES, JOURNAL_TYPE_LABELS, VAT_CATEGORY_LABELS } from '../src/features/entities';
-import { hasTranslation, translate } from '../src/i18n/translate';
+import { toCsv } from '../src/services/files';
+import { formatDateIn, hasTranslation, translate } from '../src/i18n/translate';
 
 declare const __dirname: string;
 declare const process: { env: Record<string, string | undefined> };
@@ -90,4 +91,12 @@ it('has an Arabic translation for every UI string', () => {
 it('fills numbers into templated translations', () => {
   expect(translate('ar', 'VAT 5% (Sales)')).toContain('5');
   expect(translate('en', 'Due {date}', { date: 'x' })).toBe('Due x');
+});
+
+it('keeps the parts of an Arabic date together after an English name, and leaves the marks out of spreadsheets', () => {
+  const date = formatDateIn('ar', '2026-12-27');
+  expect(date).toBe('\u206727 ديسمبر 2026\u2069');
+  expect(formatDateIn('en', '2026-12-27')).toBe('27 Dec 2026');
+  expect(formatDateIn('ar', '')).toBe('');
+  expect(toCsv([[`Sohar Tech · ${date}`]])).toBe('Sohar Tech · 27 ديسمبر 2026');
 });

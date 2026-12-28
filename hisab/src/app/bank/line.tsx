@@ -28,7 +28,7 @@ export default function StatementLineForm() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: t(existing ? 'Edit Bank Transaction' : 'New Bank Transaction'), presentation: 'modal' }} />
+      <Stack.Screen options={{ title: t(existing ? 'Edit Bank Transaction' : 'New Bank Transaction') }} />
       <Card>
         <Segmented value={direction} onChange={setDirection} options={[{ value: 'in', label: t('Money In') }, { value: 'out', label: t('Money Out') }]} />
         <DateField label={t('Date')} value={line.date} onChange={(v) => setLine({ ...line, date: v })} />

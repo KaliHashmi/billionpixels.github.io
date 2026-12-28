@@ -1,8 +1,8 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Linking from 'expo-linking';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ENV } from '../config/env';
 import { useT } from '../i18n';
+import { Icon } from './components';
 import { colors, space } from './theme';
 
 // In a browser, open a new tab so the app (and any unsaved form) stays open.
@@ -56,7 +56,7 @@ export function TermsConsent({ value, onChange }: { value: boolean; onChange: (v
         // Browsers: a checkbox toggles with the space bar (react-native-web only maps Enter to a press).
         onKeyDown={Platform.OS === 'web' ? (e) => spaceToggles(e as unknown as KeyboardEvent, () => onChange(!value)) : undefined}
       >
-        <Ionicons name={value ? 'checkbox' : 'square-outline'} size={24} color={colors.primary} />
+        <Icon name={value ? 'checkbox' : 'square-outline'} size={24} color={colors.primary} />
         <Text style={st.consentText}>{label}</Text>
       </Pressable>
       <View style={[st.row, { marginVertical: 0 }]}>

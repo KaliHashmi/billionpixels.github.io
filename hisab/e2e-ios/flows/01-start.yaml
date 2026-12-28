@@ -1,4 +1,4 @@
-# First opening: language (Arabic needs the app closed and reopened), terms, demo company, sign-in, dashboard.
+# First opening: language (choosing Arabic restarts the app by itself), terms, demo company, sign-in, dashboard.
 appId: om.hisab.app.uat
 name: 01-start
 ---
@@ -14,16 +14,18 @@ name: 01-start
       true: ${L == 'ar'}
     commands:
       - tapOn: "العربية"
-      - waitForAnimationToEnd
-      - takeScreenshot: ar-02-restart-message
-      - tapOn: "OK|حسناً"
-      - takeScreenshot: ar-03-before-restart
+      - waitForAnimationToEnd:
+          timeout: 10000
+      - extendedWaitUntil:
+          visible: ${output.w.companyName}
+          timeout: 60000
+      - takeScreenshot: ar-02-after-choosing
       - stopApp
       - launchApp
       - extendedWaitUntil:
-          visible: "العربية"
+          visible: ${output.w.companyName}
           timeout: 60000
-      - takeScreenshot: ar-04-after-restart
+      - takeScreenshot: ar-03-reopened
 - scrollUntilVisible:
     element:
       text: ${output.b.loadDemo}

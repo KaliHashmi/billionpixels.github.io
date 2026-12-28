@@ -8,7 +8,7 @@ export function EnvBadge() {
   if (ENV.isProduction) return null;
   return (
     <View pointerEvents="none" style={[styles.wrap, { top: insets.top + 2 }]}>
-      <Text style={[styles.text, { backgroundColor: ENV.bannerColor }]}>{ENV.label}</Text>
+      <Text allowFontScaling={false} style={[styles.text, { backgroundColor: ENV.bannerColor }]}>{ENV.label}</Text>
     </View>
   );
 }

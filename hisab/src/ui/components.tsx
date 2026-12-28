@@ -12,6 +12,7 @@ import {
   Text,
   TextInput,
   TextStyle,
+  useWindowDimensions,
   View,
   ViewStyle,
 } from 'react-native';
@@ -19,6 +20,20 @@ import { useT } from '../i18n';
 import { colors, radius, space } from './theme';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
+
+/** An icon is a picture beside the words: hidden from screen readers, which would read its font character aloud. */
+export function Icon({ style, ...rest }: Omit<React.ComponentProps<typeof Ionicons>, 'style'> & { style?: StyleProp<ViewStyle> }) {
+  return (
+    <View aria-hidden style={style}>
+      <Ionicons {...rest} />
+    </View>
+  );
+}
+
+/** The phone's text size is at an accessibility setting: put side-by-side texts under each other instead of squeezing them. */
+export function useLargeText(): boolean {
+  return useWindowDimensions().fontScale >= 1.5;
+}
 
 export function Screen({ children, contentStyle, ...rest }: ScrollViewProps & { children: React.ReactNode; contentStyle?: StyleProp<ViewStyle> }) {
   return (
@@ -45,20 +60,23 @@ export function Card({ children, style, onPress }: { children: React.ReactNode; 
 }
 
 export function SectionTitle({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
+  const { rtl } = useT();
   return (
     <View style={styles.sectionTitleRow}>
-      <Text style={styles.sectionTitle}>{children}</Text>
+      {/* No letter spacing in Arabic: it pulls the joined letters apart and draws them wrongly on the iPhone. */}
+      <Text style={[styles.sectionTitle, !rtl && { letterSpacing: 0.5 }]}>{children}</Text>
       {right}
     </View>
   );
 }
 
 export function Row({ label, value, bold, valueStyle, onPress }: { label: string; value?: React.ReactNode; bold?: boolean; valueStyle?: StyleProp<TextStyle>; onPress?: () => void }) {
+  const large = useLargeText();
   const content = (
-    <View style={styles.row}>
+    <View style={[styles.row, large && styles.stacked]}>
       <Text style={[styles.rowLabel, bold && styles.bold]}>{label}</Text>
       {typeof value === 'string' || typeof value === 'number' ? (
-        <Text style={[styles.rowValue, bold && styles.bold, valueStyle]} numberOfLines={2}>
+        <Text style={[styles.rowValue, bold && styles.bold, valueStyle, large && { textAlign: 'auto' }]} numberOfLines={large ? undefined : 2}>
           {value}
         </Text>
       ) : (
@@ -90,24 +108,29 @@ export function ListItem({
   icon?: IconName;
   onPress?: () => void;
 }) {
+  const large = useLargeText();
+  const figures = (
+    <View style={{ alignItems: large ? 'flex-start' : 'flex-end' }}>
+      {!!right && <Text style={styles.listRight}>{right}</Text>}
+      {!!rightSub && <Text style={styles.listSubtitle}>{rightSub}</Text>}
+      {badge}
+    </View>
+  );
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.listItem, pressed && onPress && styles.pressed]}>
-      {icon && <Ionicons name={icon} size={22} color={colors.primary} style={{ marginEnd: space.md }} />}
+      {icon && <Icon name={icon} size={22} color={colors.primary} style={{ marginEnd: space.md }} />}
       <View style={{ flex: 1 }}>
-        <Text style={styles.listTitle} numberOfLines={2}>
+        <Text style={styles.listTitle} numberOfLines={large ? undefined : 2}>
           {title}
         </Text>
         {!!subtitle && (
-          <Text style={styles.listSubtitle} numberOfLines={2}>
+          <Text style={styles.listSubtitle} numberOfLines={large ? undefined : 2}>
             {subtitle}
           </Text>
         )}
+        {large && figures}
       </View>
-      <View style={{ alignItems: 'flex-end' }}>
-        {!!right && <Text style={styles.listRight}>{right}</Text>}
-        {!!rightSub && <Text style={styles.listSubtitle}>{rightSub}</Text>}
-        {badge}
-      </View>
+      {!large && figures}
       {onPress && !right && !badge && <Chevron />}
     </Pressable>
   );
@@ -117,7 +140,7 @@ export function MenuItem({ icon, title, subtitle, onPress, count }: { icon: Icon
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.listItem, pressed && styles.pressed]}>
       <View style={styles.menuIcon}>
-        <Ionicons name={icon} size={20} color={colors.primary} />
+        <Icon name={icon} size={20} color={colors.primary} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={styles.listTitle}>{title}</Text>
@@ -136,7 +159,7 @@ export function MenuItem({ icon, title, subtitle, onPress, count }: { icon: Icon
 /** Forward chevron that points the reading direction (mirrored in Arabic). */
 function Chevron() {
   const { rtl } = useT();
-  return <Ionicons name={rtl ? 'chevron-back' : 'chevron-forward'} size={18} color={colors.muted} />;
+  return <Icon name={rtl ? 'chevron-back' : 'chevron-forward'} size={18} color={colors.muted} />;
 }
 
 const BADGE_COLORS: Record<string, string> = {
@@ -225,7 +248,7 @@ export function Button({
         style,
       ]}
     >
-      {icon && <Ionicons name={icon} size={small ? 16 : 18} color={fg} />}
+      {icon && <Icon name={icon} size={small ? 16 : 18} color={fg} />}
       {/* A long title (large text, Arabic) wraps inside the button instead of running off the screen. */}
       <Text style={[styles.buttonText, small && { fontSize: 13 }, { color: fg, flexShrink: 1, textAlign: 'center' }]}>{title}</Text>
     </Pressable>
@@ -240,7 +263,7 @@ export function Fab({ onPress, icon = 'add' }: { onPress: () => void; icon?: Ico
   const { t } = useT();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={t('New')} onPress={onPress} style={({ pressed }) => [styles.fab, pressed && styles.pressed]}>
-      <Ionicons name={icon} size={28} color="#fff" />
+      <Icon name={icon} size={28} color="#fff" />
     </Pressable>
   );
 }
@@ -258,7 +281,7 @@ export function IconButton({ icon, label, onPress, color = colors.primary, size 
       hitSlop={hitSlop ?? Math.max(0, Math.ceil((44 - size) / 2))}
       style={({ pressed }) => [style, pressed && styles.pressed]}
     >
-      <Ionicons name={icon} size={size} color={color} />
+      <Icon name={icon} size={size} color={color} />
     </Pressable>
   );
 }
@@ -266,7 +289,7 @@ export function IconButton({ icon, label, onPress, color = colors.primary, size 
 export function EmptyState({ icon = 'document-text-outline', title, message }: { icon?: IconName; title: string; message?: string }) {
   return (
     <View style={styles.empty}>
-      <Ionicons name={icon} size={48} color={colors.border} />
+      <Icon name={icon} size={48} color={colors.border} />
       <Text style={styles.emptyTitle}>{title}</Text>
       {!!message && <Text style={styles.emptyMessage}>{message}</Text>}
     </View>
@@ -287,7 +310,7 @@ export function SearchBar({ value, onChangeText, placeholder }: { value: string;
   const { t } = useT();
   return (
     <View style={styles.search}>
-      <Ionicons name="search" size={18} color={colors.muted} />
+      <Icon name="search" size={18} color={colors.muted} />
       <TextInput
         aria-label={placeholder ?? t('Search…')}
         value={value}
@@ -324,8 +347,9 @@ export function Chips<T extends string>({ options, value, onChange }: { options:
 }
 
 export function Kpi({ label, value, tone, onPress }: { label: string; value: string; tone?: 'danger' | 'success' | 'default'; onPress?: () => void }) {
+  const large = useLargeText();
   return (
-    <Card style={styles.kpi} onPress={onPress}>
+    <Card style={[styles.kpi, large && { minWidth: '100%' }]} onPress={onPress}>
       <Text style={styles.kpiLabel} numberOfLines={2}>
         {label}
       </Text>
@@ -383,9 +407,10 @@ export const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   pressed: { opacity: 0.7 },
-  sectionTitleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: space.sm },
-  sectionTitle: { fontSize: 13, fontWeight: '700', color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5 },
+  sectionTitleRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', marginTop: space.sm },
+  sectionTitle: { fontSize: 13, fontWeight: '700', color: colors.muted, textTransform: 'uppercase', flexShrink: 1 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6, gap: space.md },
+  stacked: { flexDirection: 'column', alignItems: 'flex-start', gap: 2 },
   rowLabel: { color: colors.muted, fontSize: 14, flexShrink: 1 },
   rowValue: { color: colors.text, fontSize: 14, textAlign: 'right', flexShrink: 1 },
   bold: { fontWeight: '700', color: colors.text },
@@ -443,7 +468,7 @@ export const styles = StyleSheet.create({
     borderColor: colors.border,
     gap: space.sm,
   },
-  searchInput: { flex: 1, paddingVertical: 10, fontSize: 15, color: colors.text },
+  searchInput: { flex: 1, minWidth: 0, paddingVertical: 10, fontSize: 15, color: colors.text },
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipText: { fontSize: 13, color: colors.text },

@@ -50,7 +50,7 @@ export default function ReverseScreen() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title, presentation: 'modal' }} />
+      <Stack.Screen options={{ title }} />
       <Card>
         <Text style={{ fontWeight: '700', fontSize: 16, marginBottom: space.md }}>
           {t(MOVE_TYPE_LABELS[move.moveType])} {move.name}

@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -34,7 +33,7 @@ import { moveBadge } from '../../features/status';
 import { useT } from '../../i18n';
 import { invoiceHtml } from '../../services/documents';
 import { printHtml, sharePdf } from '../../services/files';
-import { Badge, Button, ButtonRow, Card, Divider, IconButton, Row, Screen, SectionTitle } from '../../ui/components';
+import { Badge, Button, ButtonRow, Card, Divider, Icon, IconButton, Row, Screen, SectionTitle } from '../../ui/components';
 import { confirm, notify } from '../../ui/dialog';
 import { DateField, MultiSelectField, NumberField, SelectField, TextField } from '../../ui/fields';
 import { colors, space } from '../../ui/theme';
@@ -429,7 +428,7 @@ function PaymentsWidget({ move }: { move: Move }) {
                   run((x) => unreconcilePair(x, move.id, other!.id), { requires: 'editDocuments' });
               }}
             >
-              <Ionicons name="close-circle-outline" size={20} color={colors.muted} />
+              <Icon name="close-circle-outline" size={20} color={colors.muted} />
             </Pressable>
           )}
         </View>
@@ -462,7 +461,7 @@ function JournalItems({ lines }: { lines: MoveLine[] }) {
     <Card>
       <Pressable onPress={() => setOpen(!open)} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <SectionTitle>{t('Journal Items')}</SectionTitle>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={colors.muted} />
+        <Icon name={open ? 'chevron-up' : 'chevron-down'} size={18} color={colors.muted} />
       </Pressable>
       {open &&
         lines.map((l) => {

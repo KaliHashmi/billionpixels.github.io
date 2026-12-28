@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -7,7 +6,7 @@ import { deleteStatementLine, reconcileStatementLine, suggestMatches, undoStatem
 import { isZero, round } from '../../domain/utils';
 import { accountOptions, partnerOptions, taxOptions } from '../../features/entities';
 import { useT } from '../../i18n';
-import { Button, ButtonRow, Card, Divider, Row, Screen, SearchBar, SectionTitle } from '../../ui/components';
+import { Button, ButtonRow, Card, Divider, Icon, Row, Screen, SearchBar, SectionTitle } from '../../ui/components';
 import { confirm } from '../../ui/dialog';
 import { Segmented, SelectField, TextField } from '../../ui/fields';
 import { colors, space } from '../../ui/theme';
@@ -138,7 +137,7 @@ export default function ReconcileScreen() {
           <Pressable key={c.line.id} onPress={() => setSelected(active ? selected.filter((x) => x !== c.line.id) : [...selected, c.line.id])}>
             <Card style={active ? { borderColor: colors.primary, borderWidth: 2 } : undefined}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-                <Ionicons name={active ? 'checkbox' : 'square-outline'} size={22} color={colors.primary} />
+                <Icon name={active ? 'checkbox' : 'square-outline'} size={22} color={colors.primary} />
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontWeight: '600' }}>{c.move.name}</Text>
                   <Text style={{ color: colors.muted, fontSize: 13 }}>

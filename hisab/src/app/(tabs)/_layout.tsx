@@ -17,6 +17,7 @@ const tab = (title: string, icon: IconName) => ({
 export default function TabsLayout() {
   const { t } = useT();
   const insets = useSafeAreaInsets();
+  // The bars at the top and bottom keep their size, as on the iPhone; everything between them grows with the text setting.
   // Room for the icon plus a full line of text: Arabic letters reach lower than Latin ones and were clipped.
   const bottom = Math.max(insets.bottom, Platform.OS === 'web' ? 6 : 8);
   return (
@@ -25,6 +26,7 @@ export default function TabsLayout() {
         headerStyle: { backgroundColor: colors.primary },
         headerTintColor: '#fff',
         headerTitleStyle: { fontWeight: '700' },
+        headerTitleAllowFontScaling: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
         tabBarStyle: { height: 58 + bottom, paddingTop: 0, paddingBottom: bottom },

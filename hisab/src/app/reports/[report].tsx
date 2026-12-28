@@ -24,7 +24,7 @@ import { journalOptions } from '../../features/entities';
 import { useT } from '../../i18n';
 import { reportHtml, TableReport } from '../../services/documents';
 import { sharePdf, shareTextFile, toCsv } from '../../services/files';
-import { Button, ButtonRow, Card, Screen } from '../../ui/components';
+import { Button, ButtonRow, Card, Screen, useLargeText } from '../../ui/components';
 import { notify } from '../../ui/dialog';
 import { SelectField } from '../../ui/fields';
 import { PeriodPicker, PeriodValue, PresetKey, usePeriod } from '../../ui/PeriodPicker';
@@ -364,7 +364,8 @@ function ReportView({ report, preset, extra }: { report: string; preset?: Preset
   const [journalId, setJournalId] = useState(extra.journalId ?? s.journals.find((j) => j.type === 'bank' && j.active)?.id);
   const [budgetId, setBudgetId] = useState(extra.budgetId ?? s.budgets.find((b) => b.active)?.id);
   const data = useMemo(() => build(report, s, period, { ...extra, journalId, budgetId }, t, fmtDate), [report, s, period, extra, journalId, budgetId, t, fmtDate]);
-  const wide = data.columns.length > 3;
+  const large = useLargeText();
+  const wide = data.columns.length > 3 || large;
   const fileBase = `${data.title.replace(/\s+/g, '-')}-${period.to}`;
 
   const exportCsv = () =>
@@ -388,7 +389,7 @@ function ReportView({ report, preset, extra }: { report: string; preset?: Preset
       {data.rows.map((r, idx) => (
         <Pressable key={idx} onPress={r.onPress} disabled={!r.onPress} style={({ pressed }) => [wide ? st.stacked : st.row, r.bold && st.boldRow, pressed && { opacity: 0.6 }]}>
           <Text
-            numberOfLines={2}
+            numberOfLines={large ? undefined : 2}
             style={[st.cell, st.first, { paddingStart: 4 + (r.level ?? 0) * 12 }, r.bold && { fontWeight: '700' }, r.onPress ? { color: colors.primary } : null, !wide && neg(r.cells[0])]}
           >
             {fmt(r.cells[0])}

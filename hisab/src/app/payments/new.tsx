@@ -99,7 +99,7 @@ export default function RegisterPayment() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title, presentation: 'modal' }} />
+      <Stack.Screen options={{ title }} />
       {move && st && (
         <Card>
           <Text style={{ fontWeight: '700', fontSize: 16 }}>{move.name}</Text>

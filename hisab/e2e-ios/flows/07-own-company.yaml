@@ -14,12 +14,10 @@ tags: [last]
       true: ${L == 'ar'}
     commands:
       - tapOn: "العربية"
-      - waitForAnimationToEnd
-      - tapOn: "OK|حسناً"
-      - stopApp
-      - launchApp
+      - waitForAnimationToEnd:
+          timeout: 10000
       - extendedWaitUntil:
-          visible: "العربية"
+          visible: ${output.w.companyName}
           timeout: 60000
 - tapOn: ${output.w.companyName}
 - inputText: ${output.company}
