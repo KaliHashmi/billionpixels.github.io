@@ -21,6 +21,7 @@ When the organization account is approved, in this order:
 4. `npm run build:prod` (with the owner's approval), then `npm run submit:prod` to App Store Connect: the build goes to **TestFlight** (internal testers, no review needed).
 5. The owner tests on a real iPhone in English and Arabic: the remove-line bin buttons, VoiceOver reading the Arabic button names, Face ID, receipt photos, PDF sharing, and a quick double tap on Confirm (an invoice and a payment: one document each, and the second tap does not open Register Payment; `e2e/double-tap.spec.ts` covers this on the web). Replace the draft screenshots with real ones from that iPhone.
 6. App Store Connect: paste the texts, the answers in section 1 and the review notes; submit for review.
+7. Updates after 1.0: release gradually (Apple "phased release", Google Play "staged rollout") so a bad update can be paused. Both apply to updates only, not to the first version, and an installed update can't be taken back: the way out is a fixed version.
 
 ## 0. Before either store
 

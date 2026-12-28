@@ -118,6 +118,16 @@ Use only what self-hosted Supabase includes: Postgres, Auth, REST, Storage (and 
 - A data processing agreement for client companies (FutureX processes their books for them), and a breach plan (reuse ATND's `docs/breach-response-plan.md`).
 - Legal checklist and security checklist (all 27 checks, now server-backed), plus Claude Code's built-in `/security-review`.
 
+### Server checks to prove before launch
+
+Each one needs a named file or setting and a test that shows it:
+
+- **Same action sent twice** (double tap, retry after a lost connection): the server records one document.
+- **Password guessing:** limits enforced on the server, tried for real on the test project.
+- **Backups:** automatic, at least daily, stored apart from the database; a restore is carried out and timed, not assumed.
+- **Undoing a bad update:** a tested way back for each database change, and the previous app version keeps working while people update.
+- **Attack test** on the test server with made-up data, never on production.
+
 ## 8. Payments
 
 If FutureX sells subscriptions directly to companies and the app has no sign-up or purchase screen, Apple's guideline 3.1.3(c) (enterprise services) allows billing outside the App Store. Self sign-up with paid plans inside the app would need in-app purchase. Check the current guidelines before launch.
