@@ -16,7 +16,9 @@ test('production: no demo company or UAT label, and the books use the production
   await page.getByText('Create Company', { exact: true }).click();
   await expect(page.getByLabel('My Account')).toBeVisible();
   await page.goto('/settings');
-  await expect(page.getByText('production', { exact: true })).toBeVisible();
-  await expect(page.getByText('hisab.db', { exact: true })).toBeVisible();
+  // About keeps what a customer needs; the environment and database lines are for testers only.
+  await expect(page.getByText('Version', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^(Environment|Database|production|hisab\.db)$/)).toHaveCount(0);
+  expect(await page.evaluate(() => Object.keys(localStorage))).toContain('hisab:hisab.db');
   await expectNoErrors(page, errors);
 });

@@ -7,6 +7,7 @@
 | App name | Hisab (Dev) | Hisab UAT | Hisab |
 | Bundle id / package | `om.hisab.app.dev` | `om.hisab.app.uat` | `om.hisab.app` |
 | Database | `hisab-development.db` | `hisab-uat.db` | `hisab.db` |
+| Settings › About | Environment and database lines | Environment and database lines | Hidden (for testers only) |
 | Demo company | offered | offered | never |
 | Distribution | dev client | internal APK / TestFlight / Play internal track | App Store / Google Play |
 | Browser preview | — | `…/hisab-uat/` | `…/hisab-app/` |

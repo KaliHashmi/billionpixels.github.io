@@ -180,8 +180,12 @@ export default function SettingsScreen() {
       <Card>
         <SectionTitle>{t('About')}</SectionTitle>
         <Row label={t('Version')} value={ENV.version} />
-        <Row label={t('Environment')} value={ENV.variant} valueStyle={{ color: ENV.isProduction ? colors.success : ENV.bannerColor, fontWeight: '700' }} />
-        <Row label={t('Database')} value={ENV.databaseName} />
+        {!ENV.isProduction && (
+          <>
+            <Row label={t('Environment')} value={ENV.variant} valueStyle={{ color: ENV.bannerColor, fontWeight: '700' }} />
+            <Row label={t('Database')} value={ENV.databaseName} />
+          </>
+        )}
         <Row label={t('Records')} value={`${s.moves.length} ${t('entries')} · ${s.partners.length} ${t('contacts')}`} />
         {!!s.settings.termsAcceptance && (
           <Row label={t('Terms accepted')} value={`${s.settings.termsAcceptance.acceptedAt.slice(0, 10)} · ${s.settings.termsAcceptance.acceptedBy}`} />
