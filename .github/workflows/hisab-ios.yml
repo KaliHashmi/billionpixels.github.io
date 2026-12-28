@@ -1,0 +1,32 @@
+# Hisab on Apple's iPhone Simulator (a test copy only: no signing, no store upload, no secrets, demo data only).
+# Runs only when this file or the test steps change, so ordinary Hisab pushes don't start a Mac.
+name: Hisab iPhone Simulator
+
+on:
+  push:
+    paths: ['.github/workflows/hisab-ios.yml', 'hisab/e2e-ios/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hisab-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - name: Open a simulated iPhone and take a screenshot
+        run: |
+          mkdir -p out
+          xcodebuild -version
+          xcrun simctl boot "iPhone 17" || true
+          xcrun simctl bootstatus "iPhone 17" -b
+          xcrun simctl io "iPhone 17" screenshot out/home.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iphone
+          path: out
+          retention-days: 7
