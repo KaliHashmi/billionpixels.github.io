@@ -19,10 +19,10 @@ tags: [last]
       - extendedWaitUntil:
           visible: ${output.w.companyName}
           timeout: 60000
+# Return closes the keyboard; left open, it covers the terms box and Create Company, and taps there type letters.
 - tapOn: ${output.w.companyName}
 - inputText: ${output.company}
-- hideKeyboard:
-    optional: true
+- pressKey: Enter
 - scrollUntilVisible:
     element:
       text: ${output.w.password}
@@ -31,16 +31,14 @@ tags: [last]
 - waitForAnimationToEnd
 - takeScreenshot: ${L}-own-01-password-keyboard
 - inputText: Hisab2026
-- hideKeyboard:
-    optional: true
+- pressKey: Enter
 - scrollUntilVisible:
     element:
       text: ${output.w.confirmPassword}
     centerElement: true
 - tapOn: ${output.w.confirmPassword}
 - inputText: Hisab2026
-- hideKeyboard:
-    optional: true
+- pressKey: Enter
 - scrollUntilVisible:
     element:
       text: ${output.b.createCompany}
@@ -51,6 +49,9 @@ tags: [last]
 - extendedWaitUntil:
     visible: ${output.b.myAccount}
     timeout: 60000
+- tapOn:
+    text: "Not Now|ليس الآن"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: ${L}-own-03-dashboard
 - assertNotVisible: ${output.w.savingFailed}

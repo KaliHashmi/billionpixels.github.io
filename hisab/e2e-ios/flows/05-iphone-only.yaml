@@ -5,6 +5,12 @@ name: 05-iphone-only
 - runScript: ../words.js
 - openLink: hisab-uat:///
 - waitForAnimationToEnd
+# The dashboard may still be scrolled down from an earlier flow.
+- scrollUntilVisible:
+    element:
+      text: ${output.b.receiveMoney}
+    direction: UP
+    centerElement: true
 - tapOn: ${output.b.receiveMoney}
 - waitForAnimationToEnd
 - takeScreenshot: ${L}-ph-00-receive-money

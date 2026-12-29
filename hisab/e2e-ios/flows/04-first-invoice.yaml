@@ -59,7 +59,8 @@ name: 04-first-invoice
       text: ${output.b.confirm}
     direction: UP
     timeout: 60000
-- doubleTapOn: ${output.b.confirm}
+# One tap: Maestro's second one comes 0.7 s later and lands on Register Payment. e2e/double-tap.spec.ts tests real double taps.
+- tapOn: ${output.b.confirm}
 - extendedWaitUntil:
     visible: ${output.b.register}
     timeout: 30000

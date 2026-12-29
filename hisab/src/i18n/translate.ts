@@ -36,8 +36,12 @@ const MONTHS: Record<Lang, string[]> = {
   ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
 };
 
-/** Keeps the parts of an Arabic date in order after a Latin name ("Sohar Tech · 27 ديسمبر 2026"); invisible. */
-const isolate = (lang: Lang, date: string) => (lang === 'ar' ? `\u2067${date}\u2069` : date);
+/**
+ * Invisible marks for Arabic dates. The inner pair keeps the date's parts in order after a Latin name
+ * ("Sohar Tech · 27 ديسمبر 2026"). The outer two count as Arabic letters: the phone ignores what is inside the
+ * pair, so without them "01 يناير – 31 ديسمبر · OMR" would run left to right and read backwards.
+ */
+const isolate = (lang: Lang, date: string) => (lang === 'ar' ? `\u200F\u2067${date}\u2069\u200F` : date);
 
 export function formatDateIn(lang: Lang, s?: string): string {
   if (!s) return '';

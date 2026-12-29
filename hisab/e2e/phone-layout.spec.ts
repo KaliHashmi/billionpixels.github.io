@@ -87,7 +87,7 @@ for (const lang of ['en', 'ar'] as const) {
     await openPostedInvoice(page);
     const invoiceDate = page.getByLabel(ar ? 'تاريخ الفاتورة' : 'Invoice Date');
     // Read-only dates read like the due date ("01 Jan 2027"), not "2026-12-02" beside it.
-    await expect(invoiceDate).toHaveValue(ar ? /^\u2067\d{2} \S+ \d{4}\u2069$/ : /^\d{2} [A-Z][a-z]{2} \d{4}$/);
+    await expect(invoiceDate).toHaveValue(ar ? /^\u200F\u2067\d{2} \S+ \d{4}\u2069\u200F$/ : /^\d{2} [A-Z][a-z]{2} \d{4}$/);
     await expect(page.getByPlaceholder('YYYY-MM-DD')).toHaveCount(0);
     await expectNoErrors(page, errors);
   });
@@ -124,4 +124,38 @@ test('the payment, reversal and bank transaction screens have proper titles', as
   await expect(page.getByRole('heading', { name: 'Receipt Voucher' })).toBeVisible();
   await page.goto('/bank/line');
   await expect(page.getByRole('heading', { name: 'New Bank Transaction' })).toBeVisible();
+});
+
+// Found on the iPhone (29 Dec 2026): a line that began with an Arabic date and ended in "OMR" ran left to right, so
+// "01 January – 31 December" read backwards.
+test('Arabic: a date range reads from its start to its end, and a due date follows its word', async ({ page }) => {
+  await demoSignIn(page, 'admin', 'ar');
+  /** Where each word sits on its line (centre, in points): Arabic reads from the largest to the smallest. */
+  const places = (line: RegExp, words: string[]) =>
+    page.getByText(line).first().evaluate((el, ws) => {
+      (el as HTMLElement).style.unicodeBidi = 'plaintext'; // like an iPhone: the text itself decides the line's direction
+      const letters: [Node, number][] = []; // the line may be split into several pieces of text
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode()) for (let i = 0; i < walk.currentNode.textContent!.length; i++) letters.push([walk.currentNode, i]);
+      let from = 0;
+      return ws.map((w) => {
+        const at = el.textContent!.indexOf(w, from);
+        from = at + w.length;
+        const r = document.createRange();
+        r.setStart(...letters[at]);
+        r.setEnd(letters[from - 1][0], letters[from - 1][1] + 1);
+        const b = r.getBoundingClientRect();
+        return { x: b.left + b.width / 2, y: Math.round(b.top) };
+      });
+    }, words);
+  await page.goto('/reports/profit-loss');
+  const range = await places(/01 يناير \d{4}.*31 ديسمبر \d{4}/, ['يناير', 'ديسمبر', 'OMR']);
+  expect(new Set(range.map((p) => p.y)).size, 'the range fits on one line').toBe(1);
+  expect(range[0].x).toBeGreaterThan(range[1].x);
+  expect(range[1].x).toBeGreaterThan(range[2].x);
+
+  await page.setViewportSize({ width: 1000, height: 800 }); // wide enough for one line
+  await page.goto('/moves?type=out_invoice');
+  const due = await places(/Sohar Tech Solutions.*الاستحقاق \S+ \S+ \d{4}/, ['الاستحقاق', '20']);
+  expect(due[0].x).toBeGreaterThan(due[1].x);
 });
