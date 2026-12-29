@@ -62,3 +62,16 @@ name: 01-start
 - takeScreenshot: ${L}-07-sign-in
 - runFlow: ../parts/sign-in.yaml
 - takeScreenshot: ${L}-09-dashboard
+# iOS asks once whether links may open Hisab. Answered here, so that every later flow can open screens by link.
+- openLink: hisab-uat:///
+- extendedWaitUntil:
+    visible: "Open|فتح"
+    timeout: 20000
+    optional: true
+- runFlow:
+    when:
+      visible: "Open|فتح"
+    commands:
+      - tapOn: "Open|فتح"
+- waitForAnimationToEnd
+- assertVisible: ${output.b.myAccount}
