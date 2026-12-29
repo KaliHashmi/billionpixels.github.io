@@ -9,7 +9,8 @@ import { Settings } from '../domain/types';
 import { useT } from '../i18n';
 import { invoiceHtml } from '../services/documents';
 import { pickImage, sharePdf } from '../services/files';
-import { Button, ButtonRow, Card, EmptyState, Screen, SectionTitle } from '../ui/components';
+import { AdminOnly } from '../features/AdminOnly';
+import { Button, ButtonRow, Card, Screen, SectionTitle } from '../ui/components';
 import { notify } from '../ui/dialog';
 import { Segmented, SwitchField, TextField } from '../ui/fields';
 import { SignaturePad } from '../ui/SignaturePad';
@@ -95,7 +96,7 @@ export default function StampScreen() {
     );
   };
 
-  if (!isAdmin(user?.role)) return <EmptyState icon="lock-closed-outline" title={t('Administrators only')} />;
+  if (!isAdmin(user?.role)) return <AdminOnly title={t('Stamp & Signature')} />;
 
   return (
     <Screen>

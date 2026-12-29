@@ -8,12 +8,13 @@ import { isAdmin } from '../domain/auth';
 import { COUNTRIES } from '../domain/template';
 import { Settings } from '../domain/types';
 import { isValidISODate, today } from '../domain/utils';
+import { AdminOnly } from '../features/AdminOnly';
 import { accountOptions, taxOptions, termOptions } from '../features/entities';
 import { restoreSummary } from '../features/restoreSummary';
 import { useT } from '../i18n';
 import { monthName } from '../i18n/translate';
 import { makeBackup, pickTextFile, readBackup, shareTextFile } from '../services/files';
-import { Button, ButtonRow, Card, EmptyState, Row, Screen, SectionTitle } from '../ui/components';
+import { Button, ButtonRow, Card, Row, Screen, SectionTitle } from '../ui/components';
 import { confirm, notify } from '../ui/dialog';
 import { NumberField, Segmented, SelectField, SwitchField, TextField } from '../ui/fields';
 import { colors, space } from '../ui/theme';
@@ -67,7 +68,7 @@ export default function SettingsScreen() {
     <SelectField label={t(label)} required value={form[key] as string} options={accountOptions(s, filter, t)} onChange={(v) => v && set({ [key]: v } as Partial<Settings>)} />
   );
 
-  if (!isAdmin(user?.role)) return <EmptyState icon="lock-closed-outline" title={t('Administrators only')} />;
+  if (!isAdmin(user?.role)) return <AdminOnly title={t('Settings')} />;
 
   return (
     <Screen>

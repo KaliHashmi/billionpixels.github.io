@@ -32,11 +32,12 @@ name: 01-start
     timeout: 60000
 - takeScreenshot: ${L}-05-terms
 - tapOn: ${output.b.loadDemo}
-- waitForAnimationToEnd
+# A freshly started simulator can take half a minute to draw its first message.
+- extendedWaitUntil:
+    visible: "OK|حسناً"
+    timeout: 90000
 - takeScreenshot: ${L}-06-terms-not-accepted
-- tapOn:
-    text: "OK|حسناً"
-    optional: true
+- tapOn: "OK|حسناً"
 - tapOn:
     id: terms-consent
 - tapOn: ${output.b.loadDemo}

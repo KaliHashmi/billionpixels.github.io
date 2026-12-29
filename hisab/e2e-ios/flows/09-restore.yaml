@@ -19,7 +19,10 @@ tags: [last]
 - extendedWaitUntil:
     visible: "Save to Files|حفظ في الملفات"
     timeout: 20000
-- tapOn: "Save to Files|حفظ في الملفات"
+- waitForAnimationToEnd
+# By its place on the screen: Apple's share window reports its buttons about 500 points too high, and a tap there closes it.
+- tapOn:
+    point: "38%,89%"
 - waitForAnimationToEnd
 - takeScreenshot: ${L}-restore-01-files
 # The Files window opens on the last folder used; on a new phone, its list of places.

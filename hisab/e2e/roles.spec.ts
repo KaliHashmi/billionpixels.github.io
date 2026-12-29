@@ -26,9 +26,12 @@ for (const c of cases) {
 
 test('administration screens are for administrators only', async ({ page }) => {
   await demoSignIn(page, 'accountant');
-  for (const path of ['/settings', '/users', '/stamp']) {
+  const pages = { '/settings': 'Settings', '/users': 'Users & Access', '/users/new': 'New User', '/stamp': 'Stamp & Signature', '/audit': 'Audit Log' };
+  for (const [path, title] of Object.entries(pages)) {
     await page.goto(path);
     await expect(page.getByText('Administrators only')).toBeVisible();
+    // The page's name, not its address ("users/index").
+    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
   }
 });
 

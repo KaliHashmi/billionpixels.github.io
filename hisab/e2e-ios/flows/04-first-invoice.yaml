@@ -81,6 +81,17 @@ name: 04-first-invoice
 - tapOn: ${output.b.register}
 - waitForAnimationToEnd
 - takeScreenshot: ${L}-inv-12-payment
+# The amount, the bank and the date are already filled in.
+- scrollUntilVisible:
+    element:
+      text: ${output.b.confirm}
+    timeout: 60000
+- tapOn: ${output.b.confirm}
+- extendedWaitUntil:
+    visible: ".*RV/[0-9]{4}/[0-9]+.*"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-inv-12b-voucher
 - stopApp
 - launchApp
 - extendedWaitUntil:
@@ -89,4 +100,8 @@ name: 04-first-invoice
 - openLink: "hisab-uat:///moves?type=out_invoice"
 - waitForAnimationToEnd
 - takeScreenshot: ${L}-inv-13-list
+- assertVisible: ".*${output.shop}.*"
+- openLink: "hisab-uat:///payments?partnerType=customer"
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-inv-14-receipts
 - assertVisible: ".*${output.shop}.*"

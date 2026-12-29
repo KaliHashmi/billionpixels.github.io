@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { useBooks, useStore } from '../data/store';
 import { isAdmin } from '../domain/auth';
 import { useT } from '../i18n';
+import { AdminOnly } from '../features/AdminOnly';
 import { Card, EmptyState, Screen } from '../ui/components';
 import { colors, space } from '../ui/theme';
 
@@ -11,7 +12,7 @@ export default function AuditScreen() {
   const s = useBooks();
   const { user } = useStore();
   const { t, fmtDate } = useT();
-  if (!isAdmin(user?.role)) return <EmptyState icon="lock-closed-outline" title={t('Administrators only')} />;
+  if (!isAdmin(user?.role)) return <AdminOnly title={t('Audit Log')} />;
   const entries = [...(s.auditLog ?? [])].sort((a, b) => b.at.localeCompare(a.at));
   return (
     <Screen>

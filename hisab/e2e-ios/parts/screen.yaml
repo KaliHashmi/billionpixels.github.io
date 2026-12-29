@@ -14,6 +14,10 @@ appId: om.hisab.app.uat
     text: ".*(Unexpected error|خطأ غير متوقع|Unmatched Route|This screen doesn't exist).*"
     optional: true
 - assertNotVisible: "Saving failed|فشل الحفظ"
+# Still signed in: otherwise every link shows the welcome or sign-in screen, and nothing is tested.
+- assertNotVisible:
+    id: terms-consent
+- assertNotVisible: ".*(Keep me signed in|إبقائي مسجلاً).*"
 - runFlow:
     when:
       true: ${typeof SCROLL !== 'undefined'}

@@ -4,9 +4,10 @@ import { Text } from 'react-native';
 import { randomBytes, useBooks, useStore } from '../../data/store';
 import { addUser, deleteUser, isAdmin, resetPassword, ROLE_LABELS, updateUser } from '../../domain/auth';
 import { UserRole } from '../../domain/types';
+import { AdminOnly } from '../../features/AdminOnly';
 import { NewPasswordFields } from '../../features/Auth';
 import { useT } from '../../i18n';
-import { Button, Card, EmptyState, Screen, SectionTitle } from '../../ui/components';
+import { Button, Card, Screen, SectionTitle } from '../../ui/components';
 import { confirm as ask, notify } from '../../ui/dialog';
 import { SelectField, SwitchField, TextField } from '../../ui/fields';
 import { colors, space } from '../../ui/theme';
@@ -23,7 +24,7 @@ export default function UserForm() {
   const [active, setActive] = useState(existing?.active ?? true);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  if (!isAdmin(me?.role)) return <EmptyState icon="lock-closed-outline" title={t('Administrators only')} />;
+  if (!isAdmin(me?.role)) return <AdminOnly title={t(id === 'new' ? 'New User' : 'Users & Access')} />;
 
   const roleOptions = (Object.keys(ROLE_LABELS) as UserRole[]).map((r) => ({ value: r, label: t(ROLE_LABELS[r]) }));
 

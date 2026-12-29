@@ -82,3 +82,33 @@ name: 03-every-report
     env:
       ROUTE: "reports/analytic"
       NAME: report-analytic
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/customer-outstanding"
+      NAME: report-customer-outstanding
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/supplier-outstanding"
+      NAME: report-supplier-outstanding
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/pending"
+      NAME: report-pending
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/unallocated"
+      NAME: report-unallocated
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/cheques"
+      NAME: report-cheques
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
+      ROUTE: "reports/bank-reconciliation"
+      NAME: report-bank-reconciliation
