@@ -36,6 +36,7 @@ Each client company gets its own Supabase stack, as ATND does (`lib/tenant.ts` t
 - **Tested before launch and before every release** with two test companies that use the same usernames: wrong code, a copied sign-in, switching companies on one phone, restoring the other's backup. Every attempt must fail.
 - **Separation is physical:** a mistake in one company's rules can't show another company's books. Roles inside the company still need their own SQL tests.
 - **Cost of this choice:** about 1.5–2 GB of memory per idle stack, and upgrades and backups once per company, so both have to be automated from the first client.
+- **Growing (owner, 29 Dec 2026):** the server is upgraded through the hosting supplier. Ask before it is full: a 16 GB server is for 1–3 companies, so before the 4th signs. An automatic warning for low memory and storage is part of the server set-up.
 
 In the sections below, `company_id` and `memberships` across companies are no longer needed; the schema is simplified in phase 1.
 

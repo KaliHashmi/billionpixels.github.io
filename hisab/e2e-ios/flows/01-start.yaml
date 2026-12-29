@@ -42,7 +42,22 @@ name: 01-start
     id: terms-consent
 - tapOn: ${output.b.loadDemo}
 - extendedWaitUntil:
-    visible: ${output.w.password}
+    notVisible:
+      id: terms-consent
+    timeout: 60000
+    optional: true
+# Once, right after the Mac had stalled for 39 seconds, this tap did nothing. It is repeated once, and never silently:
+# the picture below makes run.sh print a warning.
+- runFlow:
+    when:
+      visible:
+        id: terms-consent
+    commands:
+      - takeScreenshot: ${L}-07-tap-ignored
+      - tapOn: ${output.b.loadDemo}
+# Not the word Password: the welcome screen has it too.
+- extendedWaitUntil:
+    visible: ".*(Keep me signed in|إبقائي مسجلاً).*"
     timeout: 60000
 - takeScreenshot: ${L}-07-sign-in
 - runFlow: ../parts/sign-in.yaml

@@ -31,7 +31,9 @@ tags: [last]
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: ${L}-restore-02-folder
-- tapOn: "Save|حفظ"
+# Apple's Files window is invisible to the test, so everything in it is tapped by its place on the screen.
+- tapOn:
+    point: "87%,12%"
 - waitForAnimationToEnd
 - takeScreenshot: ${L}-restore-03-saved
 - scrollUntilVisible:
@@ -56,14 +58,18 @@ tags: [last]
 - tapOn:
     text: "On My iPhone|على الـ iPhone"
     optional: true
-- extendedWaitUntil:
-    visible: ".*hisab-backup.*"
-    timeout: 20000
-- tapOn: ".*hisab-backup.*"
-- waitForAnimationToEnd
+- takeScreenshot: ${L}-restore-04b-picker
+# The first file in the window, then its Open button if the file was only selected.
 - tapOn:
-    text: "Open|فتح"
-    optional: true
+    point: "19%,30%"
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-restore-04c-file
+- runFlow:
+    when:
+      notVisible: ${output.w.restore}
+    commands:
+      - tapOn:
+          point: "87%,12%"
 - extendedWaitUntil:
     visible: ${output.w.restore}
     timeout: 20000

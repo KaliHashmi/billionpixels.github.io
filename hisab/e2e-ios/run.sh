@@ -21,6 +21,17 @@ BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist"
 # The first opening after installing is slow: do it once before the tests start.
 xcrun simctl launch "$UDID" "$BUNDLE"; sleep 25
 xcrun simctl io "$UDID" screenshot "$OUT/first-opening.png"
+# A freshly started simulator is busy for minutes, and the whole Mac stalls (up to 39 seconds, 29 Dec 2026); a tap
+# right after a stall was lost. Wait, 6 minutes at most, until it is calm three times in a row.
+CALM=0
+for i in $(seq 1 36); do
+  T=$SECONDS; xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/calm.png" >/dev/null 2>&1; T=$((SECONDS - T))
+  LOAD=$(sysctl -n vm.loadavg | awk '{print int($2)}')
+  if [ "$T" -le 2 ] && [ "$LOAD" -lt $(($(sysctl -n hw.ncpu) * 3)) ]; then CALM=$((CALM + 1)); else CALM=0; fi
+  echo "waiting for a calm Mac: picture ${T}s, load $LOAD, calm $CALM/3"
+  [ "$CALM" -ge 3 ] && break
+  sleep 10
+done
 
 xcrun simctl io "$UDID" recordVideo --codec h264 --force "$OUT/video-$LANG_CODE.mp4" & REC=$!
 FAILED=0
@@ -29,6 +40,7 @@ cd "$OUT" || exit 1
 flows() { maestro --device "$UDID" test -e "L=$LANG_CODE" --flatten-debug-output "$@" || FAILED=1; }
 
 flows --debug-output "$OUT/debug" --exclude-tags large,last "$HERE/flows"
+find "$OUT" -name "*-tap-ignored.png" | grep -q . && echo "== WARNING: a tap was ignored and repeated; see *-tap-ignored.png"
 echo "== On screen at the end:"
 maestro --device "$UDID" hierarchy > "$OUT/end.json" 2>/dev/null; python3 "$HERE/screen-text.py" "$OUT/end.json"
 xcrun simctl spawn "$UDID" launchctl list | grep -i hisab || echo "== Hisab is NOT running"
