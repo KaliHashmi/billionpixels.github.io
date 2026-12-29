@@ -1,0 +1,134 @@
+# The administrator adds an accountant, who signs in, chooses a password and can't reach the users; then this month's payroll is posted and paid.
+appId: om.hisab.app.uat
+name: 08-users-payroll
+---
+- runScript: ../words.js
+- openLink: hisab-uat:///users
+- waitForAnimationToEnd
+- tapOn: ${output.w.add}
+- waitForAnimationToEnd
+- tapOn: ${output.w.fullName}
+- inputText: ${output.employee}
+- pressKey: Enter
+- tapOn: ${output.w.username}
+- inputText: sara
+- pressKey: Enter
+- scrollUntilVisible:
+    element:
+      text: ${output.w.password}
+    centerElement: true
+- tapOn: ${output.w.password}
+- inputText: Temp12345
+- pressKey: Enter
+- scrollUntilVisible:
+    element:
+      text: ${output.w.confirmPassword}
+    centerElement: true
+- tapOn: ${output.w.confirmPassword}
+- inputText: Temp12345
+- pressKey: Enter
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-user-01-filled
+- scrollUntilVisible:
+    element:
+      text: ${output.b.save}
+- tapOn: ${output.b.save}
+- tapOn:
+    text: "Not Now|ليس الآن"
+    optional: true
+- extendedWaitUntil:
+    visible: ".*[(]sara[)].*"
+    timeout: 30000
+- takeScreenshot: ${L}-user-02-list
+- runFlow:
+    file: ../parts/sign-out.yaml
+- tapOn:
+    text: ${output.w.username}
+    index: 1
+- eraseText
+- inputText: sara
+- tapOn:
+    text: ${output.w.password}
+    index: 1
+- inputText: Temp12345
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: ${output.w.temporaryPassword}
+    timeout: 60000
+- tapOn:
+    text: "Not Now|ليس الآن"
+    optional: true
+- takeScreenshot: ${L}-user-03-own-password
+# The first match is the label above the field; for the button below, the first is the card's title.
+- tapOn:
+    text: ${output.w.temporaryPassword}
+    index: 1
+- inputText: Temp12345
+- pressKey: Enter
+- tapOn: ${output.w.password}
+- inputText: Better12345
+- pressKey: Enter
+- scrollUntilVisible:
+    element:
+      text: ${output.w.confirmPassword}
+    centerElement: true
+- tapOn: ${output.w.confirmPassword}
+- inputText: Better12345
+- pressKey: Enter
+- scrollUntilVisible:
+    element:
+      text: "(.*, )?${output.w.changePassword}"
+      index: 1
+- tapOn:
+    text: "(.*, )?${output.w.changePassword}"
+    index: 1
+- extendedWaitUntil:
+    visible: ${output.w.ok}
+    timeout: 30000
+- tapOn: ${output.w.ok}
+- extendedWaitUntil:
+    visible: ${output.b.myAccount}
+    timeout: 60000
+- tapOn:
+    text: "Not Now|ليس الآن"
+    optional: true
+- takeScreenshot: ${L}-user-04-accountant
+- openLink: hisab-uat:///users
+- waitForAnimationToEnd
+- assertVisible: ${output.w.administratorsOnly}
+- takeScreenshot: ${L}-user-05-refused
+- stopApp
+- launchApp
+- runFlow:
+    file: ../parts/sign-out.yaml
+- runFlow: ../parts/sign-in.yaml
+- openLink: hisab-uat:///payroll
+- waitForAnimationToEnd
+- tapOn: ${output.b.newPayroll}
+- extendedWaitUntil:
+    visible: ${output.b.postPayroll}
+    timeout: 30000
+- takeScreenshot: ${L}-pay-01-draft
+- tapOn: ${output.b.postPayroll}
+- extendedWaitUntil:
+    visible: ${output.w.paySalaries}
+    timeout: 30000
+- takeScreenshot: ${L}-pay-02-posted
+- scrollUntilVisible:
+    element:
+      text: "(.*, )?${output.w.pay} .*OMR.*"
+- tapOn: "(.*, )?${output.w.pay} .*OMR.*"
+- extendedWaitUntil:
+    visible: ${output.w.paid}
+    timeout: 30000
+- takeScreenshot: ${L}-pay-03-paid
+- assertNotVisible: ${output.w.savingFailed}
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: ${output.b.myAccount}
+    timeout: 60000
+- openLink: hisab-uat:///payroll
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-pay-04-reopened
+- assertVisible: ".*${output.month}.*"

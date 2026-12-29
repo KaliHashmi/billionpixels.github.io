@@ -1,0 +1,79 @@
+# The backup is saved in the Files app, the company erased, and everything restored from the file. Needs the demo company with 04's invoice.
+appId: om.hisab.app.uat
+name: 09-restore
+tags: [last]
+---
+- runScript: ../words.js
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: ${output.b.myAccount}
+    timeout: 60000
+- openLink: hisab-uat:///settings
+- scrollUntilVisible:
+    element:
+      text: ${output.b.exportBackup}
+    timeout: 90000
+    speed: 70
+- tapOn: ${output.b.exportBackup}
+- extendedWaitUntil:
+    visible: "Save to Files|حفظ في الملفات"
+    timeout: 20000
+- tapOn: "Save to Files|حفظ في الملفات"
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-restore-01-files
+# The Files window opens on the last folder used; on a new phone, its list of places.
+- tapOn:
+    text: "On My iPhone|على الـ iPhone"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-restore-02-folder
+- tapOn: "Save|حفظ"
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-restore-03-saved
+- scrollUntilVisible:
+    element:
+      text: ${output.b.deleteCompany}
+- tapOn: ${output.b.deleteCompany}
+- tapOn: ${output.w.deleteEverything}
+- waitForAnimationToEnd
+- tapOn: ${output.w.yesErase}
+- extendedWaitUntil:
+    visible: ${output.w.companyName}
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      text: ${output.b.restoreFromBackup}
+    timeout: 60000
+- tapOn:
+    id: terms-consent
+- tapOn: ${output.b.restoreFromBackup}
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-restore-04-picker
+- tapOn:
+    text: "On My iPhone|على الـ iPhone"
+    optional: true
+- extendedWaitUntil:
+    visible: ".*hisab-backup.*"
+    timeout: 20000
+- tapOn: ".*hisab-backup.*"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Open|فتح"
+    optional: true
+- extendedWaitUntil:
+    visible: ${output.w.restore}
+    timeout: 20000
+- takeScreenshot: ${L}-restore-05-question
+- tapOn: ${output.w.restore}
+- extendedWaitUntil:
+    visible: ${output.w.username}
+    timeout: 60000
+- runFlow: ../parts/sign-in.yaml
+- openLink: "hisab-uat:///moves?type=out_invoice"
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-restore-06-invoices
+- assertVisible: ".*${output.shop}.*"
+- openLink: hisab-uat:///users
+- waitForAnimationToEnd
+- assertVisible: ".*[(]sara[)].*"

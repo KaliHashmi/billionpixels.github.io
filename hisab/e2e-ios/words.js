@@ -147,12 +147,73 @@ var words = {
   "confirmPassword": [
     "Confirm Password",
     "تأكيد كلمة المرور"
+  ],
+  "fullName": [
+    "Full Name",
+    "الاسم الكامل"
+  ],
+  "temporaryPassword": [
+    "Temporary Password",
+    "كلمة المرور المؤقتة"
+  ],
+  "changePassword": [
+    "Change Password",
+    "تغيير كلمة المرور"
+  ],
+  "administratorsOnly": [
+    "Administrators only",
+    "لمدير النظام فقط"
+  ],
+  "newPayroll": [
+    "New Payroll",
+    "مسير رواتب جديد"
+  ],
+  "postPayroll": [
+    "Post Payroll",
+    "ترحيل الرواتب"
+  ],
+  "paySalaries": [
+    "Pay Salaries",
+    "صرف الرواتب"
+  ],
+  "pay": [
+    "Pay",
+    "صرف"
+  ],
+  "paid": [
+    "Paid",
+    "مدفوعة"
+  ],
+  "restoreFromBackup": [
+    "Restore from Backup",
+    "الاستعادة من نسخة احتياطية"
+  ],
+  "restore": [
+    "Restore",
+    "استعادة"
+  ],
+  "deleteCompany": [
+    "Delete Company",
+    "حذف الشركة"
+  ],
+  "deleteEverything": [
+    "Delete Everything",
+    "حذف الكل"
+  ],
+  "yesErase": [
+    "Yes, erase",
+    "نعم، امسح"
   ]
 };
 var i = L === 'ar' ? 1 : 0;
 output.shop = ['Al Noor Stores', 'متجر النور'][i];
 output.company = ['Al Bahja Trading', 'البهجة للتجارة'][i];
 output.item = ['Cement', 'أسمنت'][i];
+output.employee = ['Sara Al Balushi', 'سارة البلوشي'][i];
+output.month = [
+  ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+][i][new Date().getMonth()];
 output.w = {};
 output.b = {}; // the same words on a button, which the iPhone reads together with its icon ("<icon>, Confirm")
 for (var k in words) {

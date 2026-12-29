@@ -1,4 +1,5 @@
-# What only a phone shows: Receive Money by tapping, reopening, the share sheet for a backup, scanning without a camera, a wrong password.
+# What only a phone shows: Receive Money by tapping, reopening, the share sheet for a backup, a wrong password.
+# Not Scan Paper: the simulator has no camera, and opening one there closes any app. Only a real iPhone can test it.
 appId: om.hisab.app.uat
 name: 05-iphone-only
 ---
@@ -31,14 +32,6 @@ name: 05-iphone-only
     timeout: 60000
     optional: true
 - takeScreenshot: ${L}-ph-02-reopened
-- openLink: hisab-uat:///scan
-- tapOn:
-    text: ${output.b.scan}
-    optional: true
-- waitForAnimationToEnd
-- takeScreenshot: ${L}-ph-03-camera
-- stopApp
-- launchApp
 - openLink: hisab-uat:///settings
 - scrollUntilVisible:
     element:

@@ -2,7 +2,8 @@
 # Runs the Maestro flows on an iPhone Simulator (GitHub's Macs; see .github/workflows/hisab-ios.yml).
 # Usage: run.sh <Hisab.app> <en|ar> <out dir>
 # Keeps going after a failed flow, so one run shows as much as possible; ends with an error if any failed.
-# Large text comes after the others, so its setting can't affect them; then a new company, which erases the demo one.
+# Large text comes after the others, so its setting can't affect them; then the company is
+# erased and restored from its backup, and last a new company, which erases the demo one.
 set -uo pipefail
 APP=$1; LANG_CODE=$2; OUT=$3; DEVICE="${DEVICE:-iPhone 17}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -35,6 +36,7 @@ xcrun simctl spawn "$UDID" launchctl list | grep -i hisab || echo "== Hisab is N
 xcrun simctl ui "$UDID" content_size accessibility-extra-large
 flows --debug-output "$OUT/debug-large" "$HERE/flows/06-large-text.yaml"
 xcrun simctl ui "$UDID" content_size large
+flows --debug-output "$OUT/debug-restore" "$HERE/flows/09-restore.yaml"
 flows --debug-output "$OUT/debug-own" "$HERE/flows/07-own-company.yaml"
 
 for c in "$HOME"/Library/Logs/DiagnosticReports/HisabUAT*; do

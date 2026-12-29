@@ -1,0 +1,13 @@
+# Ends on the sign-in screen.
+appId: om.hisab.app.uat
+---
+- openLink: hisab-uat:///account
+- scrollUntilVisible:
+    element:
+      text: ${output.b.signOut}
+    timeout: 60000
+- tapOn: ${output.b.signOut}
+- extendedWaitUntil:
+    visible: ${output.w.username}
+    timeout: 30000
+- waitForAnimationToEnd
