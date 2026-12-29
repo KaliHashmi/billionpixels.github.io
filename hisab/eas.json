@@ -24,6 +24,13 @@
         "simulator": false
       }
     },
+    "uat-testflight": {
+      "distribution": "store",
+      "autoIncrement": true,
+      "env": {
+        "APP_VARIANT": "uat"
+      }
+    },
     "production": {
       "autoIncrement": true,
       "env": {
@@ -38,6 +45,12 @@
     "uat": {
       "android": {
         "track": "internal"
+      }
+    },
+    "uat-testflight": {
+      "ios": {
+        "bundleIdentifier": "om.hisab.app.uat",
+        "appName": "Hisab UAT"
       }
     },
     "production": {
