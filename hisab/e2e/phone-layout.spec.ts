@@ -87,7 +87,7 @@ for (const lang of ['en', 'ar'] as const) {
     await openPostedInvoice(page);
     const invoiceDate = page.getByLabel(ar ? 'تاريخ الفاتورة' : 'Invoice Date');
     // Read-only dates read like the due date ("01 Jan 2027"), not "2026-12-02" beside it.
-    await expect(invoiceDate).toHaveValue(ar ? /^\u200F\u2067\d{2} \S+ \d{4}\u2069\u200F$/ : /^\d{2} [A-Z][a-z]{2} \d{4}$/);
+    await expect(invoiceDate).toHaveValue(ar ? /^\u200F\u2067\d{2}\s\S+\s\d{4}\u2069\u200F$/ : /^\d{2}\s[A-Z][a-z]{2}\s\d{4}$/);
     await expect(page.getByPlaceholder('YYYY-MM-DD')).toHaveCount(0);
     await expectNoErrors(page, errors);
   });
@@ -149,14 +149,14 @@ test('Arabic: a date range reads from its start to its end, and a due date follo
       });
     }, words);
   await page.goto('/reports/profit-loss');
-  const range = await places(/01 يناير \d{4}.*31 ديسمبر \d{4}/, ['يناير', 'ديسمبر', 'OMR']);
+  const range = await places(/01\sيناير\s\d{4}.*31\sديسمبر\s\d{4}/, ['يناير', 'ديسمبر', 'OMR']);
   expect(new Set(range.map((p) => p.y)).size, 'the range fits on one line').toBe(1);
   expect(range[0].x).toBeGreaterThan(range[1].x);
   expect(range[1].x).toBeGreaterThan(range[2].x);
 
   await page.setViewportSize({ width: 1000, height: 800 }); // wide enough for one line
   await page.goto('/moves?type=out_invoice');
-  const due = await places(/Sohar Tech Solutions.*الاستحقاق \S+ \S+ \d{4}/, ['الاستحقاق', '20']);
+  const due = await places(/Sohar Tech Solutions.*الاستحقاق \S+\s\S+\s\d{4}/, ['الاستحقاق', '20']);
   expect(due[0].x).toBeGreaterThan(due[1].x);
 });
 
@@ -185,3 +185,48 @@ test('Arabic: a "new" screen names the item first', async ({ page }) => {
   await page.goto('/config/employees/new');
   await expect(page.getByText('موظف جديد', { exact: true }).first()).toBeVisible();
 });
+
+// Found on the iPhone (29 Dec 2026): "27 ديسمبر" ended one line of an invoice row and "2026" began the next.
+for (const lang of ['en', 'ar'] as const) {
+  test(`${lang}: a date is never split across two lines or cut off`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await demoSignIn(page, 'admin', lang);
+    let dates = 0;
+    const split: string[] = [];
+    for (const width of [390, 360, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const path of ['/moves?type=out_invoice', '/moves?type=in_invoice', '/payments?partnerType=customer', '/bank', '/cheques', '/reports/pending', '/reports/general-ledger']) {
+        await page.goto(path);
+        await expect(page.getByText(/\d{2}\s\S+\s\d{4}/).first(), path).toBeVisible();
+        const found = await page.evaluate(() => {
+          const out: { text: string; lines: number; cut: boolean }[] = [];
+          const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          while (walk.nextNode()) {
+            const node = walk.currentNode as Text;
+            for (const m of node.data.matchAll(/\d{2}\s[^\s\d]+\s\d{4}/g)) {
+              const r = document.createRange();
+              r.setStart(node, m.index!);
+              r.setEnd(node, m.index! + m[0].length);
+              const tops = [...r.getClientRects()].filter((b) => b.width > 1).map((b) => Math.round(b.top / 8));
+              const box = node.parentElement!;
+              if (tops.length) out.push({ text: node.data, lines: new Set(tops).size, cut: box.scrollHeight > box.clientHeight + 4 });
+            }
+          }
+          return out;
+        });
+        dates += found.length;
+        split.push(...found.filter((f) => f.lines > 1 || f.cut).map((f) => `${width} ${path}: ${f.cut ? 'cut off' : 'split'}: ${f.text}`));
+      }
+    }
+    expect(dates, 'dates were looked at').toBeGreaterThan(50);
+    expect(split).toEqual([]);
+  });
+
+  test(`${lang}: the share column of the Expense Report has a name, not a second "%"`, async ({ page }) => {
+    await demoSignIn(page, 'admin', lang);
+    await page.goto('/reports/expenses');
+    await expect(page.getByText('100%').first()).toBeVisible();
+    await expect(page.getByText(/^%\s*(\d|$)/)).toHaveCount(0);
+    await expect(page.getByText(lang === 'ar' ? 'من الإجمالي' : 'Of total').first()).toBeVisible();
+  });
+}

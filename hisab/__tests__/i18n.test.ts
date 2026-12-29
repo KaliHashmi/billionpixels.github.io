@@ -96,8 +96,10 @@ it('fills numbers into templated translations', () => {
 
 it('keeps the parts of an Arabic date together after an English name, and leaves the marks out of spreadsheets', () => {
   const date = formatDateIn('ar', '2026-12-27');
-  expect(date).toBe('\u200F\u206727 ديسمبر 2026\u2069\u200F');
-  expect(formatDateIn('en', '2026-12-27')).toBe('27 Dec 2026');
+  expect(date).toBe('\u200F\u206727\u00A0ديسمبر\u00A02026\u2069\u200F');
+  expect(formatDateIn('en', '2026-12-27')).toBe('27\u00A0Dec\u00A02026'); // unbreakable spaces: a date stays on one line
+  expect(formatDateIn('en', '2026-12')).toBe('Dec\u00A02026');
+  expect(toCsv([[formatDateIn('en', '2026-12-27')]])).toBe('27 Dec 2026');
   expect(formatDateIn('ar', '')).toBe('');
   expect(toCsv([[`Sohar Tech · ${date}`]])).toBe('Sohar Tech · 27 ديسمبر 2026');
 });

@@ -295,7 +295,7 @@ function build(report: string, s: AppState, p: PeriodValue, x: Extra, t: Tr, fmt
       return {
         title,
         subtitle: `${range} (${t('compared with')} ${fmtDate(pf)} – ${fmtDate(pt)})`,
-        columns: [t('Category'), t('This period'), t('Previous period'), '%'],
+        columns: [t('Category'), t('This period'), t('Previous period'), t('Of total')],
         rows: [
           ...e.rows.map((r) => ({ cells: [accName(r.account), r.amount, r.previous, `${r.share}%`] as (string | number)[], onPress: () => openLedger(r.account.id) })),
           { cells: [t('Total expenses'), e.total, e.previousTotal, '100%'], bold: true },
@@ -390,7 +390,7 @@ function ReportView({ report, preset, extra }: { report: string; preset?: Preset
       {data.rows.map((r, idx) => (
         <Pressable key={idx} onPress={r.onPress} disabled={!r.onPress} style={({ pressed }) => [wide ? st.stacked : st.row, r.bold && st.boldRow, pressed && { opacity: 0.6 }]}>
           <Text
-            numberOfLines={large ? undefined : 2}
+            numberOfLines={large ? undefined : 6}
             style={[st.cell, st.first, { paddingStart: 4 + (r.level ?? 0) * 12 }, r.bold && { fontWeight: '700' }, r.onPress ? { color: colors.primary } : null, !wide && neg(r.cells[0])]}
           >
             {fmt(r.cells[0])}

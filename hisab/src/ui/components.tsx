@@ -124,7 +124,7 @@ export function ListItem({
           {title}
         </Text>
         {!!subtitle && (
-          <Text style={styles.listSubtitle} numberOfLines={large ? undefined : 2}>
+          <Text style={styles.listSubtitle} numberOfLines={large ? undefined : 6}>
             {subtitle}
           </Text>
         )}

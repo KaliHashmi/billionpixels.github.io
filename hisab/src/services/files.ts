@@ -134,8 +134,8 @@ export async function pickReceiptPhoto(source: 'camera' | 'library'): Promise<st
 
 export function toCsv(rows: (string | number | undefined)[][]): string {
   const esc = (v: string | number | undefined) => {
-    // Without the invisible marks that keep Arabic dates in order on screen: a spreadsheet would not find or sort by them.
-    let s = v === undefined ? '' : String(v).replace(/[\u200F\u2066-\u2069]/g, '');
+    // Without the invisible marks and unbreakable spaces that keep dates tidy on screen: a spreadsheet would not find or sort by them.
+    let s = v === undefined ? '' : String(v).replace(/[\u200F\u2066-\u2069]/g, '').replace(/\u00A0/g, ' ');
     // A text cell starting with = + - @ (or a tab) runs as a formula in Excel: keep it as text. Numbers stay numbers.
     if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s) && !/^-\d[\d,]*(\.\d+)?$/.test(s)) s = `'${s}`;
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;

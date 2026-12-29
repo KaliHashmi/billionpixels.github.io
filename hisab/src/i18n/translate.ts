@@ -43,11 +43,12 @@ const MONTHS: Record<Lang, string[]> = {
  */
 const isolate = (lang: Lang, date: string) => (lang === 'ar' ? `\u200F\u2067${date}\u2069\u200F` : date);
 
+/** The spaces inside a date don't break: "27 Dec" never ends one line with "2026" on the next. */
 export function formatDateIn(lang: Lang, s?: string): string {
   if (!s) return '';
   const [y, m, d] = s.split('-').map(Number);
   if (!y || !m) return s;
-  return isolate(lang, d ? `${String(d).padStart(2, '0')} ${MONTHS[lang][m - 1]} ${y}` : `${MONTHS[lang][m - 1]} ${y}`);
+  return isolate(lang, [d && String(d).padStart(2, '0'), MONTHS[lang][m - 1], y].filter(Boolean).join('\u00A0'));
 }
 
 /** In an Arabic line the phone moves a leading minus to the right of its number ("5,860.000-"). These invisible marks keep it in front. */
