@@ -53,6 +53,11 @@ tags: [last]
 - tapOn:
     id: terms-consent
 - tapOn: ${output.b.restoreFromBackup}
+# The window can take a few seconds. It can't be seen, but it hides the welcome screen, which can.
+- extendedWaitUntil:
+    notVisible:
+      id: terms-consent
+    timeout: 30000
 - waitForAnimationToEnd
 - takeScreenshot: ${L}-restore-04-picker
 # It opens on Recents, which is empty: Browse, then the first file.
