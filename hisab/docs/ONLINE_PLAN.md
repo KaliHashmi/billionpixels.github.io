@@ -31,6 +31,9 @@ Each client company gets its own Supabase stack, as ATND does (`lib/tenant.ts` t
 
 - **Registering a company** (FutureX only, after the client's contract): create its stack, run the migrations, create its first administrator, add it to the directory. A script does all of it, so every company is set up the same way.
 - **Finding the right database:** a company code in the sign-in, looked up in a small public directory that knows only the code, the name, the address and whether the company is active. A client whose contract ended can be switched off there; its books are kept for the 10 years the law asks for.
+- **Usernames repeat between companies** ("admin" exists in each), so the code is part of the sign-in; the phone remembers it.
+- **Never mixed (owner's requirement, 29 Dec 2026).** Each company has its own users, its own signing keys, its own backups, and its own copy on the phone (kept apart by company code; a change waiting to be sent goes only to the company it was made in). The set-up script checks that a new company's code opens its own, empty database before anyone gets a login.
+- **Tested before launch and before every release** with two test companies that use the same usernames: wrong code, a copied sign-in, switching companies on one phone, restoring the other's backup. Every attempt must fail.
 - **Separation is physical:** a mistake in one company's rules can't show another company's books. Roles inside the company still need their own SQL tests.
 - **Cost of this choice:** about 1.5–2 GB of memory per idle stack, and upgrades and backups once per company, so both have to be automated from the first client.
 
@@ -89,7 +92,7 @@ Use only what self-hosted Supabase includes: Postgres, Auth, REST, Storage (and 
 ## 4. Moving books online
 
 - An existing offline company moves online when FutureX registers it: its backup file is checked (as `restore` does today) and loaded into its new database.
-- No public users exist yet (Hisab isn't on the stores), so there is no forced migration. Whether a free offline edition stays is a business decision for later.
+- No public users exist yet (Hisab isn't on the stores), so there is no forced migration. The offline version is not released to the public (decision of 29 Dec 2026).
 
 ## 5. Phases
 
@@ -97,7 +100,7 @@ Use only what self-hosted Supabase includes: Postgres, Auth, REST, Storage (and 
 |---|---|---|
 | 0 | Owner's answers to questions 1 and 2; free Supabase test project, made-up data only | Questions answered; project reachable |
 | 1 | Server schema, access rules, `apply_change`; SQL tests per role | Every role test passes; a second company is set up by the script and can't be reached from the first |
-| 2 | App: sign-in, company picker, remote save and sync, retry on conflict, offline viewing | Existing unit and browser tests pass; new tests for two users saving at once |
+| 2 | App: sign-in with a company code, remote save and sync, retry on conflict, offline viewing | Existing unit and browser tests pass; new tests for two users saving at once |
 | 3 | Receipt photos, audit log, per-company settings | Tests in English and Arabic |
 | 4 | Backup upload to move books online; FutureX admin tools to set up clients | A real backup moves online intact |
 | 5 | Legal, security, Oman servers, store answers (section 7) | Checklists green; owner approves the launch |
