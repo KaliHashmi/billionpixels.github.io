@@ -304,6 +304,9 @@ const employees: EntityDef<Employee> = {
   sort: (a, b) => a.name.localeCompare(b.name),
 };
 
+/** Lists that affect how everything is posted: only administrators add to them or change them. */
+export const ADMIN_ONLY = ['accounts', 'journals', 'taxes'];
+
 export const ENTITIES: Record<string, EntityDef<any>> = {
   employees,
   accounts,

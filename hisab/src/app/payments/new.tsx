@@ -1,12 +1,13 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text } from 'react-native';
-import { useBooks, useLookups, useMoney, useStore } from '../../data/store';
+import { useBooks, useLookups, useMoney, usePermissions, useStore } from '../../data/store';
 import { editPayment, invoiceStatus, PAYMENT_METHOD_LABELS, paymentMatchedMoveIds, registerPayment } from '../../domain/engine';
 import { addAttachment } from '../../domain/attachments';
 import { PaymentMethod } from '../../domain/types';
 import { today } from '../../domain/utils';
 import { accountOptions, journalOptions, partnerOptions, taxOptions } from '../../features/entities';
+import { Refused } from '../../features/Refused';
 import { ScanExpenseBanner } from '../../features/ScanDocument';
 import { scanSession, useScanItem } from '../../features/scanSession';
 import { useT } from '../../i18n';
@@ -21,6 +22,7 @@ export default function RegisterPayment() {
   const s = useBooks();
   const lk = useLookups();
   const { runWith, user } = useStore();
+  const can = usePermissions();
   const money = useMoney();
   const { t } = useT();
   // A cash expense read from a scanned receipt: the form starts from what was read.
@@ -79,7 +81,7 @@ export default function RegisterPayment() {
       moveIds: move ? [move.id] : undefined,
     };
     if (editing) {
-      if (runWith((x) => ({ state: editPayment(x, editing.id, input).state, value: true }), { requires: 'editDocuments', audit: { action: 'Edited voucher', ref: editing.name } })) router.back();
+      if (runWith((x) => ({ state: editPayment(x, editing.id, input).state, value: true }), { requires: 'admin', audit: { action: 'Edited voucher', ref: editing.name } })) router.back();
       return;
     }
     const id = runWith((x) => {
@@ -95,6 +97,8 @@ export default function RegisterPayment() {
   const methods: PaymentMethod[] = inbound ? ['bank_transfer', 'cheque', 'card'] : ['bank_transfer', 'cheque'];
   const title = editing ? t('Edit {name}', { name: editing.name }) : t(inbound ? 'Receipt Voucher' : 'Payment Voucher');
 
+  if (!can.create) return <Refused title={title} reason="Read-only access" />;
+  if (params.editId && !can.change) return <Refused title={title} />;
   if (params.editId && editing?.state !== 'posted') return <Text style={{ padding: 20 }}>{t('This payment can no longer be edited.')}</Text>;
 
   return (

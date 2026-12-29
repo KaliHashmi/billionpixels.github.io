@@ -1,10 +1,11 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { useBooks, useStore } from '../../data/store';
+import { useBooks, usePermissions, useStore } from '../../data/store';
 import { saveStatementLine } from '../../domain/engine';
 import { StatementLine } from '../../domain/types';
 import { newId, today } from '../../domain/utils';
 import { partnerOptions } from '../../features/entities';
+import { Refused } from '../../features/Refused';
 import { useT } from '../../i18n';
 import { Button, Card, Screen } from '../../ui/components';
 import { DateField, NumberField, SelectField, Segmented, TextField } from '../../ui/fields';
@@ -13,6 +14,7 @@ export default function StatementLineForm() {
   const params = useLocalSearchParams<{ journalId?: string; id?: string }>();
   const s = useBooks();
   const { run } = useStore();
+  const can = usePermissions();
   const { t } = useT();
   const existing = params.id ? s.statementLines.find((l) => l.id === params.id) : undefined;
   const [line, setLine] = useState<StatementLine>(
@@ -22,13 +24,16 @@ export default function StatementLineForm() {
   const [amount, setAmount] = useState(Math.abs(existing?.amount ?? 0));
 
   const save = () => {
-    const ok = run((st) => saveStatementLine(st, { ...line, amount: direction === 'in' ? amount : -amount }));
+    const ok = run((st) => saveStatementLine(st, { ...line, amount: direction === 'in' ? amount : -amount }), existing && { requires: 'admin' });
     if (ok) router.back();
   };
 
+  const title = t(existing ? 'Edit Bank Transaction' : 'New Bank Transaction');
+  if (!can.create) return <Refused title={title} reason="Read-only access" />;
+  if (existing && !can.change) return <Refused title={title} />;
   return (
     <Screen>
-      <Stack.Screen options={{ title: t(existing ? 'Edit Bank Transaction' : 'New Bank Transaction') }} />
+      <Stack.Screen options={{ title }} />
       <Card>
         <Segmented value={direction} onChange={setDirection} options={[{ value: 'in', label: t('Money In') }, { value: 'out', label: t('Money Out') }]} />
         <DateField label={t('Date')} value={line.date} onChange={(v) => setLine({ ...line, date: v })} />

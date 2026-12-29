@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { Text, View } from 'react-native';
-import { useBooks, useMoney } from '../../data/store';
+import { useBooks, useMoney, usePermissions } from '../../data/store';
 import { dashboard, JournalCard } from '../../domain/reports';
 import { ScanButtons } from '../../features/ScanDocument';
 import { useT } from '../../i18n';
@@ -14,6 +14,7 @@ const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'
 export default function DashboardScreen() {
   const s = useBooks();
   const money = useMoney();
+  const can = usePermissions();
   const { t, lang } = useT();
   const d = useMemo(() => dashboard(s), [s]);
   const month = (label: string) => monthName(lang, MONTHS_EN.indexOf(label));
@@ -33,9 +34,9 @@ export default function DashboardScreen() {
       <ScanButtons card />
 
       <ButtonRow>
-        <Button small title={t('Receive Money')} icon="arrow-down-circle-outline" onPress={() => router.push({ pathname: '/payments/new', params: { partnerType: 'customer' } })} />
-        <Button small title={t('Pay Money')} icon="arrow-up-circle-outline" onPress={() => router.push({ pathname: '/payments/new', params: { partnerType: 'supplier' } })} />
-        <Button small variant="secondary" title={t('Cash Expense')} icon="wallet-outline" onPress={() => router.push({ pathname: '/payments/new', params: { partnerType: 'other', direction: 'outbound' } })} />
+        {can.create && <Button small title={t('Receive Money')} icon="arrow-down-circle-outline" onPress={() => router.push({ pathname: '/payments/new', params: { partnerType: 'customer' } })} />}
+        {can.create && <Button small title={t('Pay Money')} icon="arrow-up-circle-outline" onPress={() => router.push({ pathname: '/payments/new', params: { partnerType: 'supplier' } })} />}
+        {can.create && <Button small variant="secondary" title={t('Cash Expense')} icon="wallet-outline" onPress={() => router.push({ pathname: '/payments/new', params: { partnerType: 'other', direction: 'outbound' } })} />}
         <Button small variant="secondary" title={t('Daily Cash Closing')} icon="lock-closed-outline" onPress={() => router.push('/cash-closing')} />
       </ButtonRow>
 
@@ -64,6 +65,7 @@ export default function DashboardScreen() {
 }
 
 function JournalCardView({ card, money }: { card: JournalCard; money: (v: number) => string }) {
+  const can = usePermissions();
   const { t } = useT();
   const open = () => {
     if (card.type === 'sale') router.push({ pathname: '/moves', params: { type: 'out_invoice' } });
@@ -87,11 +89,11 @@ function JournalCardView({ card, money }: { card: JournalCard; money: (v: number
         <Row key={x.label} label={`${t(x.label)}${x.count ? ` (${x.count})` : ''}`} value={money(x.amount)} />
       ))}
       <ButtonRow>
-        {card.type === 'sale' && <Button small title={t('New Invoice')} icon="add" onPress={() => router.push({ pathname: '/moves/[id]', params: { id: 'new', type: 'out_invoice' } })} />}
-        {card.type === 'purchase' && <Button small title={t('New Bill')} icon="add" onPress={() => router.push({ pathname: '/moves/[id]', params: { id: 'new', type: 'in_invoice' } })} />}
+        {card.type === 'sale' && can.create && <Button small title={t('New Invoice')} icon="add" onPress={() => router.push({ pathname: '/moves/[id]', params: { id: 'new', type: 'out_invoice' } })} />}
+        {card.type === 'purchase' && can.create && <Button small title={t('New Bill')} icon="add" onPress={() => router.push({ pathname: '/moves/[id]', params: { id: 'new', type: 'in_invoice' } })} />}
         {card.type === 'bank' && <Button small title={t('Reconcile')} icon="git-compare-outline" onPress={() => router.push({ pathname: '/bank', params: { journalId: card.journalId } })} />}
         {card.type === 'cash' && <Button small title={t('Cash Closing')} icon="lock-closed-outline" onPress={() => router.push('/cash-closing')} />}
-        {card.type === 'general' && <Button small title={t('New Entry')} icon="add" onPress={() => router.push({ pathname: '/moves/[id]', params: { id: 'new', type: 'entry' } })} />}
+        {card.type === 'general' && can.create && <Button small title={t('New Entry')} icon="add" onPress={() => router.push({ pathname: '/moves/[id]', params: { id: 'new', type: 'entry' } })} />}
       </ButtonRow>
     </Card>
   );

@@ -1,38 +1,35 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Text } from 'react-native';
-import { useBooks, useMoney, useStore } from '../../../data/store';
+import { useBooks, useMoney, usePermissions, useStore } from '../../../data/store';
 import { invoiceStatus, isInvoice } from '../../../domain/engine';
 import { Partner } from '../../../domain/types';
-import { EntityDef, ENTITIES, FieldDef, isReferenced } from '../../../features/entities';
-import { isAdmin } from '../../../domain/auth';
+import { ADMIN_ONLY, EntityDef, ENTITIES, FieldDef, isReferenced } from '../../../features/entities';
 import { useT } from '../../../i18n';
 import { Button, ButtonRow, Card, Row, Screen, SectionTitle } from '../../../ui/components';
 import { confirm, notify } from '../../../ui/dialog';
 import { MultiSelectField, NumberField, SelectField, SwitchField, TextField } from '../../../ui/fields';
-import { space } from '../../../ui/theme';
+import { colors, space } from '../../../ui/theme';
 
 type Rec = { id: string; active: boolean } & Record<string, unknown>;
-
-/** Configuration that affects how everything is posted. */
-const ADMIN_ONLY = ['accounts', 'journals', 'taxes'];
 
 export default function EntityForm() {
   const params = useLocalSearchParams<{ entity: string; id: string; kind?: string }>();
   const def = ENTITIES[params.entity] as EntityDef<Rec> | undefined;
   const s = useBooks();
-  const { run, user } = useStore();
+  const { run } = useStore();
+  const can = usePermissions();
   const { t } = useT();
   const existing = def && params.id !== 'new' ? (s[def.collection] as unknown as Rec[]).find((r) => r.id === params.id) : undefined;
   const [rec, setRec] = useState<Rec | undefined>(() => existing ?? def?.create(s, params));
   if (!def || !rec) return null;
+  const adminOnly = ADMIN_ONLY.includes(def.collection);
+  // A saved record is changed by administrators only; the others see it without buttons.
+  const editable = existing || adminOnly ? can.change : can.create;
+  const requires = existing || adminOnly ? ('admin' as const) : undefined;
   const set = (key: string, value: unknown) => setRec({ ...rec, [key]: value });
 
   const save = () => {
-    if (ADMIN_ONLY.includes(def.collection) && !isAdmin(user?.role)) {
-      notify(t('Administrators only'), t('Only an administrator can change the chart of accounts, journals and taxes.'));
-      return;
-    }
     for (const f of def.fields) {
       const v = rec[f.key];
       if (f.required && (v === undefined || v === '' || (typeof v === 'string' && !v.trim()))) {
@@ -49,24 +46,20 @@ export default function EntityForm() {
       const list = st[def.collection] as unknown as Rec[];
       const next = list.some((r) => r.id === rec.id) ? list.map((r) => (r.id === rec.id ? rec : r)) : [...list, rec];
       return { ...st, [def.collection]: next };
-    });
+    }, { requires });
     if (ok) router.back();
   };
 
   const remove = async () => {
-    if (ADMIN_ONLY.includes(def.collection) && !isAdmin(user?.role)) {
-      notify(t('Administrators only'), t('Only an administrator can change the chart of accounts, journals and taxes.'));
-      return;
-    }
     if (isReferenced(s, def.collection, rec.id)) {
       if (await confirm(t('In use'), t('This record is used in your books, so it can only be archived.'), t('Archive'))) {
-        run((st) => ({ ...st, [def.collection]: (st[def.collection] as unknown as Rec[]).map((r) => (r.id === rec.id ? { ...r, active: false } : r)) }));
+        run((st) => ({ ...st, [def.collection]: (st[def.collection] as unknown as Rec[]).map((r) => (r.id === rec.id ? { ...r, active: false } : r)) }), { requires });
         router.back();
       }
       return;
     }
     if (await confirm(t('Delete'), t('Delete this record?'), t('Delete'), true)) {
-      run((st) => ({ ...st, [def.collection]: (st[def.collection] as unknown as Rec[]).filter((r) => r.id !== rec.id) }));
+      run((st) => ({ ...st, [def.collection]: (st[def.collection] as unknown as Rec[]).filter((r) => r.id !== rec.id) }), { requires });
       router.back();
     }
   };
@@ -83,19 +76,20 @@ export default function EntityForm() {
           {section && <SectionTitle>{t(section)}</SectionTitle>}
           <Text style={{ height: section ? space.sm : 0 }} />
           {def.fields.filter((f) => f.section === section).map((f) => (
-            <FieldInput key={f.key} field={f} value={rec[f.key]} onChange={(v) => set(f.key, v)} />
+            <FieldInput key={f.key} field={f} editable={editable} value={rec[f.key]} onChange={(v) => set(f.key, v)} />
           ))}
         </Card>
       ))}
-      <ButtonRow>
+      {!editable && <Text style={{ color: colors.muted }}>{t(can.create ? 'Only an administrator can change, cancel or delete saved records.' : 'Your account can view the books but not change them.')}</Text>}
+      {editable && <ButtonRow>
         <Button title={t('Save')} icon="checkmark" onPress={save} style={{ flex: 1 }} />
         {existing && <Button title={t('Delete')} variant="secondary" icon="trash-outline" onPress={remove} />}
-      </ButtonRow>
+      </ButtonRow>}
     </Screen>
   );
 }
 
-function FieldInput({ field, value, onChange }: { field: FieldDef<Rec>; value: unknown; onChange: (v: unknown) => void }) {
+function FieldInput({ field, value, onChange, editable }: { field: FieldDef<Rec>; value: unknown; editable: boolean; onChange: (v: unknown) => void }) {
   const s = useBooks();
   const { t } = useT();
   const options = useMemo(() => field.options?.(s, t) ?? [], [field, s, t]);
@@ -103,15 +97,15 @@ function FieldInput({ field, value, onChange }: { field: FieldDef<Rec>; value: u
   switch (field.type) {
     case 'text':
     case 'multiline':
-      return <TextField label={label} value={(value as string) ?? ''} onChange={onChange} required={field.required} multiline={field.type === 'multiline'} keyboardType={field.keyboard} autoCapitalize={field.keyboard === 'email-address' ? 'none' : undefined} />;
+      return <TextField editable={editable} label={label} value={(value as string) ?? ''} onChange={onChange} required={field.required} multiline={field.type === 'multiline'} keyboardType={field.keyboard} autoCapitalize={field.keyboard === 'email-address' ? 'none' : undefined} />;
     case 'number':
-      return <NumberField label={label} value={(value as number) ?? 0} onChange={onChange} required={field.required} />;
+      return <NumberField editable={editable} label={label} value={(value as number) ?? 0} onChange={onChange} required={field.required} />;
     case 'bool':
-      return <SwitchField label={label} value={!!value} onChange={onChange} hint={field.hint ? t(field.hint) : undefined} />;
+      return <SwitchField editable={editable} label={label} value={!!value} onChange={onChange} hint={field.hint ? t(field.hint) : undefined} />;
     case 'select':
-      return <SelectField label={label} value={value as string | undefined} options={options} onChange={onChange} required={field.required} />;
+      return <SelectField editable={editable} label={label} value={value as string | undefined} options={options} onChange={onChange} required={field.required} />;
     case 'multi':
-      return <MultiSelectField label={label} value={(value as string[]) ?? []} options={options} onChange={onChange} />;
+      return <MultiSelectField editable={editable} label={label} value={(value as string[]) ?? []} options={options} onChange={onChange} />;
   }
 }
 

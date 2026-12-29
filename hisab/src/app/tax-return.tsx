@@ -37,7 +37,7 @@ export default function TaxReturnScreen() {
       t('Cancel Closing'),
       true,
     );
-    if (ok) run((st) => cancelIssuedMove(st, m.id), { requires: 'deleteDocuments', audit: { action: 'Cancelled VAT closing', ref: m.name } });
+    if (ok) run((st) => cancelIssuedMove(st, m.id), { requires: 'admin', audit: { action: 'Cancelled VAT closing', ref: m.name } });
   };
   const recalculate = async (m: Move) => {
     const p = periodOf(m);
@@ -46,7 +46,7 @@ export default function TaxReturnScreen() {
       t('Replace the VAT closing {name} with one recalculated from the current invoices and bills of {from} – {to}? The old closing stays on record marked cancelled. If the return was already submitted to the Tax Authority, correct it there too (voluntary disclosure).', { name: m.name, from: fmtDate(p.from), to: fmtDate(p.to) }),
       t('Recalculate'),
     );
-    if (ok && run((st) => postTaxClosing(cancelIssuedMove(st, m.id), p.from, p.to), { requires: 'editDocuments', audit: { action: 'Recalculated VAT closing', ref: m.name } })) notify(t('Saved'), t('The VAT closing was recalculated.'));
+    if (ok && run((st) => postTaxClosing(cancelIssuedMove(st, m.id), p.from, p.to), { requires: 'admin', audit: { action: 'Recalculated VAT closing', ref: m.name } })) notify(t('Saved'), t('The VAT closing was recalculated.'));
   };
 
   const close = async () => {
@@ -112,10 +112,10 @@ export default function TaxReturnScreen() {
           {closings.map((m) => (
             <View key={m.id} style={{ borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 6, marginBottom: 6 }}>
               <Row label={`${m.name} · ${fmtDate(periodOf(m).from)} – ${fmtDate(periodOf(m).to)}`} value={t('Open')} onPress={() => router.push({ pathname: '/moves/[id]', params: { id: m.id } })} />
-              {(can.editDocuments || can.deleteDocuments) && (
+              {(can.change || can.change) && (
                 <ButtonRow>
-                  {can.editDocuments && <Button small variant="secondary" title={t('Recalculate')} icon="refresh-outline" onPress={() => recalculate(m)} />}
-                  {can.deleteDocuments && <Button small variant="danger" title={t('Cancel Closing')} icon="close-circle-outline" onPress={() => removeClosing(m)} />}
+                  {can.change && <Button small variant="secondary" title={t('Recalculate')} icon="refresh-outline" onPress={() => recalculate(m)} />}
+                  {can.change && <Button small variant="danger" title={t('Cancel Closing')} icon="close-circle-outline" onPress={() => removeClosing(m)} />}
                 </ButtonRow>
               )}
             </View>

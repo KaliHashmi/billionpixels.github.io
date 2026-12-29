@@ -161,14 +161,14 @@ function SmallIcon({ icon, label, onPress }: { icon: IconName; label: string; on
   return <IconButton icon={icon} label={label} onPress={onPress} size={18} hitSlop={6} style={s.iconBtn} />;
 }
 
-export function SwitchField({ label, value, onChange, hint }: { label: string; value: boolean; onChange: (v: boolean) => void; hint?: string }) {
+export function SwitchField({ label, value, onChange, hint, editable = true }: { label: string; value: boolean; onChange: (v: boolean) => void; hint?: string; editable?: boolean }) {
   return (
     <View style={[s.field, s.switchRow]}>
       <View style={{ flex: 1 }}>
         <Text style={[s.label, { marginBottom: 0 }]}>{label}</Text>
         {!!hint && <Text style={s.hint}>{hint}</Text>}
       </View>
-      {Platform.OS === 'web' ? <WebSwitch value={value} onChange={onChange} label={label} /> : <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.primary, false: colors.border }} />}
+      {Platform.OS === 'web' ? <WebSwitch value={value} onChange={onChange} label={label} disabled={!editable} /> : <Switch value={value} disabled={!editable} onValueChange={onChange} trackColor={{ true: colors.primary, false: colors.border }} />}
     </View>
   );
 }
@@ -178,7 +178,7 @@ export function SwitchField({ label, value, onChange, hint }: { label: string; v
  * outside the track in Arabic on some browsers. This one lays the knob out with flexbox in a fixed
  * left-to-right track, mirrored for Arabic like the native switch.
  */
-function WebSwitch({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
+function WebSwitch({ value, onChange, label, disabled }: { value: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   const { rtl } = useT();
   const onSide = rtl ? 'flex-start' : 'flex-end';
   return (
@@ -186,6 +186,8 @@ function WebSwitch({ value, onChange, label }: { value: boolean; onChange: (v: b
       role="switch"
       aria-label={label}
       aria-checked={value}
+      aria-disabled={disabled}
+      disabled={disabled}
       onPress={() => onChange(!value)}
       hitSlop={8}
       style={[s.webTrack, { backgroundColor: value ? colors.primary : colors.border, justifyContent: value ? onSide : rtl ? 'flex-end' : 'flex-start' }]}

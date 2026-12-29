@@ -2,7 +2,7 @@ import * as Crypto from 'expo-crypto';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState as RNAppState } from 'react-native';
 import { ENV } from '../config/env';
-import { canDeleteDocuments, canEdit, canEditDocuments, login as checkLogin, restoreSession, SavedSession, saveSession } from '../domain/auth';
+import { canChangeSaved, canCreate, login as checkLogin, restoreSession, SavedSession, saveSession } from '../domain/auth';
 import { buildReconcileIndex, ReconcileIndex } from '../domain/engine';
 import { AccountingError, Account, AnalyticAccount, AppState, AuditEntry, ID, Journal, Partner, PaymentTerm, Product, Tax, User } from '../domain/types';
 import { byId, formatAmount, newId } from '../domain/utils';
@@ -33,8 +33,8 @@ export const randomBytes = (n: number) => Crypto.getRandomBytes(n);
 interface RunOptions {
   /** Allowed for read-only users too (login bookkeeping, own password). */
   allowReadOnly?: boolean;
-  /** Changing or removing an issued document: checked against canEditDocuments / canDeleteDocuments. */
-  requires?: 'editDocuments' | 'deleteDocuments';
+  /** Changing, cancelling, reopening or deleting something saved or issued: administrators only (canChangeSaved). */
+  requires?: 'admin';
   /** Recorded in the audit log with the signed-in user and time when the change succeeds. */
   audit?: { action: string; ref: string };
 }
@@ -125,16 +125,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const current = ref.current;
       if (!current) return undefined;
       const role = current.users.find((u) => u.id === userRef.current)?.role;
-      if (!opts?.allowReadOnly && current.users.length > 0 && !canEdit(role)) {
+      if (!opts?.allowReadOnly && current.users.length > 0 && !canCreate(role)) {
         notify(t('Read-only access'), t('Your account can view the books but not change them.'));
         return undefined;
       }
-      if (current.users.length > 0 && opts?.requires === 'editDocuments' && !canEditDocuments(role)) {
-        notify(t('Not allowed'), t('Only an administrator can edit issued documents.'));
-        return undefined;
-      }
-      if (current.users.length > 0 && opts?.requires === 'deleteDocuments' && !canDeleteDocuments(role)) {
-        notify(t('Not allowed'), t('Your account cannot delete documents.'));
+      if (current.users.length > 0 && opts?.requires === 'admin' && !canChangeSaved(role)) {
+        notify(t('Administrators only'), t('Only an administrator can change, cancel or delete saved records.'));
         return undefined;
       }
       try {
@@ -202,9 +198,10 @@ export function usePermissions() {
   const { state, user } = useStore();
   const open = !state || state.users.length === 0;
   return {
-    create: open || canEdit(user?.role),
-    editDocuments: open || canEditDocuments(user?.role),
-    deleteDocuments: open || canDeleteDocuments(user?.role),
+    /** Add records and finish drafts. */
+    create: open || canCreate(user?.role),
+    /** Change, cancel, reopen or delete what is saved or issued. */
+    change: open || canChangeSaved(user?.role),
   };
 }
 

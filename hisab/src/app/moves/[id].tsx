@@ -80,15 +80,17 @@ export default function MoveScreen() {
   // A document that is still being prepared (no number yet) can be filled in by anyone who records
   // transactions; once issued, only administrators may change it.
   const issued = draft.name !== '/';
-  const editable = draft.state === 'draft' && (issued ? can.editDocuments : can.create);
+  // A sales credit note cancels what a customer owes, so it needs an administrator from the start.
+  const mayRecord = draft.moveType === 'out_refund' ? can.change : can.create;
+  const editable = draft.state === 'draft' && (issued ? can.change : mayRecord);
   // Oman law: a numbered document is kept. Only a never-numbered draft can be erased; issued sales
   // documents are corrected or cancelled with a credit note, other issued documents are cancelled.
   const taxDoc = isIssuedTaxDocument(draft);
   const ownEntry = !!stored && (draft.origin === 'manual' || draft.origin === 'tax_closing');
-  const deletable = ownEntry && !issued && draft.state === 'draft' && can.deleteDocuments;
-  const cancellable = ownEntry && issued && !taxDoc && draft.state !== 'cancel' && can.deleteDocuments;
+  const deletable = ownEntry && !issued && draft.state === 'draft' && mayRecord;
+  const cancellable = ownEntry && issued && !taxDoc && draft.state !== 'cancel' && can.change;
   const credited = s.moves.some((m) => m.reversedEntryId === draft.id && m.state === 'posted');
-  const creditable = !!stored && taxDoc && draft.state === 'posted' && !credited && can.deleteDocuments;
+  const creditable = !!stored && taxDoc && draft.state === 'posted' && !credited && can.change;
   const invoice = isInvoice(draft.moveType);
   const sale = isSaleDoc(draft.moveType);
   const update = (patch: Partial<Move>) => {
@@ -97,7 +99,7 @@ export default function MoveScreen() {
   };
 
   const persist = (op: (st: AppState) => AppState) => {
-    const ok = run((st) => op(dirty || !stored ? saveDraft(st, draft) : st), stored && dirty && issued ? { requires: 'editDocuments' } : undefined);
+    const ok = run((st) => op(dirty || !stored ? saveDraft(st, draft) : st), (stored && dirty && issued) || draft.moveType === 'out_refund' ? { requires: 'admin' } : undefined);
     if (ok && params.id === 'new') router.setParams({ id: draft.id });
     return ok;
   };
@@ -111,10 +113,10 @@ export default function MoveScreen() {
         t('The document goes back to draft so you can change it. It keeps its number; confirm it again when you are done, and its payments are matched again. The change is recorded in the audit log.'),
         t('Edit'),
       );
-      if (ok) run((st) => resetToDraft(st, draft.id), { requires: 'editDocuments', audit: { action: 'Edited issued document', ref: draft.name } });
+      if (ok) run((st) => resetToDraft(st, draft.id), { requires: 'admin', audit: { action: 'Edited issued document', ref: draft.name } });
     },
     remove: async () => {
-      if ((await confirm(t('Delete'), t('Delete this draft? It was never issued, so nothing is kept.'), t('Delete'), true)) && run((st) => deleteMove(st, draft.id), { requires: 'deleteDocuments' })) router.back();
+      if ((await confirm(t('Delete'), t('Delete this draft? It was never issued, so nothing is kept.'), t('Delete'), true)) && run((st) => deleteMove(st, draft.id))) router.back();
     },
     cancel: async () => {
       const ok = await confirm(
@@ -123,13 +125,13 @@ export default function MoveScreen() {
         t('Cancel Document'),
         true,
       );
-      if (ok) run((st) => cancelIssuedMove(st, draft.id), { requires: 'deleteDocuments', audit: { action: 'Cancelled document', ref: draft.name } });
+      if (ok) run((st) => cancelIssuedMove(st, draft.id), { requires: 'admin', audit: { action: 'Cancelled document', ref: draft.name } });
     },
     duplicate: () => {
       const id = runWith((st) => {
         const r = duplicateMove(st, draft.id);
         return { state: r.state, value: r.move.id };
-      });
+      }, draft.moveType === 'out_refund' ? { requires: 'admin' } : undefined);
       if (id) router.replace({ pathname: '/moves/[id]', params: { id } });
     },
     pdf: () => sharePdf(invoiceHtml(s, draft), `${draft.name === '/' ? 'Draft' : draft.name.replace(/\//g, '-')}`).catch((e) => notify(t('Could not share'), String(e))),
@@ -158,17 +160,17 @@ export default function MoveScreen() {
         )}
         <View style={{ marginTop: space.md }}>
           <ButtonRow>
-            {draft.state === 'draft' && can.create && <Button small title={t('Confirm')} icon="checkmark" onPress={actions.confirm} />}
+            {draft.state === 'draft' && mayRecord && <Button small title={t('Confirm')} icon="checkmark" onPress={actions.confirm} />}
             {editable && dirty && <Button small variant="secondary" title={t('Save')} icon="save-outline" onPress={actions.save} />}
             {draft.state === 'posted' && invoice && can.create && <PostedInvoiceActions move={draft} />}
-            {draft.state === 'posted' && draft.origin === 'manual' && !taxDoc && can.editDocuments && <Button small variant="secondary" title={t('Edit')} icon="create-outline" onPress={actions.edit} />}
-            {draft.state === 'posted' && draft.moveType === 'out_invoice' && !credited && can.editDocuments && (
+            {draft.state === 'posted' && draft.origin === 'manual' && !taxDoc && can.change && <Button small variant="secondary" title={t('Edit')} icon="create-outline" onPress={actions.edit} />}
+            {draft.state === 'posted' && draft.moveType === 'out_invoice' && !credited && can.change && (
               <Button small variant="secondary" title={t('Correct')} icon="create-outline" onPress={() => router.push({ pathname: '/moves/reverse', params: { id: draft.id, intent: 'correct' } })} />
             )}
             {invoice && <Button small variant="secondary" title={t('Download PDF')} icon="download-outline" onPress={actions.pdf} />}
             {invoice && <Button small variant="secondary" title={t('Print')} icon="print-outline" onPress={actions.print} />}
-            {stored && draft.origin === 'manual' && can.create && <Button small variant="secondary" title={t('Duplicate')} icon="copy-outline" onPress={actions.duplicate} />}
-            {draft.state === 'posted' && draft.moveType === 'entry' && draft.origin === 'manual' && can.create && (
+            {stored && draft.origin === 'manual' && mayRecord && <Button small variant="secondary" title={t('Duplicate')} icon="copy-outline" onPress={actions.duplicate} />}
+            {draft.state === 'posted' && draft.moveType === 'entry' && draft.origin === 'manual' && can.change && (
               <Button small variant="secondary" title={t('Reverse')} icon="swap-horizontal-outline" onPress={() => router.push({ pathname: '/moves/reverse', params: { id: draft.id } })} />
             )}
             {deletable && <Button small variant="danger" title={t('Delete')} icon="trash-outline" onPress={actions.remove} />}
@@ -211,7 +213,7 @@ export default function MoveScreen() {
         />
       </Card>
 
-      {isPurchaseDoc(draft.moveType) && <ReceiptPhotos ownerId={stored ? draft.id : undefined} docName={issued ? draft.name : t('Draft')} />}
+      {isPurchaseDoc(draft.moveType) && <ReceiptPhotos ownerId={stored ? draft.id : undefined} docName={issued ? draft.name : t('Draft')} draft={!issued} />}
 
       {invoice && draft.state === 'posted' && <JournalItems lines={draft.lines} />}
     </Screen>
@@ -221,13 +223,14 @@ export default function MoveScreen() {
 function PostedInvoiceActions({ move }: { move: Move }) {
   const s = useBooks();
   const { t } = useT();
+  const can = usePermissions();
   const st = invoiceStatus(s, move);
   return (
     <>
       {st.residual > 0 && (
         <Button small title={t('Register Payment')} icon="cash-outline" onPress={() => router.push({ pathname: '/payments/new', params: { moveId: move.id } })} />
       )}
-      {(move.moveType === 'out_invoice' || move.moveType === 'in_invoice') && (
+      {(move.moveType === 'out_invoice' || move.moveType === 'in_invoice') && can.change && (
         <Button small variant="secondary" title={t(move.moveType === 'out_invoice' ? 'Credit Note' : 'Vendor Credit Note')} icon="return-down-back-outline" onPress={() => router.push({ pathname: '/moves/reverse', params: { id: move.id } })} />
       )}
     </>
@@ -420,13 +423,13 @@ function PaymentsWidget({ move }: { move: Move }) {
           <Pressable style={{ flex: 1 }} onPress={() => openOther(other)}>
             <Row label={`${t('Paid on')} ${formatDate(r.date)} · ${other?.name ?? ''}`} value={money(r.amount)} valueStyle={{ color: colors.accent }} />
           </Pressable>
-          {can.editDocuments && (
+          {can.change && (
             <Pressable
               hitSlop={8}
               accessibilityLabel={t('Unreconcile')}
               onPress={async () => {
                 if (await confirm(t('Unreconcile'), t('Remove this payment from the invoice? The payment stays as an outstanding credit.'), t('Unreconcile')))
-                  run((x) => unreconcilePair(x, move.id, other!.id), { requires: 'editDocuments' });
+                  run((x) => unreconcilePair(x, move.id, other!.id), { requires: 'admin' });
               }}
             >
               <Icon name="close-circle-outline" size={20} color={colors.muted} />

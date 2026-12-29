@@ -22,7 +22,7 @@ Hisab (حساب) is an offline, bilingual (English/Arabic) accounting app for sm
 - `src/domain/`: the pure TypeScript accounting engine. It has no React and no I/O. Every rule (balancing, lock dates, matching, VAT, payroll, roles) lives here and is unit-tested.
 - `src/data/`: persistence (SQLite on native, localStorage on web) and the React store. On the phone every database access goes through `inTurn` in `storage.ts`: two writes at once fail with "database is locked", and no browser test can show it (`__tests__/storage.test.ts` does).
   - Every state change goes through `run()` / `runWith()`.
-  - A change that needs a role passes `requires: 'editDocuments' | 'deleteDocuments'`.
+  - Roles (owner's rule, 29 Dec 2026): administrators do everything; accountants add records and finish drafts, but never change, cancel, reopen or delete what is saved or issued; viewers only read. Such a change passes `requires: 'admin'`, and its button shows only with `can.change` (`usePermissions`). `e2e/permissions.spec.ts` checks every screen.
 - `src/app/`: Expo Router screens only. `src/ui/` holds shared components. `src/features/` holds shared screen logic.
 - `src/services/`: PDF/HTML documents, files, sharing and backups.
 - `src/i18n/ar.ts`: Arabic translations, sorted, with the English text as the key.

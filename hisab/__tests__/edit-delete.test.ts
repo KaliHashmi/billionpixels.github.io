@@ -1,4 +1,4 @@
-import { canDeleteDocuments, canEdit, canEditDocuments } from '../src/domain/auth';
+import { canChangeSaved, canCreate } from '../src/domain/auth';
 import {
   cancelIssuedMove,
   cancelPayment,
@@ -61,11 +61,12 @@ const balanced = (s: AppState) => {
 };
 const move = (s: AppState, id: string) => s.moves.find((m) => m.id === id)!;
 
-describe('roles on issued documents', () => {
-  it('lets administrators correct and cancel, accountants only cancel, viewers neither', () => {
-    expect([canEditDocuments('admin'), canDeleteDocuments('admin'), canEdit('admin')]).toEqual([true, true, true]);
-    expect([canEditDocuments('accountant'), canDeleteDocuments('accountant'), canEdit('accountant')]).toEqual([false, true, true]);
-    expect([canEditDocuments('viewer'), canDeleteDocuments('viewer'), canEdit('viewer')]).toEqual([false, false, false]);
+describe('roles', () => {
+  it('administrators do everything, accountants only add, viewers only read', () => {
+    expect([canCreate('admin'), canChangeSaved('admin')]).toEqual([true, true]);
+    expect([canCreate('accountant'), canChangeSaved('accountant')]).toEqual([true, false]);
+    expect([canCreate('viewer'), canChangeSaved('viewer')]).toEqual([false, false]);
+    expect([canCreate(undefined), canChangeSaved(undefined)]).toEqual([false, false]);
   });
 });
 

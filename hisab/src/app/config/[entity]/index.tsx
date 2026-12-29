@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { useBooks, usePermissions } from '../../../data/store';
-import { ENTITIES } from '../../../features/entities';
+import { ADMIN_ONLY, ENTITIES } from '../../../features/entities';
 import { useT } from '../../../i18n';
 import { Badge, Chips, EmptyState, Fab, ListItem, SearchBar } from '../../../ui/components';
 import { colors, space } from '../../../ui/theme';
@@ -52,7 +52,7 @@ export default function EntityList() {
           />
         )}
       />
-      {can.create && <Fab onPress={() => router.push({ pathname: '/config/[entity]/[id]', params: { entity: params.entity, id: 'new', kind: params.kind } })} />}
+      {(ADMIN_ONLY.includes(def.collection) ? can.change : can.create) && <Fab onPress={() => router.push({ pathname: '/config/[entity]/[id]', params: { entity: params.entity, id: 'new', kind: params.kind } })} />}
     </View>
   );
 }

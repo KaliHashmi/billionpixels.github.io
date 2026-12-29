@@ -4,7 +4,7 @@
 
 1. **The domain is pure.** `src/domain/` is plain TypeScript: functions that take an `AppState` and return a new one, or throw an `AccountingError` with a user-facing (translatable) message. It has no React, no storage and no dates from the clock unless passed in. This keeps every accounting rule unit-testable and portable to a server later.
 2. **One write path.** Screens never change state directly. They call `run(op, options)` or `runWith(op, options)` from `src/data/store.tsx`, which:
-   - checks the signed-in user's role (`canEdit`, `requires: 'editDocuments' | 'deleteDocuments'`),
+   - checks the signed-in user's role (`canCreate`; `requires: 'admin'` for anything saved or issued),
    - runs the domain function,
    - shows validation errors in the user's language,
    - saves only the records that changed (diffed by `src/data/persistence.ts`).

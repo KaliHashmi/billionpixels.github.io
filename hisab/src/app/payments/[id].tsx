@@ -41,7 +41,7 @@ export default function PaymentScreen() {
       t('Cancel Voucher'),
       true,
     );
-    if (ok) run((x) => cancelPayment(x, p.id), { requires: 'deleteDocuments', audit: { action: 'Cancelled voucher', ref: p.name } });
+    if (ok) run((x) => cancelPayment(x, p.id), { requires: 'admin', audit: { action: 'Cancelled voucher', ref: p.name } });
   };
 
   return (
@@ -69,10 +69,10 @@ export default function PaymentScreen() {
           <Button small title={t('Voucher PDF')} icon="share-outline" onPress={() => sharePdf(voucher(), p.name.replace(/\//g, '-')).catch((e) => notify(t('Could not share'), String(e)))} />
           <Button small variant="secondary" title={t('Print')} icon="print-outline" onPress={() => printHtml(voucher(), p.name.replace(/\//g, '-')).catch((e) => notify(t('Could not print'), String(e)))} />
           {move && <Button small variant="secondary" title={t('Journal Entry')} icon="journal-outline" onPress={() => router.push({ pathname: '/moves/[id]', params: { id: move.id } })} />}
-          {p.state === 'posted' && can.editDocuments && (
+          {p.state === 'posted' && can.change && (
             <Button small variant="secondary" title={t('Edit')} icon="create-outline" onPress={() => router.push({ pathname: '/payments/new', params: { editId: p.id } })} />
           )}
-          {p.state === 'posted' && can.deleteDocuments && <Button small variant="danger" title={t('Cancel Voucher')} icon="close-circle-outline" onPress={cancel} />}
+          {p.state === 'posted' && can.change && <Button small variant="danger" title={t('Cancel Voucher')} icon="close-circle-outline" onPress={cancel} />}
         </ButtonRow>
       </Card>
 
@@ -83,20 +83,20 @@ export default function PaymentScreen() {
           <DateField label={t('Clearing Date')} value={clearDate} onChange={setClearDate} />
           <ButtonRow>
             <Button small title={t('Mark as Cleared')} icon="checkmark-done" onPress={() => run((x) => clearCheque(x, p.id, clearDate))} />
-            <Button
+            {can.change && <Button
               small
               variant="danger"
               title={t('Bounced / Returned')}
               icon="close-circle-outline"
               onPress={async () => {
-                if (await confirm(t('Bounced cheque'), t('The cheque is cancelled and the related invoices become due again.'), t('Confirm'), true)) run((x) => bounceCheque(x, p.id));
+                if (await confirm(t('Bounced cheque'), t('The cheque is cancelled and the related invoices become due again.'), t('Confirm'), true)) run((x) => bounceCheque(x, p.id), { requires: 'admin' });
               }}
-            />
+            />}
           </ButtonRow>
         </Card>
       )}
-      {cheque === 'cleared' && p.clearingMoveId && can.editDocuments && (
-        <Button small variant="secondary" title={t('Undo Clearance')} icon="arrow-undo-outline" onPress={() => run((x) => unclearCheque(x, p.id), { requires: 'editDocuments' })} />
+      {cheque === 'cleared' && p.clearingMoveId && can.change && (
+        <Button small variant="secondary" title={t('Undo Clearance')} icon="arrow-undo-outline" onPress={() => run((x) => unclearCheque(x, p.id), { requires: 'admin' })} />
       )}
       {p.partnerType !== 'other' && (
         <>

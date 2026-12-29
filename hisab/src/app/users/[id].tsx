@@ -4,7 +4,7 @@ import { Text } from 'react-native';
 import { randomBytes, useBooks, useStore } from '../../data/store';
 import { addUser, deleteUser, isAdmin, resetPassword, ROLE_LABELS, updateUser } from '../../domain/auth';
 import { UserRole } from '../../domain/types';
-import { AdminOnly } from '../../features/AdminOnly';
+import { Refused } from '../../features/Refused';
 import { NewPasswordFields } from '../../features/Auth';
 import { useT } from '../../i18n';
 import { Button, Card, Screen, SectionTitle } from '../../ui/components';
@@ -24,22 +24,22 @@ export default function UserForm() {
   const [active, setActive] = useState(existing?.active ?? true);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  if (!isAdmin(me?.role)) return <AdminOnly title={t(id === 'new' ? 'New User' : 'Users & Access')} />;
+  if (!isAdmin(me?.role)) return <Refused title={t(id === 'new' ? 'New User' : 'Users & Access')} />;
 
   const roleOptions = (Object.keys(ROLE_LABELS) as UserRole[]).map((r) => ({ value: r, label: t(ROLE_LABELS[r]) }));
 
   const save = () => {
     if (!existing && password !== confirm) return notify(t('Passwords do not match'), t('Type the same password twice.'));
     const ok = existing
-      ? run((x) => updateUser(x, existing.id, { name, role, active }), { audit: { action: 'Changed user', ref: `${existing.username}: ${role}${active ? '' : ', deactivated'}` } })
-      : run((x) => addUser(x, { username, name, role, password, mustChangePassword: true }, randomBytes).state, { audit: { action: 'Added user', ref: `${username}: ${role}` } });
+      ? run((x) => updateUser(x, existing.id, { name, role, active }), { requires: 'admin', audit: { action: 'Changed user', ref: `${existing.username}: ${role}${active ? '' : ', deactivated'}` } })
+      : run((x) => addUser(x, { username, name, role, password, mustChangePassword: true }, randomBytes).state, { requires: 'admin', audit: { action: 'Added user', ref: `${username}: ${role}` } });
     if (ok) router.back();
   };
 
   const reset = () => {
     if (!existing) return;
     if (password !== confirm) return notify(t('Passwords do not match'), t('Type the same password twice.'));
-    if (run((x) => resetPassword(x, existing.id, password, randomBytes), { audit: { action: 'Reset password', ref: existing.username } })) {
+    if (run((x) => resetPassword(x, existing.id, password, randomBytes), { requires: 'admin', audit: { action: 'Reset password', ref: existing.username } })) {
       setPassword('');
       setConfirm('');
       notify(t('Password reset'), t('Give the temporary password to {name}. They must change it at the next sign-in.', { name: existing.name }));
@@ -54,7 +54,7 @@ export default function UserForm() {
       t('Delete'),
       true,
     );
-    if (sure && run((x) => deleteUser(x, existing.id, me?.id), { audit: { action: 'Deleted user', ref: existing.username } })) router.back();
+    if (sure && run((x) => deleteUser(x, existing.id, me?.id), { requires: 'admin', audit: { action: 'Deleted user', ref: existing.username } })) router.back();
   };
 
   return (
@@ -66,7 +66,7 @@ export default function UserForm() {
         <SelectField label={t('Role')} value={role} allowClear={false} options={roleOptions} onChange={(v) => v && setRole(v as UserRole)} />
         <Text style={{ color: colors.muted, fontSize: 12, marginBottom: space.md }}>
           {t(
-            'Administrators manage users and settings and can correct or cancel issued invoices, bills, vouchers, payroll and VAT closings. Accountants record transactions and can cancel those documents but not correct them. Issued documents are never deleted. Viewers can only see the books and reports.',
+            'Administrators can do everything: manage users and settings, and change, cancel or delete saved records. Accountants add records, issue documents, record payments and finish drafts, but can’t change, cancel or delete anything once it is saved or issued. Issued documents always stay on record. Viewers can only see the books and reports.',
           )}
         </Text>
         {existing && existing.id !== me?.id && <SwitchField label={t('Active')} value={active} onChange={setActive} />}

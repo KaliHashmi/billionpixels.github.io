@@ -94,7 +94,7 @@ export default function BankScreen() {
               <Row label={t('Balance of transactions')} value={money(statementBalance)} />
               <Row label={t('To reconcile')} value={String(lines.filter((l) => !l.reconciled).length)} />
               <ButtonRow>
-                <Button small variant="secondary" title={t('Import CSV')} icon="cloud-upload-outline" onPress={importCsv} />
+                {can.create && <Button small variant="secondary" title={t('Import CSV')} icon="cloud-upload-outline" onPress={importCsv} />}
                 <Button small variant="secondary" title={t('Reconciliation Report')} icon="document-text-outline" onPress={() => router.push({ pathname: '/reports/[report]', params: { report: 'bank-reconciliation', journalId } })} />
               </ButtonRow>
             </Card>

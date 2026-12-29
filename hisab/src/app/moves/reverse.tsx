@@ -1,9 +1,10 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text } from 'react-native';
-import { useBooks, useStore } from '../../data/store';
+import { useBooks, usePermissions, useStore } from '../../data/store';
 import { correctInvoice, isSaleDoc, MOVE_TYPE_LABELS, reverseMove } from '../../domain/engine';
 import { today } from '../../domain/utils';
+import { Refused } from '../../features/Refused';
 import { useT } from '../../i18n';
 import { Button, Card, Screen } from '../../ui/components';
 import { DateField, Segmented, TextField } from '../../ui/fields';
@@ -14,6 +15,7 @@ export default function ReverseScreen() {
   const { id, intent } = useLocalSearchParams<{ id: string; intent?: 'cancel' | 'correct' }>();
   const s = useBooks();
   const { runWith } = useStore();
+  const can = usePermissions();
   const { t } = useT();
   const move = s.moves.find((m) => m.id === id);
   const [date, setDate] = useState(today());
@@ -26,6 +28,8 @@ export default function ReverseScreen() {
     intent === 'correct' ? 'Correct Invoice' : intent === 'cancel' ? 'Cancel with Credit Note' : isEntry ? 'Reverse Entry' : isSaleDoc(move.moveType) ? 'Credit Note' : 'Vendor Credit Note',
   );
 
+  if (!can.change) return <Refused title={title} />;
+
   const submit = () => {
     if (intent === 'correct') {
       const draftId = runWith(
@@ -33,7 +37,7 @@ export default function ReverseScreen() {
           const r = correctInvoice(st, move.id, { date, reason });
           return { state: r.state, value: r.draft.id };
         },
-        { requires: 'editDocuments', audit: { action: 'Corrected with credit note and new invoice', ref: move.name } },
+        { requires: 'admin', audit: { action: 'Corrected with credit note and new invoice', ref: move.name } },
       );
       if (draftId) router.replace({ pathname: '/moves/[id]', params: { id: draftId } });
       return;
@@ -43,7 +47,7 @@ export default function ReverseScreen() {
         const r = reverseMove(st, move.id, { date, reason, post: fixed || mode === 'full' });
         return { state: r.state, value: r.move.id };
       },
-      { requires: intent === 'cancel' ? 'deleteDocuments' : undefined, audit: { action: intent === 'cancel' ? 'Cancelled with credit note' : isEntry ? 'Reversed' : 'Credit note issued', ref: move.name } },
+      { requires: 'admin', audit: { action: intent === 'cancel' ? 'Cancelled with credit note' : isEntry ? 'Reversed' : 'Credit note issued', ref: move.name } },
     );
     if (newId) router.replace({ pathname: '/moves/[id]', params: { id: newId } });
   };

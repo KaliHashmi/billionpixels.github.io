@@ -56,7 +56,7 @@ Screens keep calling `run()` / `runWith()`; only the save step changes.
 1. `run()` applies the operation to the phone's copy, as today, and computes the change (`diffStates`).
 2. It sends the change with the revision it started from to one database function, `apply_change(company_id, base_rev, change)`.
 3. The function, in one transaction:
-   - checks the user's role for every collection touched (a viewer writes nothing; only admins change users, settings or issued documents);
+   - checks the user's role for every collection touched (a viewer writes nothing; an accountant only adds records and finishes drafts; only admins change, cancel or delete what is saved or issued, and change users or settings);
    - refuses the change if the company's revision moved on (someone else saved first);
    - checks the rules that must hold whatever the phone says: every journal entry balances; a numbered document is never deleted; numbers are unique per journal;
    - writes the records, bumps `rev`, writes the audit entry.

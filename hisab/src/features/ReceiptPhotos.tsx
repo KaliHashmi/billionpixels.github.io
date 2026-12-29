@@ -17,13 +17,14 @@ import DocumentReader, { ReaderResult } from './DocumentReader';
  * Every photo is read on the device first and kept only if it is a bill, receipt or credit note;
  * an administrator may still attach one Hisab cannot read (handwritten or faded), recorded in the audit log.
  */
-export function ReceiptPhotos({ ownerId, docName }: { ownerId?: ID; docName: string }) {
+export function ReceiptPhotos({ ownerId, docName, draft }: { ownerId?: ID; docName: string; /** Not issued yet: whoever fills it in may also take a wrong photo off. */ draft?: boolean }) {
   const s = useBooks();
   const { run, user } = useStore();
   const can = usePermissions();
   const { t } = useT();
   const [viewing, setViewing] = useState<Attachment | null>(null);
   const [checking, setChecking] = useState<{ dataUri: string; mimeType: string } | null>(null);
+  const canRemove = draft ? can.create : can.change;
   const photos = ownerId ? attachmentsFor(s, ownerId) : [];
 
   const add = async (source: 'camera' | 'library') => {
@@ -47,7 +48,7 @@ export function ReceiptPhotos({ ownerId, docName }: { ownerId?: ID; docName: str
         run(attach, { audit: { action: 'Added a receipt photo', ref: docName } });
         return;
       }
-      if (!can.editDocuments) {
+      if (!can.change) {
         notify(t('Photo not added'), `${t(RECEIPT_MESSAGES.notAccounting)} ${t('Ask an administrator to attach a handwritten or faded receipt.')}`);
         return;
       }
@@ -57,9 +58,9 @@ export function ReceiptPhotos({ ownerId, docName }: { ownerId?: ID; docName: str
         t('Attach anyway'),
       );
       // Administrators only: the store checks the role again.
-      if (ok) run(attach, { requires: 'editDocuments', audit: { action: 'Added a receipt photo that Hisab could not read', ref: docName } });
+      if (ok) run(attach, { requires: 'admin', audit: { action: 'Added a receipt photo that Hisab could not read', ref: docName } });
     },
-    [can.editDocuments, checking, docName, ownerId, run, s, t, user?.name],
+    [can.change, checking, docName, ownerId, run, s, t, user?.name],
   );
   const onResult = useCallback((r: ReaderResult) => checked(r.text), [checked]);
   const onError = useCallback(() => checked(null), [checked]);
@@ -67,7 +68,7 @@ export function ReceiptPhotos({ ownerId, docName }: { ownerId?: ID; docName: str
 
   const remove = async (photo: Attachment) => {
     if (!(await confirm(t('Remove photo'), t('Remove this photo from {name}? Keep the paper original: Oman law requires records to be kept for 10 years.', { name: docName }), t('Remove'), true))) return;
-    if (run((st) => removeAttachment(st, photo.id), { requires: 'deleteDocuments', audit: { action: 'Removed a receipt photo', ref: docName } })) setViewing(null);
+    if (run((st) => removeAttachment(st, photo.id), { requires: draft ? undefined : 'admin', audit: { action: 'Removed a receipt photo', ref: docName } })) setViewing(null);
   };
 
   return (
@@ -100,7 +101,7 @@ export function ReceiptPhotos({ ownerId, docName }: { ownerId?: ID; docName: str
         <View style={st.viewer}>
           {viewing && <Image source={{ uri: viewing.dataUri }} style={st.full} resizeMode="contain" accessibilityLabel={t('Receipt Photos')} />}
           <ButtonRow>
-            {viewing && can.deleteDocuments && <Button small variant="danger" title={t('Remove')} icon="trash-outline" onPress={() => remove(viewing)} />}
+            {viewing && canRemove && <Button small variant="danger" title={t('Remove')} icon="trash-outline" onPress={() => remove(viewing)} />}
             <Button small variant="secondary" title={t('Close')} icon="close" onPress={() => setViewing(null)} />
           </ButtonRow>
         </View>

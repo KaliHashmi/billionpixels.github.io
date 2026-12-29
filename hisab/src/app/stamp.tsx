@@ -9,7 +9,7 @@ import { Settings } from '../domain/types';
 import { useT } from '../i18n';
 import { invoiceHtml } from '../services/documents';
 import { pickImage, sharePdf } from '../services/files';
-import { AdminOnly } from '../features/AdminOnly';
+import { Refused } from '../features/Refused';
 import { Button, ButtonRow, Card, Screen, SectionTitle } from '../ui/components';
 import { notify } from '../ui/dialog';
 import { Segmented, SwitchField, TextField } from '../ui/fields';
@@ -83,7 +83,7 @@ export default function StampScreen() {
       signatoryName: form.signatoryName?.trim() || undefined,
       signatoryTitle: form.signatoryTitle?.trim() || undefined,
     };
-    if (run((st) => ({ ...st, settings: { ...st.settings, ...patch } }))) notify(t('Saved'), t('Every PDF and printout will now carry this stamp and signature.'));
+    if (run((st) => ({ ...st, settings: { ...st.settings, ...patch } }), { requires: 'admin' })) notify(t('Saved'), t('Every PDF and printout will now carry this stamp and signature.'));
   };
 
   const sample = s.moves
@@ -96,7 +96,7 @@ export default function StampScreen() {
     );
   };
 
-  if (!isAdmin(user?.role)) return <AdminOnly title={t('Stamp & Signature')} />;
+  if (!isAdmin(user?.role)) return <Refused title={t('Stamp & Signature')} />;
 
   return (
     <Screen>

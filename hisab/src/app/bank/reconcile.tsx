@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { useBooks, useLookups, useMoney, useStore } from '../../data/store';
+import { useBooks, useLookups, useMoney, usePermissions, useStore } from '../../data/store';
 import { deleteStatementLine, reconcileStatementLine, suggestMatches, undoStatementReconciliation } from '../../domain/engine';
 import { isZero, round } from '../../domain/utils';
 import { accountOptions, partnerOptions, taxOptions } from '../../features/entities';
@@ -16,6 +16,7 @@ export default function ReconcileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const s = useBooks();
   const { run } = useStore();
+  const can = usePermissions();
   const lk = useLookups();
   const money = useMoney();
   const { t, fmtDate } = useT();
@@ -63,17 +64,17 @@ export default function ReconcileScreen() {
           {move?.lines.slice(1).map((l) => (
             <Row key={l.id} label={`${lk.accounts.get(l.accountId)?.code} ${l.label}`} value={money(l.credit - l.debit)} />
           ))}
-          <ButtonRow>
+          {can.change && <ButtonRow>
             <Button
               small
               variant="secondary"
               title={t('Undo Reconciliation')}
               icon="arrow-undo-outline"
               onPress={async () => {
-                if (await confirm(t('Undo Reconciliation'), t('The generated journal entry will be deleted and the matched documents become open again.'), t('Undo'))) run((st) => undoStatementReconciliation(st, sl.id));
+                if (await confirm(t('Undo Reconciliation'), t('The generated journal entry will be deleted and the matched documents become open again.'), t('Undo'))) run((st) => undoStatementReconciliation(st, sl.id), { requires: 'admin' });
               }}
             />
-          </ButtonRow>
+          </ButtonRow>}
         </Card>
       </Screen>
     );
@@ -85,21 +86,21 @@ export default function ReconcileScreen() {
       <Card>
         <Text style={{ fontSize: 17, fontWeight: '700' }}>{sl.label || '—'}</Text>
         <Row label={fmtDate(sl.date)} value={money(sl.amount)} bold valueStyle={{ color: sl.amount >= 0 ? colors.success : colors.danger }} />
-        <SelectField label={t('Partner')} value={partnerId} options={partnerOptions(s)} onChange={setPartnerId} />
+        <SelectField editable={can.create} label={t('Partner')} value={partnerId} options={partnerOptions(s)} onChange={setPartnerId} />
         <Divider />
         <Row label={t('Matched')} value={money(matchedTotal)} />
         <Row label={t('Remaining to explain')} value={money(toExplain)} bold valueStyle={{ color: needsAccount ? colors.warning : colors.success }} />
         <ButtonRow>
-          <Button small title={t('Validate')} icon="checkmark-done" onPress={validate} disabled={needsAccount && !accountId} />
-          <Button small variant="secondary" title={t('Edit')} icon="create-outline" onPress={() => router.push({ pathname: '/bank/line', params: { id: sl.id } })} />
-          <Button
+          {can.create && <Button small title={t('Validate')} icon="checkmark-done" onPress={validate} disabled={needsAccount && !accountId} />}
+          {can.change && <Button small variant="secondary" title={t('Edit')} icon="create-outline" onPress={() => router.push({ pathname: '/bank/line', params: { id: sl.id } })} />}
+          {can.change && <Button
             small
             variant="ghost"
             title={t('Delete')}
             onPress={async () => {
-              if ((await confirm(t('Delete'), t('Delete this bank transaction?'), t('Delete'), true)) && run((st) => deleteStatementLine(st, sl.id))) router.back();
+              if ((await confirm(t('Delete'), t('Delete this bank transaction?'), t('Delete'), true)) && run((st) => deleteStatementLine(st, sl.id), { requires: 'admin' })) router.back();
             }}
-          />
+          />}
         </ButtonRow>
       </Card>
 

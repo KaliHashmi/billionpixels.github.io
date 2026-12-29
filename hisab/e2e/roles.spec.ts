@@ -5,7 +5,7 @@ import { demoSignIn, expectNoErrors, openPostedInvoice, watchErrors } from './he
 // them with a credit note, accountants can only cancel with a credit note, viewers neither. Never deleted.
 const cases = [
   { user: 'admin', edit: true, del: true },
-  { user: 'accountant', edit: false, del: true },
+  { user: 'accountant', edit: false, del: false },
   { user: 'owner', edit: false, del: false },
 ] as const;
 
@@ -35,9 +35,9 @@ test('administration screens are for administrators only', async ({ page }) => {
   }
 });
 
-test('accountant cancels an issued invoice with a credit note; both stay on record and the audit log shows it', async ({ page }) => {
+test('administrator cancels an issued invoice with a credit note; both stay on record', async ({ page }) => {
   const errors = watchErrors(page);
-  await demoSignIn(page, 'accountant');
+  await demoSignIn(page, 'admin');
   await openPostedInvoice(page);
   const name = (await page.getByText(/^INV\/\d{4}\/\d+$/).first().textContent())!;
   await page.getByText('Cancel with Credit Note', { exact: true }).filter({ visible: true }).first().click();

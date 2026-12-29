@@ -30,13 +30,13 @@ export default function PayrollRunScreen() {
   const draft = stored.state === 'draft';
   const tot = payrollTotals(stored);
   // Accountants may prepare a payroll until it is first posted; after that only administrators change it.
-  const editable = draft && (stored.issued ? can.editDocuments : can.create);
+  const editable = draft && (stored.issued ? can.change : can.create);
   const employees = new Map(s.employees.map((e) => [e.id, e]));
 
   const setSlip = (employeeId: string, patch: { overtime?: number; deductions?: number }) =>
     run(
       (x) => savePayrollRun(x, { ...stored, payslips: stored.payslips.map((p) => (p.employeeId === employeeId ? recomputePayslip(x, { ...p, ...patch }) : p)) }),
-      stored.issued ? { requires: 'editDocuments' } : undefined,
+      stored.issued ? { requires: 'admin' } : undefined,
     );
   const edit = async () => {
     const ok = await confirm(
@@ -44,7 +44,7 @@ export default function PayrollRunScreen() {
       t('The payroll goes back to draft. Its journal entries (and salary payment, if any) stay in the books marked cancelled; posting it again creates new ones. The change is recorded in the audit log.'),
       t('Edit'),
     );
-    if (ok) run((x) => resetPayroll(x, stored.id), { requires: 'editDocuments', audit: { action: 'Edited issued payroll', ref: `Payroll ${stored.month}` } });
+    if (ok) run((x) => resetPayroll(x, stored.id), { requires: 'admin', audit: { action: 'Edited issued payroll', ref: `Payroll ${stored.month}` } });
   };
   // Payroll that was posted is a wage record: it is cancelled and kept, never erased.
   const remove = async () => {
@@ -55,10 +55,10 @@ export default function PayrollRunScreen() {
         t('Cancel Payroll'),
         true,
       );
-      if (ok) run((x) => cancelPayrollRun(x, stored.id), { requires: 'deleteDocuments', audit: { action: 'Cancelled payroll', ref: `Payroll ${stored.month}` } });
+      if (ok) run((x) => cancelPayrollRun(x, stored.id), { requires: 'admin', audit: { action: 'Cancelled payroll', ref: `Payroll ${stored.month}` } });
       return;
     }
-    if ((await confirm(t('Delete'), t('Delete this payroll? It was never posted, so nothing is kept.'), t('Delete'), true)) && run((x) => deletePayrollRun(x, stored.id), { requires: 'deleteDocuments' })) router.back();
+    if ((await confirm(t('Delete'), t('Delete this payroll? It was never posted, so nothing is kept.'), t('Delete'), true)) && run((x) => deletePayrollRun(x, stored.id))) router.back();
   };
 
   const sheet = () =>
@@ -98,8 +98,8 @@ export default function PayrollRunScreen() {
           {draft && can.create && <Button small title={t('Post Payroll')} icon="checkmark" onPress={() => run((x) => postPayroll(x, stored.id))} />}
           <Button small variant="secondary" title={t('Salary Sheet PDF')} icon="share-outline" onPress={sheet} />
           {stored.moveId && <Button small variant="secondary" title={t('Journal Entry')} icon="journal-outline" onPress={() => router.push({ pathname: '/moves/[id]', params: { id: stored.moveId! } })} />}
-          {!draft && stored.state !== 'cancel' && can.editDocuments && <Button small variant="secondary" title={t('Edit')} icon="create-outline" onPress={edit} />}
-          {stored.state !== 'cancel' && can.deleteDocuments && (
+          {!draft && stored.state !== 'cancel' && can.change && <Button small variant="secondary" title={t('Edit')} icon="create-outline" onPress={edit} />}
+          {stored.state !== 'cancel' && (stored.issued ? can.change : can.create) && (
             <Button small variant="danger" title={t(stored.issued ? 'Cancel Payroll' : 'Delete')} icon={stored.issued ? 'close-circle-outline' : 'trash-outline'} onPress={remove} />
           )}
         </ButtonRow>

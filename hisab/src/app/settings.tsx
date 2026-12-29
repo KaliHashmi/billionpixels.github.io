@@ -8,7 +8,7 @@ import { isAdmin } from '../domain/auth';
 import { COUNTRIES } from '../domain/template';
 import { Settings } from '../domain/types';
 import { isValidISODate, today } from '../domain/utils';
-import { AdminOnly } from '../features/AdminOnly';
+import { Refused } from '../features/Refused';
 import { accountOptions, taxOptions, termOptions } from '../features/entities';
 import { restoreSummary } from '../features/restoreSummary';
 import { useT } from '../i18n';
@@ -38,7 +38,7 @@ export default function SettingsScreen() {
     if (form.country === 'OM' && form.vatRegistered && form.companyTaxId && !/^OM\d{10}$/i.test(form.companyTaxId.replace(/\s/g, ''))) {
       notify(t('Check your VATIN'), t('Omani VAT numbers usually look like OM followed by 10 digits (e.g. OM1100000000).'));
     }
-    if (run((st) => ({ ...st, settings: { ...form, lockDate: lockOn ? form.lockDate : undefined } }))) notify(t('Saved'), t('Settings updated.'));
+    if (run((st) => ({ ...st, settings: { ...form, lockDate: lockOn ? form.lockDate : undefined } }), { requires: 'admin' })) notify(t('Saved'), t('Settings updated.'));
   };
 
   const backup = () => shareTextFile(`hisab-backup-${today()}.json`, makeBackup(s), 'application/json').catch((e) => notify(t('Backup failed'), String(e)));
@@ -68,7 +68,7 @@ export default function SettingsScreen() {
     <SelectField label={t(label)} required value={form[key] as string} options={accountOptions(s, filter, t)} onChange={(v) => v && set({ [key]: v } as Partial<Settings>)} />
   );
 
-  if (!isAdmin(user?.role)) return <AdminOnly title={t('Settings')} />;
+  if (!isAdmin(user?.role)) return <Refused title={t('Settings')} />;
 
   return (
     <Screen>

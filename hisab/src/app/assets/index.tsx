@@ -25,7 +25,7 @@ export default function AssetsList() {
         keyExtractor={(a) => a.id}
         contentContainerStyle={{ paddingBottom: 100 }}
         ListHeaderComponent={
-          s.assets.some((a) => a.state === 'running') ? (
+          can.create && s.assets.some((a) => a.state === 'running') ? (
             <View style={{ padding: space.md }}>
               <Button small variant="secondary" title={t('Post due depreciation (all assets)')} icon="flash-outline" onPress={runAll} />
             </View>

@@ -1,7 +1,7 @@
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, View } from 'react-native';
-import { useBooks, useMoney, useStore } from '../../data/store';
+import { useBooks, useMoney, usePermissions, useStore } from '../../data/store';
 import { newPayrollRun, payrollTotals, savePayrollRun } from '../../domain/operations';
 import { today } from '../../domain/utils';
 import { useT } from '../../i18n';
@@ -12,6 +12,7 @@ import { colors, space } from '../../ui/theme';
 export default function PayrollList() {
   const s = useBooks();
   const { runWith } = useStore();
+  const can = usePermissions();
   const money = useMoney();
   const { t, fmtDate } = useT();
   const [month, setMonth] = useState(today().slice(0, 7));
@@ -32,9 +33,9 @@ export default function PayrollList() {
         ListHeaderComponent={
           <View style={{ padding: space.md }}>
             <Card>
-              <TextField label={t('Month (YYYY-MM)')} value={month} onChange={setMonth} />
+              {can.create && <TextField label={t('Month (YYYY-MM)')} value={month} onChange={setMonth} />}
               <ButtonRow>
-                <Button small title={t('New Payroll')} icon="add" onPress={create} />
+                {can.create && <Button small title={t('New Payroll')} icon="add" onPress={create} />}
                 <Button small variant="secondary" title={t('Employees')} icon="id-card-outline" onPress={() => router.push('/config/employees')} />
               </ButtonRow>
             </Card>

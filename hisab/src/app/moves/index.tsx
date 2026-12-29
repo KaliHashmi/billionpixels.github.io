@@ -105,7 +105,7 @@ export default function MovesList() {
           );
         }}
       />
-      {can.create && <Fab onPress={() => router.push({ pathname: '/moves/[id]', params: { id: 'new', type, partnerId: params.partnerId } })} />}
+      {(type === 'out_refund' ? can.change : can.create) && <Fab onPress={() => router.push({ pathname: '/moves/[id]', params: { id: 'new', type, partnerId: params.partnerId } })} />}
     </View>
   );
 }

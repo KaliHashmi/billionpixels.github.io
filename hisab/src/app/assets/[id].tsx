@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import { useBooks, useMoney, useStore } from '../../data/store';
+import { useBooks, useMoney, usePermissions, useStore } from '../../data/store';
 import { confirmAsset, deleteAsset, depreciationBoard, postDepreciations, saveAsset } from '../../domain/assets';
 import { Asset } from '../../domain/types';
 import { newId, startOfMonth, today } from '../../domain/utils';
@@ -16,6 +16,7 @@ export default function AssetScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const s = useBooks();
   const { run } = useStore();
+  const can = usePermissions();
   const money = useMoney();
   const { t, fmtDate: formatDate } = useT();
   const stored = s.assets.find((a) => a.id === id);
@@ -40,7 +41,7 @@ export default function AssetScreen() {
       },
   );
   const asset = stored && stored.state !== 'draft' ? stored : draft;
-  const editable = asset.state === 'draft';
+  const editable = asset.state === 'draft' && can.create;
   const set = (patch: Partial<Asset>) => setDraft({ ...draft, ...patch });
   const board = asset.originalValue > 0 && asset.durationMonths >= 1 ? depreciationBoard(asset, s.settings.decimals) : [];
 
@@ -59,7 +60,7 @@ export default function AssetScreen() {
         <ButtonRow>
           {editable && <Button small title={t('Save')} icon="save-outline" onPress={save} />}
           {editable && stored && <Button small title={t('Confirm')} icon="checkmark" onPress={() => run((st) => confirmAsset(saveAsset(st, draft), draft.id))} />}
-          {asset.state === 'running' && <Button small title={t('Post due depreciation')} icon="flash-outline" onPress={() => run((st) => postDepreciations(st, asset.id, today()))} />}
+          {asset.state === 'running' && can.create && <Button small title={t('Post due depreciation')} icon="flash-outline" onPress={() => run((st) => postDepreciations(st, asset.id, today()))} />}
           {editable && stored && (
             <Button
               small

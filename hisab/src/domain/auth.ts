@@ -209,7 +209,8 @@ export function deleteOwnAccount(state: AppState, userId: ID, password: string):
   return { ...state, users: state.users.filter((u) => u.id !== userId) };
 }
 
-export function canEdit(role: UserRole | undefined): boolean {
+/** Records transactions and finishes drafts. */
+export function canCreate(role: UserRole | undefined): boolean {
   return role === 'admin' || role === 'accountant';
 }
 
@@ -218,13 +219,9 @@ export function isAdmin(role: UserRole | undefined): boolean {
 }
 
 /**
- * Issued documents (invoices, bills, credit notes, vouchers, payroll, VAT closings):
- * administrators edit and delete them, accountants may only delete them, viewers neither.
+ * Owner's rule (29 Dec 2026): once a record is saved or a document issued, only administrators change, cancel,
+ * reopen or delete it. Accountants add records and finish drafts; viewers only read.
  */
-export function canEditDocuments(role: UserRole | undefined): boolean {
-  return role === 'admin';
-}
-
-export function canDeleteDocuments(role: UserRole | undefined): boolean {
-  return role === 'admin' || role === 'accountant';
+export function canChangeSaved(role: UserRole | undefined): boolean {
+  return isAdmin(role);
 }

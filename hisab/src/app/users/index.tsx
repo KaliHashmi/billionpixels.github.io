@@ -3,7 +3,7 @@ import { FlatList, View } from 'react-native';
 import { useBooks, useStore } from '../../data/store';
 import { isAdmin, ROLE_LABELS } from '../../domain/auth';
 import { useT } from '../../i18n';
-import { AdminOnly } from '../../features/AdminOnly';
+import { Refused } from '../../features/Refused';
 import { Badge, Fab, ListItem } from '../../ui/components';
 import { colors } from '../../ui/theme';
 
@@ -11,7 +11,7 @@ export default function UsersList() {
   const s = useBooks();
   const { user } = useStore();
   const { t, fmtDate } = useT();
-  if (!isAdmin(user?.role)) return <AdminOnly title={t('Users & Access')} />;
+  if (!isAdmin(user?.role)) return <Refused title={t('Users & Access')} />;
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Stack.Screen options={{ title: t('Users & Access') }} />

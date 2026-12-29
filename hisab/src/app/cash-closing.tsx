@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Text } from 'react-native';
-import { useBooks, useMoney, useStore } from '../data/store';
+import { useBooks, useMoney, usePermissions, useStore } from '../data/store';
 import { PAYMENT_METHOD_LABELS } from '../domain/engine';
 import { closeCashDay, daySummary, reopenCashDay } from '../domain/operations';
 import { round, today } from '../domain/utils';
@@ -15,6 +15,7 @@ import { colors, space } from '../ui/theme';
 export default function CashClosingScreen() {
   const s = useBooks();
   const { run } = useStore();
+  const can = usePermissions();
   const money = useMoney();
   const { t, fmtDate } = useT();
   const cashJournals = journalOptions(s, ['cash'], t);
@@ -57,17 +58,17 @@ export default function CashClosingScreen() {
           <Row label={t('Difference')} value={money(closed.difference)} valueStyle={{ color: closed.difference ? colors.danger : colors.success }} />
           <Row label={t('Card terminal settlement')} value={money(closed.cardSettled)} />
           {!!closed.notes && <Text style={{ color: colors.muted }}>{closed.notes}</Text>}
-          <Button
+          {can.change && <Button
             small
             variant="secondary"
             title={t('Reopen Day')}
             icon="lock-open-outline"
             onPress={async () => {
-              if (await confirm(t('Reopen Day'), t('The closing and any cash difference entry will be removed.'), t('Reopen Day'))) run((x) => reopenCashDay(x, closed.id));
+              if (await confirm(t('Reopen Day'), t('The closing and any cash difference entry will be removed.'), t('Reopen Day'))) run((x) => reopenCashDay(x, closed.id), { requires: 'admin' });
             }}
-          />
+          />}
         </Card>
-      ) : (
+      ) : can.create && (
         <Card>
           <SectionTitle>{t('Count and close')}</SectionTitle>
           <NumberField label={t('Counted cash')} value={countedCash} onChange={setCounted} />
