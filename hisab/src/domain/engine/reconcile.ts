@@ -171,6 +171,19 @@ export function unreconcilePair(state: AppState, moveA: ID, moveB: ID): AppState
 // Invoice status
 // ---------------------------------------------------------------------------
 
+/** What an issued document is worth: the amount on its receivable or payable lines. */
+export function documentTotal(move: Move): number {
+  return move.lines.reduce((s, l) => s + (l.kind === 'payment_term' ? l.debit + l.credit : 0), 0);
+}
+
+/** What is left of an issued document after its credit notes. A credit note that was itself reversed doesn't count. */
+export function remainingAfterCredits(state: AppState, move: Move): number {
+  const moves = moveLookup(state.moves);
+  const left = (m: Move): number =>
+    documentTotal(m) - (moves.reversals.get(m.id) ?? []).map((id) => moves.byId.get(id)!).filter((r) => r.state === 'posted').reduce((s, r) => s + left(r), 0);
+  return round(left(move), state.settings.decimals);
+}
+
 export interface InvoiceStatus {
   total: number;
   residual: number;
@@ -192,8 +205,10 @@ export function invoiceStatus(state: AppState, move: Move, idx?: ReconcileIndex)
   if (isZero(residual, decimals)) {
     const counterpartMoves = counterparts(state.reconciles).get(move.id) ?? [];
     const moves = moveLookup(state.moves);
-    const reversed = (moves.reversals.get(move.id) ?? []).some((id) => counterpartMoves.includes(id));
-    if (reversed) paymentState = 'reversed';
+    // Credited in part and then paid is "paid"; credited in full, by one credit note or several, is "reversed".
+    const credits = (moves.reversals.get(move.id) ?? []).filter((id) => counterpartMoves.includes(id));
+    const credited = round(credits.reduce((s, id) => s + documentTotal(moves.byId.get(id)!), 0), decimals);
+    if (credits.length && credited >= total) paymentState = 'reversed';
     else {
       // "In payment" while the payment has not been matched with a bank statement yet.
       const st = state.settings;

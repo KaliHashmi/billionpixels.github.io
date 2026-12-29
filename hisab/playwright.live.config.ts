@@ -12,7 +12,7 @@ const PRODUCTION = process.env.LIVE_APP === 'hisab-app';
 
 export default defineConfig({
   ...base,
-  ...(PRODUCTION ? { testMatch: ['business.spec.ts', 'production.spec.ts'], testIgnore: [] } : {}),
+  ...(PRODUCTION ? { testMatch: ['business.spec.ts', 'accounting.spec.ts', 'production.spec.ts'], testIgnore: [] } : {}),
   // The live site is further away than a local build.
   timeout: 120_000,
   expect: { timeout: 30_000 },

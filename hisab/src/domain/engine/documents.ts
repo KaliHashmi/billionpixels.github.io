@@ -11,7 +11,7 @@ import {
 } from '../types';
 import { byId, isValidISODate, isZero, newId, round, today } from '../utils';
 import { checkLockDate, computeDueDate, getJournal, getMove, isInvoice, isSaleDoc, journalForMoveType, moveBalance, nextSequence, replace, sequencePrefix, termSign } from './core';
-import { buildReconcileIndex, lineResidual, reconcileLines, unreconcileMove } from './reconcile';
+import { buildReconcileIndex, documentTotal, lineResidual, reconcileLines, remainingAfterCredits, unreconcileMove } from './reconcile';
 
 // ---------------------------------------------------------------------------
 // Draft documents
@@ -168,6 +168,10 @@ export function postMove(state: AppState, moveId: ID): AppState {
     throw new AccountingError(`The entry is not balanced (debit ${round(debit, decimals)} ≠ credit ${round(credit, decimals)}).`);
   }
   if (isZero(debit, decimals)) throw new AccountingError('You cannot post an entry with a zero total.');
+  const original = isInvoice(move.moveType) && move.reversedEntryId ? getMove(state, move.reversedEntryId) : undefined;
+  if (original && round(documentTotal(move) - remainingAfterCredits(state, original), decimals) > 0) {
+    throw new AccountingError('This is more than what is left of the original document after its other credit notes. Make a partial credit note and lower the amounts.');
+  }
 
   let next = state;
   if (move.name === '/') {
@@ -175,13 +179,14 @@ export function postMove(state: AppState, moveId: ID): AppState {
     next = seq.state;
     move = { ...move, name: seq.name };
   }
-  const rematch = move.rematchLineIds;
+  // An edited document gets its payments back; a credit note comes off the document it corrects.
+  const rematch = move.rematchLineIds ?? original?.lines.filter((l) => l.kind === 'payment_term').map((l) => l.id);
   move = { ...move, state: 'posted', postedAt: new Date().toISOString(), rematchLineIds: undefined };
   next = { ...next, moves: replace(next.moves, move) };
   return rematch?.length ? rematchPayments(next, move, rematch) : next;
 }
 
-/** After an edited invoice is posted again, match the payments and credits it had before (as far as they still fit). */
+/** Match a document that was just posted with the given items (as far as they still fit). */
 function rematchPayments(state: AppState, move: Move, lineIds: ID[]): AppState {
   const { decimals } = state.settings;
   const idx = buildReconcileIndex(state.reconciles);

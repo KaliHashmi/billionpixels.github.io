@@ -32,6 +32,7 @@ What Oman law requires of an accounting app, and how Hisab meets it. Review this
 | Date of supply, when different from the issue date | ✅ Optional **Date of Supply** field, printed when it differs |
 | Description, quantity, unit price, taxable amount, VAT rate and VAT amount per line, totals with and without VAT, in OMR | ✅ |
 | Credit note: original invoice number and date, and the reason | ✅ The reason is mandatory for sales credit notes |
+| Credit notes never add up to more than the invoice | ✅ Checked when a credit note is confirmed; each one comes off its invoice at once (`__tests__/engine.test.ts`, `e2e/accounting.spec.ts`) |
 | Drafts must not look like tax invoices | ✅ Draft PDFs are titled "Draft … – not a tax document" |
 | Cancelled or credited invoices are clearly marked | ✅ "CANCELLED" / "CREDITED" with the credit note number |
 | Arabic | ✅ Every document is bilingual (English and Arabic). The OTA may ask for Arabic |

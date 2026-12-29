@@ -138,6 +138,45 @@ describe('invoicing', () => {
   });
 });
 
+describe('partial credit notes', () => {
+  /** A credit note for part of the invoice: made as a draft, its price lowered, then confirmed. */
+  const credit = (s: AppState, id: string, price: number) => {
+    const r = reverseMove(s, id, { date: '2026-03-20', reason: 'Damaged', post: false });
+    return postMove(saveDraft(r.state, { ...r.move, invoiceLines: r.move.invoiceLines.map((l) => ({ ...l, quantity: 1, priceUnit: price })) }), r.move.id);
+  };
+  const status = (s: AppState, id: string) => invoiceStatus(s, s.moves.find((m) => m.id === id)!);
+
+  it('comes off its invoice or bill as soon as it is confirmed', () => {
+    for (const type of ['out_invoice', 'in_invoice'] as const) {
+      const { s: s0, customer, vendor } = setup();
+      const other = invoice(s0, (type === 'out_invoice' ? customer : vendor).id, 1000, type);
+      const inv = invoice(other.s, (type === 'out_invoice' ? customer : vendor).id, 1000, type);
+      const s = credit(inv.s, inv.id, 200);
+      expect(status(s, inv.id)).toMatchObject({ total: 1150, residual: 920, paymentState: 'partial' });
+      expect(status(s, other.id).residual).toBe(1150); // only the invoice it belongs to
+    }
+  });
+
+  it('leaves an invoice that is then paid as "Paid", and one credited in parts to the end as "Reversed"', () => {
+    const { s: s0, customer } = setup();
+    const inv = invoice(s0, customer.id, 1000);
+    const cash = s0.journals.find((j) => j.type === 'cash')!;
+    const partly = credit(inv.s, inv.id, 200);
+    const paid = registerPayment(partly, { paymentType: 'inbound', partnerType: 'customer', partnerId: customer.id, amount: 920, date: '2026-03-21', journalId: cash.id, memo: '', moveIds: [inv.id] }).state;
+    expect(status(paid, inv.id)).toMatchObject({ residual: 0, paymentState: 'paid' });
+    expect(status(credit(partly, inv.id, 800), inv.id)).toMatchObject({ residual: 0, paymentState: 'reversed' });
+  });
+
+  it('can never give back more than the invoice', () => {
+    const { s: s0, customer } = setup();
+    const inv = invoice(s0, customer.id, 1000);
+    expect(() => credit(inv.s, inv.id, 1000.01)).toThrow(/more than/);
+    const partly = credit(inv.s, inv.id, 200);
+    expect(() => reverseMove(partly, inv.id, { date: '2026-03-20', reason: 'All of it', post: true })).toThrow(/more than/);
+    expect(() => credit(partly, inv.id, 800)).not.toThrow();
+  });
+});
+
 describe('bank reconciliation', () => {
   it('books a write-off with tax', () => {
     const { s: s0 } = setup();
