@@ -7,6 +7,13 @@
 set -uo pipefail
 APP=$1; LANG_CODE=$2; OUT=$3; DEVICE="${DEVICE:-iPhone 17}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
+# A short run after fixing one step: only.txt holds the languages and the flows to run, such as "en 01 04 08 09" (on one
+# line). Delete it for the full test, which every release needs.
+ONLY=$(cat "$HERE/only.txt" 2>/dev/null || true)
+if [ -n "$ONLY" ]; then
+  echo "== SHORT RUN, not the full test: $ONLY"
+  [[ " $ONLY " == *" $LANG_CODE "* ]] || exit 0
+fi
 mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"
 export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DISABLE_UPDATE_CHECK=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true MAESTRO_DRIVER_STARTUP_TIMEOUT=180000
 
@@ -17,6 +24,8 @@ xcrun simctl boot "$UDID" || true
 xcrun simctl bootstatus "$UDID" -b
 xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100
 xcrun simctl install "$UDID" "$APP"
+# A backup saved by the other language's run would make the Files window ask whether to replace it.
+find "$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data" -name "hisab-backup-*" -print -delete 2>/dev/null
 BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
 # The first opening after installing is slow: do it once before the tests start.
 xcrun simctl launch "$UDID" "$BUNDLE"; sleep 25
@@ -39,6 +48,11 @@ FAILED=0
 cd "$OUT" || exit 1
 flows() { maestro --device "$UDID" test -e "L=$LANG_CODE" --flatten-debug-output "$@" || FAILED=1; }
 
+if [ -n "$ONLY" ]; then
+  for f in "$HERE"/flows/0*.yaml; do
+    n=$(basename "$f"); [[ " $ONLY " == *" ${n:0:2} "* ]] && flows --debug-output "$OUT/debug-${n%.yaml}" "$f"
+  done
+else
 flows --debug-output "$OUT/debug" --exclude-tags large,last "$HERE/flows"
 find "$OUT" -name "*-tap-ignored.png" | grep -q . && echo "== WARNING: a tap was ignored and repeated; see *-tap-ignored.png"
 echo "== On screen at the end:"
@@ -50,6 +64,7 @@ flows --debug-output "$OUT/debug-large" "$HERE/flows/06-large-text.yaml"
 xcrun simctl ui "$UDID" content_size large
 flows --debug-output "$OUT/debug-restore" "$HERE/flows/09-restore.yaml"
 flows --debug-output "$OUT/debug-own" "$HERE/flows/07-own-company.yaml"
+fi
 
 for c in "$HOME"/Library/Logs/DiagnosticReports/HisabUAT*; do
   [ -f "$c" ] && { cp "$c" "$OUT/"; echo "== CRASH: $c"; head -c 6000 "$c"; echo; }

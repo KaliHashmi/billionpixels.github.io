@@ -55,28 +55,31 @@ tags: [last]
 - tapOn: ${output.b.restoreFromBackup}
 - waitForAnimationToEnd
 - takeScreenshot: ${L}-restore-04-picker
+# It opens on Recents, which is empty: Browse, then the first file.
 - tapOn:
-    text: "On My iPhone|على الـ iPhone"
-    optional: true
-- takeScreenshot: ${L}-restore-04b-picker
-# The first file in the window, then its Open button if the file was only selected.
+    point: "71%,93%"
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-restore-04b-browse
 - tapOn:
-    point: "19%,30%"
+    point: "18%,29%"
 - waitForAnimationToEnd
 - takeScreenshot: ${L}-restore-04c-file
+# Browse may show the list of places first; then the first tap opened the folder, and this one opens the file.
 - runFlow:
     when:
       notVisible: ${output.w.restore}
     commands:
       - tapOn:
-          point: "87%,12%"
+          point: "18%,29%"
+      - waitForAnimationToEnd
+      - takeScreenshot: ${L}-restore-04d-file
 - extendedWaitUntil:
     visible: ${output.w.restore}
     timeout: 20000
 - takeScreenshot: ${L}-restore-05-question
 - tapOn: ${output.w.restore}
 - extendedWaitUntil:
-    visible: ${output.w.username}
+    visible: ".*(Keep me signed in|إبقائي مسجلاً).*"
     timeout: 60000
 - runFlow: ../parts/sign-in.yaml
 - openLink: "hisab-uat:///moves?type=out_invoice"

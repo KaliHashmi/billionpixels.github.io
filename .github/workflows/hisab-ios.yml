@@ -23,7 +23,7 @@ jobs:
   # One Mac for everything: GitHub is short of Macs, and a job that gets none within 15 minutes is cancelled.
   iphone:
     runs-on: macos-26
-    timeout-minutes: 120
+    timeout-minutes: 150
     defaults:
       run:
         working-directory: hisab

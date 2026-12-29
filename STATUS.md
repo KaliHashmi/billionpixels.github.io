@@ -12,7 +12,7 @@ Where the work stands, so a fresh Claude session can carry on without the old co
 | Company email | info@futurexoman.com | Receives: Cloudflare Email Routing forwards it to the futurex.om@outlook.com inbox. Sending from it needs Microsoft 365, Google Workspace or Zoho (not set up). |
 | Old GitHub Pages addresses | kalihashmi.github.io/billionpixels.github.io/futurex/ and /hisab/ | Forward to futurexoman.com (branch `main`). |
 | Hisab web previews | GitHub Pages `hisab-uat/` and `hisab-app/` on `main` | Up to date (29 Dec 2026, from 3a5571f): only administrators change what is saved, accountants add, the owner reads. Live tests pass on both. |
-| Hisab on a simulated iPhone | GitHub Actions "Hisab iPhone Simulator" (`hisab/e2e-ios/`) | dba3d3c, Arabic: everything passed (all 22 reports, payment, users, payroll) except restoring a backup, where the test could not press Save in Apple's Files window. English stopped at the first sign-in after the Mac froze for 39 seconds. Both test steps fixed 29 Dec 2026; the next run, the first with the three-account rule, is to confirm. Scanning with the camera needs a real iPhone. |
+| Hisab on a simulated iPhone | GitHub Actions "Hisab iPhone Simulator" (`hisab/e2e-ios/`) | f1cd287 (29 Dec 2026, the first with the three-account rule): everything passed in both languages (main screens, 22 reports, invoice, payment, users, payroll, large text, new company) except restoring a backup: saving the file and erasing the company work, picking the file again in Apple's window is still to be confirmed. `hisab/e2e-ios/only.txt` makes a short run; delete it for the full test before a release. Scanning with the camera needs a real iPhone. |
 
 ## Waiting
 
