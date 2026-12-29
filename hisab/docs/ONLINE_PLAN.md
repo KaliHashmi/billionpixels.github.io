@@ -1,6 +1,6 @@
-# Online Hisab: plan (draft, 12 Dec 2026)
+# Online Hisab: plan (draft, 12 Dec 2026; decisions added 29 Dec 2026)
 
-Status: **proposal, waiting for the owner's answers to the three questions in section 2.** Nothing is built yet. Supplier, cost and client details are kept in the private company files, not here.
+Status: **proposal. Question 3 in section 2 is answered; questions 1 and 2 are still open.** Nothing is built yet. Supplier, cost and client details are kept in the private company files, not here.
 
 ## 1. What changes
 
@@ -8,7 +8,7 @@ Today Hisab is offline: one company per phone, the books in a SQLite file on the
 
 Online Hisab:
 - Each client company's books live on a server in Oman (Supabase, self-hosted), so several people on several phones work on the same books.
-- People sign in with a server account; one person can belong to more than one company.
+- People sign in with a server account that belongs to their company.
 - FutureX can set up and adjust each client company (settings per company).
 - Store and legal answers change from "no data collected" to "data stored on our servers in Oman" (section 7).
 
@@ -20,22 +20,21 @@ What stays: the accounting engine (`src/domain/`, pure and tested), the screens,
 2. **Must people create invoices without internet?**
    - *Recommended to start:* the books can be **viewed** offline (the last synced copy stays on the phone), but **saving needs a connection**. This keeps invoice numbers and balances correct with several users.
    - *Full offline writing* (changes queued and sent later) is possible later. It is the hardest part of the project, because two phones offline could otherwise issue the same invoice number.
-3. **Who creates company accounts?**
-   - *FutureX sets up each client* (sales-led, B2B): simplest, and it lets clients be billed outside the app stores (see 8).
-   - *Anyone signs up in the app:* needs self-service onboarding, and paid plans inside the app would have to use Apple and Google in-app purchase.
+3. **Who creates company accounts?** **Decided by the owner, 29 Dec 2026:** nobody creates a company in the app. The hosting contract comes first; then FutureX registers each client company and gives it **its own database**. Clients are billed outside the app stores (see 8).
+   - Before the public launch, the app's first screen becomes sign-in only: "Create Company" and "Restore from Backup" leave it. The current offline version, where anyone can create a company, is for testing and is not released to the public.
 
 ## 3. Proposed design
 
-### 3.1 One shared system or one per company
+### 3.1 One database per company (decided 29 Dec 2026)
 
-| | Shared database, separated per company (proposed) | One Supabase stack per company (what ATND does) |
-|---|---|---|
-| How | Every row carries a `company_id`; row-level security lets a user see only companies they belong to | A full Supabase stack for each client, found through a directory (ATND's `lib/tenant.ts`) |
-| Servers | One stack for all clients | About 1.5–2 GB of memory per idle stack, per client |
-| Upgrades, backups | Once | Once per client |
-| Separation | Enforced by database rules; must be tested per role | Physical |
+Each client company gets its own Supabase stack, as ATND does (`lib/tenant.ts` there). This replaces the shared database proposed on 12 Dec.
 
-Shared multi-tenancy is **new for us** (ATND uses one database per company), so its access rules get their own SQL test suite, run on every change (as `supabase/tests/access-rules.sql` does in ATND). A client who pays for full separation can still get a dedicated stack later.
+- **Registering a company** (FutureX only, after the client's contract): create its stack, run the migrations, create its first administrator, add it to the directory. A script does all of it, so every company is set up the same way.
+- **Finding the right database:** a company code in the sign-in, looked up in a small public directory that knows only the code, the name, the address and whether the company is active. A client whose contract ended can be switched off there; its books are kept for the 10 years the law asks for.
+- **Separation is physical:** a mistake in one company's rules can't show another company's books. Roles inside the company still need their own SQL tests.
+- **Cost of this choice:** about 1.5–2 GB of memory per idle stack, and upgrades and backups once per company, so both have to be automated from the first client.
+
+In the sections below, `company_id` and `memberships` across companies are no longer needed; the schema is simplified in phase 1.
 
 ### 3.2 Data on the server
 
@@ -89,15 +88,15 @@ Use only what self-hosted Supabase includes: Postgres, Auth, REST, Storage (and 
 
 ## 4. Moving books online
 
-- An existing offline company moves online by uploading its backup file: the server checks it (as `restore` does today) and creates the company.
+- An existing offline company moves online when FutureX registers it: its backup file is checked (as `restore` does today) and loaded into its new database.
 - No public users exist yet (Hisab isn't on the stores), so there is no forced migration. Whether a free offline edition stays is a business decision for later.
 
 ## 5. Phases
 
 | Phase | What | Done when |
 |---|---|---|
-| 0 | Owner's answers; free Supabase test project, made-up data only | Questions answered; project reachable |
-| 1 | Server schema, access rules, `apply_change`; SQL tests per role | Every role test passes; one company can't read another's data |
+| 0 | Owner's answers to questions 1 and 2; free Supabase test project, made-up data only | Questions answered; project reachable |
+| 1 | Server schema, access rules, `apply_change`; SQL tests per role | Every role test passes; a second company is set up by the script and can't be reached from the first |
 | 2 | App: sign-in, company picker, remote save and sync, retry on conflict, offline viewing | Existing unit and browser tests pass; new tests for two users saving at once |
 | 3 | Receipt photos, audit log, per-company settings | Tests in English and Arabic |
 | 4 | Backup upload to move books online; FutureX admin tools to set up clients | A real backup moves online intact |
@@ -134,7 +133,7 @@ If FutureX sells subscriptions directly to companies and the app has no sign-up 
 
 ## 9. Main risks
 
-- Access rules wrong means one client sees another's books: SQL tests per role, a security review and an attack test before launch.
+- Access rules wrong means someone sees or changes more than their role allows: SQL tests per role, a security review and an attack test before launch.
 - The first download of a large company's books may be slow: measure in phase 2 and page the download if needed.
 - Full offline writing is deliberately out of scope until asked for.
 - Running our own servers: backups, restores, upgrades and monitoring become our job (see the private hosting comparison).
