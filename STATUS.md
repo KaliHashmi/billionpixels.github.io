@@ -1,4 +1,4 @@
-# Status (updated 9 Dec 2026)
+# Status (updated 29 Dec 2026)
 
 Where the work stands, so a fresh Claude session can carry on without the old conversation. Update this file whenever something below changes. Private details (Apple case number, Riyada forms, personal data) are in the private repository `FutureX-Oman/company-files`, file `STATUS.md`.
 
@@ -11,7 +11,7 @@ Where the work stands, so a fresh Claude session can carry on without the old co
 | ATND public pages | futurexoman.com/atnd/ | Live, from the ATND team's zip of 2 Dec 2026 (`futurex-site/app-pages/atnd/`). |
 | Company email | info@futurexoman.com | Receives: Cloudflare Email Routing forwards it to the futurex.om@outlook.com inbox. Sending from it needs Microsoft 365, Google Workspace or Zoho (not set up). |
 | Old GitHub Pages addresses | kalihashmi.github.io/billionpixels.github.io/futurex/ and /hisab/ | Forward to futurexoman.com (branch `main`). |
-| Hisab web previews | GitHub Pages `hisab-uat/` and `hisab-app/` on `main` | Up to date (29 Dec 2026, from 0081dc1): saving fix, the six iPhone fixes, Arabic dates, "new" titles and minus sign. Live tests pass on both. |
+| Hisab web previews | GitHub Pages `hisab-uat/` and `hisab-app/` on `main` | Up to date (29 Dec 2026, from 3a5571f): only administrators change what is saved, accountants add, the owner reads. Live tests pass on both. |
 | Hisab on a simulated iPhone | GitHub Actions "Hisab iPhone Simulator" (`hisab/e2e-ios/`) | cc91d0e passed in full in both languages (29 Dec 2026). Users, payroll and restoring a backup were added after it and are still to be confirmed. Scanning with the camera needs a real iPhone. |
 
 ## Waiting
