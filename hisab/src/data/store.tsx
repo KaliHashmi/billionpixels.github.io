@@ -7,6 +7,7 @@ import { buildReconcileIndex, ReconcileIndex } from '../domain/engine';
 import { AccountingError, Account, AnalyticAccount, AppState, AuditEntry, ID, Journal, Partner, PaymentTerm, Product, Tax, User } from '../domain/types';
 import { byId, formatAmount, newId } from '../domain/utils';
 import { useT } from '../i18n';
+import { minusFirst } from '../i18n/translate';
 import { notify } from '../ui/dialog';
 import { createSaver } from './persistence';
 import { storage } from './storage';
@@ -241,10 +242,11 @@ export function useLookups(): Lookups {
 /** Currency formatting bound to company settings. */
 export function useMoney() {
   const { settings } = useBooks();
+  const { lang } = useT();
   return useMemo(
     () =>
       (v: number, withSymbol = true) =>
-        formatAmount(v, settings.decimals, withSymbol ? settings.currencySymbol : ''),
-    [settings],
+        minusFirst(lang, formatAmount(v, settings.decimals, withSymbol ? settings.currencySymbol : '')),
+    [settings, lang],
   );
 }

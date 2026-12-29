@@ -159,3 +159,29 @@ test('Arabic: a date range reads from its start to its end, and a due date follo
   const due = await places(/Sohar Tech Solutions.*الاستحقاق \S+ \S+ \d{4}/, ['الاستحقاق', '20']);
   expect(due[0].x).toBeGreaterThan(due[1].x);
 });
+
+// Found on the iPhone (29 Dec 2026): after an Arabic label the minus sign moved to the right, "5,860.000-".
+test('Arabic: the minus sign of an amount after a label stays on its left', async ({ page }) => {
+  await demoSignIn(page, 'admin', 'ar');
+  await page.goto('/reports/trial-balance');
+  const amount = page.getByText(/^\D?-[\d,.]+\D?$/).first();
+  await expect(amount).toBeVisible();
+  const [minus, digit] = await amount.evaluate((el) => {
+    (el.parentElement as HTMLElement).style.unicodeBidi = 'plaintext'; // like an iPhone: the text itself decides the line's direction
+    const text = el.firstChild as Text;
+    const at = text.data.indexOf('-');
+    return [at, at + 1].map((i) => {
+      const r = document.createRange();
+      r.setStart(text, i);
+      r.setEnd(text, i + 1);
+      return r.getBoundingClientRect().left;
+    });
+  });
+  expect(minus).toBeLessThan(digit);
+});
+
+test('Arabic: a "new" screen names the item first', async ({ page }) => {
+  await demoSignIn(page, 'admin', 'ar');
+  await page.goto('/config/employees/new');
+  await expect(page.getByText('موظف جديد', { exact: true }).first()).toBeVisible();
+});

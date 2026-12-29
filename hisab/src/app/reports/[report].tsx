@@ -22,6 +22,7 @@ import { Account, AppState } from '../../domain/types';
 import { addDays, addMonths, daysBetween, endOfMonth, round, today } from '../../domain/utils';
 import { journalOptions } from '../../features/entities';
 import { useT } from '../../i18n';
+import { minusFirst } from '../../i18n/translate';
 import { reportHtml, TableReport } from '../../services/documents';
 import { sharePdf, shareTextFile, toCsv } from '../../services/files';
 import { Button, ButtonRow, Card, Screen, useLargeText } from '../../ui/components';
@@ -371,7 +372,7 @@ function ReportView({ report, preset, extra }: { report: string; preset?: Preset
   const exportCsv = () =>
     shareTextFile(`${fileBase}.csv`, toCsv([data.columns, ...data.rows.map((r) => r.cells)]), 'text/csv').catch((e) => notify('Export failed', String(e)));
   const exportPdf = () => sharePdf(reportHtml(s, data, lang), fileBase).catch((e) => notify(t('Export failed'), String(e)));
-  const fmt = (c: string | number) => (typeof c === 'number' ? money(c, false) : c);
+  const fmt = (c: string | number) => (typeof c === 'number' ? money(c, false) : minusFirst(lang, c));
   const neg = (c: string | number) => (typeof c === 'number' && c < 0 ? { color: colors.danger } : null);
 
   // Two-column statements render as a classic table; wider ones stack the figures under each label.

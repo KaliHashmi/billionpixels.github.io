@@ -31,6 +31,7 @@ import { ReceiptPhotos } from '../../features/ReceiptPhotos';
 import { ScanReview } from '../../features/ScanDocument';
 import { moveBadge } from '../../features/status';
 import { useT } from '../../i18n';
+import { minusFirst } from '../../i18n/translate';
 import { invoiceHtml } from '../../services/documents';
 import { printHtml, sharePdf } from '../../services/files';
 import { Badge, Button, ButtonRow, Card, Divider, Icon, IconButton, Row, Screen, SectionTitle } from '../../ui/components';
@@ -304,7 +305,7 @@ function InvoiceLines({ draft, update, editable, sale }: { draft: Move; update: 
   const s = useBooks();
   const lk = useLookups();
   const money = useMoney();
-  const { t } = useT();
+  const { t, lang } = useT();
   const totals = useMemo(() => computeInvoiceTotals(draft.invoiceLines, lk.taxes, s.settings.decimals), [draft.invoiceLines, lk.taxes, s.settings.decimals]);
   const journal = lk.journals.get(draft.journalId);
   const setLine = (id: string, patch: Partial<InvoiceLine>) => update({ invoiceLines: draft.invoiceLines.map((l) => (l.id === id ? { ...l, ...patch } : l)) });
@@ -367,7 +368,7 @@ function InvoiceLines({ draft, update, editable, sale }: { draft: Move; update: 
             <>
               <Text style={{ fontWeight: '600', fontSize: 15 }}>{l.label || '—'}</Text>
               <Row
-                label={`${l.quantity} × ${money(l.priceUnit, false)}${l.discount ? ` (-${l.discount}%)` : ''}${l.taxIds.length ? ` · ${l.taxIds.map((x) => t(lk.taxes.get(x)?.name ?? '')).join('، ')}` : ''}`}
+                label={`${l.quantity} × ${money(l.priceUnit, false)}${l.discount ? ` (${minusFirst(lang, `-${l.discount}%`)})` : ''}${l.taxIds.length ? ` · ${l.taxIds.map((x) => t(lk.taxes.get(x)?.name ?? '')).join('، ')}` : ''}`}
                 value={money(totals.lines[i]?.untaxed ?? 0)}
               />
               {l.accountId && (

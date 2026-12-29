@@ -9,8 +9,9 @@ import { AGED_BUCKETS, balanceSheet, cashFlow, dashboard, executiveSummary, prof
 import { createDemoCompany } from '../src/domain/seed';
 import { ACCOUNT_TYPE_LABELS, COUNTRIES, CURRENCIES } from '../src/domain/template';
 import { ENTITIES, JOURNAL_TYPE_LABELS, VAT_CATEGORY_LABELS } from '../src/features/entities';
+import { reportHtml } from '../src/services/documents';
 import { toCsv } from '../src/services/files';
-import { formatDateIn, hasTranslation, translate } from '../src/i18n/translate';
+import { formatDateIn, hasTranslation, minusFirst, translate } from '../src/i18n/translate';
 
 declare const __dirname: string;
 declare const process: { env: Record<string, string | undefined> };
@@ -61,7 +62,7 @@ function dataKeys(): Set<string> {
   for (const m of [ROLE_LABELS, ACCOUNT_TYPE_LABELS, MOVE_TYPE_LABELS, PAYMENT_METHOD_LABELS, VAT_CATEGORY_LABELS, JOURNAL_TYPE_LABELS]) Object.values(m).forEach((v) => add(v));
   AGED_BUCKETS.forEach((b) => add(b));
   for (const def of Object.values(ENTITIES)) {
-    add(def.title, def.singular);
+    add(def.title, def.singular, `New ${def.singular}`);
     for (const f of def.fields) {
       add(f.label, f.hint, f.section);
       f.options?.(s, (k: string) => k).forEach((o) => !/^\d+ /.test(o.label) && add(o.label));
@@ -99,4 +100,14 @@ it('keeps the parts of an Arabic date together after an English name, and leaves
   expect(formatDateIn('en', '2026-12-27')).toBe('27 Dec 2026');
   expect(formatDateIn('ar', '')).toBe('');
   expect(toCsv([[`Sohar Tech · ${date}`]])).toBe('Sohar Tech · 27 ديسمبر 2026');
+});
+
+it('keeps the minus sign in front of the number in Arabic, on screen and in report PDFs, and out of spreadsheets', () => {
+  expect(minusFirst('ar', '-5,860.000')).toBe('\u2066-5,860.000\u2069');
+  expect(minusFirst('ar', '5,860.000')).toBe('5,860.000');
+  expect(minusFirst('en', '-5,860.000')).toBe('-5,860.000');
+  expect(toCsv([[minusFirst('ar', '-5%')]])).toBe(toCsv([['-5%']]));
+  const report = { title: 'x', subtitle: '', columns: ['', 'x', '%'], rows: [{ cells: ['x', -5860, '-5%'] }] };
+  expect(reportHtml(createDemoCompany(), report, 'ar')).toContain('\u2066-5,860.000\u2069</td><td class="num">\u2066-5%\u2069');
+  expect(reportHtml(createDemoCompany(), report)).toContain('>-5,860.000</td><td class="num">-5%<');
 });

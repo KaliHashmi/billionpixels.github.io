@@ -50,6 +50,9 @@ export function formatDateIn(lang: Lang, s?: string): string {
   return isolate(lang, d ? `${String(d).padStart(2, '0')} ${MONTHS[lang][m - 1]} ${y}` : `${MONTHS[lang][m - 1]} ${y}`);
 }
 
+/** In an Arabic line the phone moves a leading minus to the right of its number ("5,860.000-"). These invisible marks keep it in front. */
+export const minusFirst = (lang: Lang, amount: string) => (lang === 'ar' && amount.startsWith('-') ? `\u2066${amount}\u2069` : amount);
+
 export function monthName(lang: Lang, index: number): string {
   return MONTHS[lang][index];
 }

@@ -76,7 +76,7 @@ export default function EntityForm() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: existing ? def.display(rec, t) || t(def.singular) : `${t('New')} ${t(def.singular)}` }} />
+      <Stack.Screen options={{ title: existing ? def.display(rec, t) || t(def.singular) : t(`New ${def.singular}`) }} />
       {params.entity === 'partners' && existing && <PartnerSummary partner={existing as unknown as Partner} />}
       {sections.map((section) => (
         <Card key={section ?? 'main'}>

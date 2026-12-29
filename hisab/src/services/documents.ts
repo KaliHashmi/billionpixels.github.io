@@ -4,7 +4,7 @@ import { computeInvoiceTotals } from '../domain/tax';
 import { AppState, Move, Partner, Payment } from '../domain/types';
 import { byId, formatAmount } from '../domain/utils';
 import { amountInWords } from '../domain/words';
-import { formatDateIn, Lang, translate } from '../i18n/translate';
+import { formatDateIn, Lang, minusFirst, translate } from '../i18n/translate';
 
 const esc = (s: string | undefined) =>
   (s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -246,7 +246,7 @@ export interface TableReport {
 /** Report PDF in the user's language (already translated by the caller). */
 export function reportHtml(s: AppState, r: TableReport, lang: Lang = 'en'): string {
   const d = s.settings.decimals;
-  const cell = (v: string | number, i: number) => (typeof v === 'number' ? `<td class="num">${formatAmount(v, d)}</td>` : `<td${i > 0 ? ' class="num"' : ''}>${esc(v)}</td>`);
+  const cell = (v: string | number, i: number) => (typeof v === 'number' ? `<td class="num">${minusFirst(lang, formatAmount(v, d))}</td>` : `<td${i > 0 ? ' class="num"' : ''}>${esc(minusFirst(lang, v))}</td>`);
   const rows = r.rows.map((row) => `<tr class="${row.bold ? 'bold' : ''} l${row.level ?? 0}">${row.cells.map(cell).join('')}</tr>`).join('');
   return doc(
     `
