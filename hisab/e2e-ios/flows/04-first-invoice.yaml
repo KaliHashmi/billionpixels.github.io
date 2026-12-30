@@ -5,7 +5,20 @@ name: 04-first-invoice
 - runScript: ../words.js
 - openLink: hisab-uat:///
 - waitForAnimationToEnd
+# On a busy Mac the wait above can end after a second, and a tap right after a screen slid in did nothing (30 Dec 2026).
+# So a second wait, and one repeat, never silently: the picture makes run.sh print a warning.
+- waitForAnimationToEnd
 - tapOn: ${output.b.customers}
+- extendedWaitUntil:
+    visible: ${output.b.salesInvoices}
+    timeout: 10000
+    optional: true
+- runFlow:
+    when:
+      notVisible: ${output.b.salesInvoices}
+    commands:
+      - takeScreenshot: ${L}-inv-01-tap-ignored
+      - tapOn: ${output.b.customers}
 - waitForAnimationToEnd
 - takeScreenshot: ${L}-inv-01-customers-tab
 - tapOn: ${output.b.salesInvoices}
