@@ -60,7 +60,11 @@ tags: [last]
     timeout: 30000
 - waitForAnimationToEnd
 - takeScreenshot: ${L}-restore-04-picker
-# It opens on Recents, which is empty: Browse, then the first file.
+# On a new phone it opens on Recents, later on the last folder. There a tap on Browse leaves the folder (30 Dec 2026, the
+# second language), but coming from Recents it returns to it: so always Recents, then Browse, then the first file.
+- tapOn:
+    point: "28%,93%"
+- waitForAnimationToEnd
 - tapOn:
     point: "71%,93%"
 - waitForAnimationToEnd
