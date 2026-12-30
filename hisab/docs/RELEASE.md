@@ -35,7 +35,7 @@ The variant comes from `APP_VARIANT`, which the EAS profiles in `eas.json` set.
 6. Follow `docs/STORE_SUBMISSION.md` in App Store Connect and Play Console.
 7. After approval, tag the commit.
 
-Builds can also run from GitHub: **Actions → Hisab → Run workflow** (choose `uat` or `production`, optionally *submit*). This needs the `EXPO_TOKEN` secret and the `EAS_PROJECT_ID` variable.
+Builds can also run from GitHub: **Actions → Hisab → Run workflow** (choose `uat` or `production`, optionally *submit*). This needs the `EXPO_TOKEN` secret.
 
 ## Changing a package
 
@@ -66,9 +66,26 @@ them reaches testers or the stores.
 
 The script URL carries a content hash (`hisab.js?v=…`), so testers always load the latest build.
 
+## First TestFlight build (Hisab UAT)
+
+The first build needs one Apple sign-in on the owner's Windows computer (PowerShell), so that Expo can
+create the signing profile for `om.hisab.app.uat`. The certificate and the upload key already exist in the Expo
+account. The free plan gives 15 iPhone builds a month. Only with the owner's approval:
+
+```powershell
+git clone -b claude/hisab-accounting-app-lxbi0i https://github.com/KaliHashmi/billionpixels.github.io.git hisab-code
+cd hisab-code/hisab
+npm.cmd ci
+npx.cmd eas-cli@latest login
+npx.cmd eas-cli@latest build --platform ios --profile uat-testflight --auto-submit
+```
+
+Use `npm ci`, never `npm install`: the build server refuses a lock file rewritten by a newer npm. `npx expo-doctor` lists
+newer package versions; see "Changing a package" above before updating any of them.
+
 ## One-time setup
 
-1. **Expo:** run `npx eas-cli@latest login`, then `npx eas-cli@latest init`. Store the project id as `EAS_PROJECT_ID`.
+1. **Expo:** done on 30 Dec 2026. The project is `@atnd/hisab`; its id is in `app.config.ts`.
 2. **Apple:**
    - A Developer Program membership.
    - Two App Store Connect apps: production, and UAT for TestFlight only.

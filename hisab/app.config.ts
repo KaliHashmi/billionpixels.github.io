@@ -14,7 +14,8 @@ const VARIANT = (process.env.APP_VARIANT ?? 'development') as Variant;
 // Permanent app ID chosen by the owner on 29 Nov 2026 (same style as ATND's om.atnd.app). It can never change after the
 // first upload to the App Store or Google Play; HISAB_BUNDLE_ID exists only for local experiments.
 const BUNDLE_ID = process.env.HISAB_BUNDLE_ID ?? 'om.hisab.app';
-const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID;
+// The Hisab project on Expo (@atnd/hisab). Not a secret: it only names the project.
+const EAS_PROJECT_ID = 'ff7fbf96-61ca-4979-a609-d1a0af175f99';
 /** Only for hosted browser previews: a placeholder base path rewritten when the page loads. */
 const WEB_BASE = process.env.HISAB_WEB_BASE;
 /** Hosts the privacy policy, data deletion and support pages linked from the app and the store listings. */
@@ -108,7 +109,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       appVariant: VARIANT,
       supportsRTL: true,
       siteUrl: SITE_URL,
-      ...(EAS_PROJECT_ID ? { eas: { projectId: EAS_PROJECT_ID } } : {}),
+      eas: { projectId: EAS_PROJECT_ID },
     },
   };
 };

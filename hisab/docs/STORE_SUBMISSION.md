@@ -11,12 +11,12 @@ Last reviewed: November 2026.
 Ready now: the app (all tests green on UAT and production builds), the store texts in English and Arabic (`docs/STORE_LISTING.md`), draft screenshots (`store-assets/screenshots-draft/`), the security review and the legal checklist (both re-run 18 Nov), iPhone only.
 
 Waiting on the owner:
-- Apple: the switch of the Apple Developer account from individual to **organization** (FutureX, D-U-N-S number done) is pending Apple's approval. The owner chose to wait for it before TestFlight.
+- Apple: the switch of the Apple Developer account from individual to **organization** (FutureX, D-U-N-S number done) was approved on 30 Dec 2026.
 - Google Play: an organization account ($25 once) with the same D-U-N-S number. Huawei AppGallery: an enterprise account (free).
 
 When the organization account is approved, in this order:
-1. **Register the permanent app ID** `om.hisab.app` (decided by the owner on 29 Nov 2026; checked free on Google Play and the App Store that day) in the Apple Developer account (Identifiers) and use it when creating the app in App Store Connect and Play Console. Test builds use `om.hisab.app.uat`. It is set in `app.config.ts` and can never change after the first upload.
-2. Link Hisab to the Expo account (`eas init`), set `EAS_PROJECT_ID`, and the Apple team in EAS.
+1. (Done 30 Dec 2026, with `om.hisab.app.uat`.) **Register the permanent app ID** `om.hisab.app` (decided by the owner on 29 Nov 2026; checked free on Google Play and the App Store that day) in the Apple Developer account (Identifiers) and use it when creating the app in App Store Connect and Play Console. Test builds use `om.hisab.app.uat`. It is set in `app.config.ts` and can never change after the first upload.
+2. ~~Link Hisab to the Expo account.~~ Done 30 Dec 2026 (`@atnd/hisab`). First TestFlight build: the steps in `docs/RELEASE.md`.
 3. Bump the version if needed, move the CHANGELOG "Unreleased" section to 1.0.0, run `npm run verify`, `npm run test:e2e`, `npm run test:e2e:prod`, `npm run test:perf`.
 4. `npm run build:prod` (with the owner's approval), then `npm run submit:prod` to App Store Connect: the build goes to **TestFlight** (internal testers, no review needed).
 5. The owner tests on a real iPhone in English and Arabic: the remove-line bin buttons, VoiceOver reading the Arabic button names, Face ID, receipt photos, PDF sharing, and a quick double tap on Confirm (an invoice and a payment: one document each, and the second tap does not open Register Payment; `e2e/double-tap.spec.ts` covers this on the web). Replace the draft screenshots with real ones from that iPhone.
