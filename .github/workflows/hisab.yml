@@ -70,8 +70,6 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build:e2e
       - run: npx playwright test
-      # The same business flows on the production build (no demo company).
-      - run: npm run test:e2e:prod
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -79,9 +77,30 @@ jobs:
           path: hisab/playwright-report
           retention-days: 14
 
+  e2e-production:
+    # The same business flows on the production build (no demo company). Beside e2e, not after it: together they passed 20 minutes.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: hisab/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e:prod
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report-production
+          path: hisab/playwright-report
+          retention-days: 14
+
   build:
     if: github.event_name == 'workflow_dispatch'
-    needs: [checks, performance, e2e]
+    needs: [checks, performance, e2e, e2e-production]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
