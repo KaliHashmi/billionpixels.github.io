@@ -63,13 +63,39 @@ export function Screen({ children, contentStyle, ...rest }: ScrollViewProps & { 
   );
 }
 
+// The second half of a double tap must not open something by accident: after a tap on a button, a button or line that
+// has just appeared under the same finger (Confirm → Register Payment, or the next screen's lines) ignores a tap on
+// the same spot for a moment. What was already on screen, and taps anywhere else, are not affected.
+const GHOST_TAP_MS = 400;
+const GHOST_TAP_PX = 30;
+let lastPress = { at: 0, x: 0, y: 0 };
+
+/** Typing in a field means the next tap is deliberate, not the second half of a double tap. */
+export function releaseTapGuard() {
+  lastPress.at = 0;
+}
+
+/** Runs `onPress` unless the tap is the second half of a double tap. Only buttons start the moment (`starts`). */
+function useTapGuard(onPress: (() => void) | undefined, starts = false) {
+  const [shownAt] = React.useState(() => Date.now());
+  return (e: GestureResponderEvent) => {
+    const at = Date.now();
+    const { pageX: x = 0, pageY: y = 0 } = e.nativeEvent ?? {};
+    const sameSpot = Math.abs(x - lastPress.x) < GHOST_TAP_PX && Math.abs(y - lastPress.y) < GHOST_TAP_PX;
+    if (shownAt >= lastPress.at && at - lastPress.at < GHOST_TAP_MS && sameSpot) return;
+    if (starts) lastPress = { at, x, y };
+    onPress?.();
+  };
+}
+
 /** Inside a card a heading sits at the top with room below it; between cards it needs room above. */
 const InCard = React.createContext(false);
 
 export function Card({ children, style, onPress }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }) {
+  const press = useTapGuard(onPress);
   if (onPress) {
     return (
-      <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && styles.pressed, style]}>
+      <Pressable onPress={press} style={({ pressed }) => [styles.card, pressed && styles.pressed, style]}>
         <InCard.Provider value>{children}</InCard.Provider>
       </Pressable>
     );
@@ -98,6 +124,7 @@ const SHORT_VALUE = 18;
 
 export function Row({ label, value, bold, valueStyle, onPress }: { label: string; value?: React.ReactNode; bold?: boolean; valueStyle?: StyleProp<TextStyle>; onPress?: () => void }) {
   const large = useLargeText();
+  const press = useTapGuard(onPress);
   const content = (
     <View style={[styles.row, large && styles.stacked]}>
       <Text style={[styles.rowLabel, bold && styles.bold]}>{label}</Text>
@@ -111,7 +138,7 @@ export function Row({ label, value, bold, valueStyle, onPress }: { label: string
       )}
     </View>
   );
-  return onPress ? <Pressable onPress={onPress}>{content}</Pressable> : content;
+  return onPress ? <Pressable onPress={press}>{content}</Pressable> : content;
 }
 
 export function Divider() {
@@ -143,6 +170,7 @@ export function ListItem({
 }) {
   const large = useLargeText();
   const { rtl } = useT();
+  const press = useTapGuard(onPress);
   const figures = (
     <View style={{ alignItems: large ? 'flex-start' : 'flex-end' }}>
       {!!right && <Text style={styles.listRight}>{right}</Text>}
@@ -152,7 +180,7 @@ export function ListItem({
     </View>
   );
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.listItem, pressed && onPress && styles.pressed]}>
+    <Pressable onPress={onPress && press} style={({ pressed }) => [styles.listItem, pressed && onPress && styles.pressed]}>
       {icon && <Icon name={icon} size={22} color={colors.primary} style={{ marginEnd: space.md }} />}
       <View style={{ flex: 1 }}>
         {/* In a browser a title without Arabic letters (INV/2027/00001) would otherwise sit at the left in Arabic. */}
@@ -205,8 +233,9 @@ export function MenuHeading({ children }: { children: string }) {
 }
 
 export function MenuItem({ icon, title, subtitle, onPress, count }: { icon: IconName; title: string; subtitle?: string; onPress: () => void; count?: number }) {
+  const press = useTapGuard(onPress);
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.listItem, pressed && styles.pressed]}>
+    <Pressable onPress={press} style={({ pressed }) => [styles.listItem, pressed && styles.pressed]}>
       <View style={styles.menuIcon}>
         <Icon name={icon} size={20} color={colors.primary} />
       </View>
@@ -258,18 +287,6 @@ export function Badge({ label, tone }: { label: string; tone: string }) {
   );
 }
 
-// The second half of a double tap must not open something by accident: after a tap, a button that has just
-// appeared under the same finger (Confirm → Register Payment, or the next screen's buttons) ignores a tap on the
-// same spot for a moment. Buttons that were already on screen, and taps anywhere else, are not affected.
-const GHOST_TAP_MS = 400;
-const GHOST_TAP_PX = 30;
-let lastPress = { at: 0, x: 0, y: 0 };
-
-/** Typing in a field means the next tap is deliberate, not the second half of a double tap. */
-export function releaseTapGuard() {
-  lastPress.at = 0;
-}
-
 export function Button({
   title,
   onPress,
@@ -296,15 +313,7 @@ export function Button({
 }) {
   const bg = variant === 'primary' ? colors.primary : variant === 'danger' ? colors.danger : variant === 'secondary' || variant === 'dangerQuiet' ? '#fff' : 'transparent';
   const fg = variant === 'primary' || variant === 'danger' ? '#fff' : variant === 'dangerQuiet' ? colors.danger : colors.primary;
-  const [shownAt] = React.useState(() => Date.now());
-  const press = (e: GestureResponderEvent) => {
-    const at = Date.now();
-    const { pageX: x = 0, pageY: y = 0 } = e.nativeEvent ?? {};
-    const sameSpot = Math.abs(x - lastPress.x) < GHOST_TAP_PX && Math.abs(y - lastPress.y) < GHOST_TAP_PX;
-    if (shownAt >= lastPress.at && at - lastPress.at < GHOST_TAP_MS && sameSpot) return;
-    lastPress = { at, x, y };
-    onPress();
-  };
+  const press = useTapGuard(onPress, true);
   return (
     <Pressable
       accessibilityRole="button"

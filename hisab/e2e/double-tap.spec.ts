@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { expectNoErrors, watchErrors } from './helpers';
+import { demoSignIn, expectNoErrors, readTheScreen, watchErrors } from './helpers';
 
 // A quick second tap on "Confirm" (a nervous finger, a slow phone) must not record the same document twice.
 
@@ -85,4 +85,42 @@ test('a double tap on Confirm records one invoice, one payment, one credit note 
   await page.waitForURL(/\/payments\/(?!new)/);
   expect(await books(page), 'after the advance receipt').toMatchObject({ payments: 2 });
   await expectNoErrors(page, errors);
+});
+
+// Found on the live site on 1 Jan 2027: the second tap on Confirm opened the invoice line of the new receipt.
+test('the second half of a double tap does not open the line that appears under the finger', async ({ page }) => {
+  await demoSignIn(page, 'admin');
+  await page.goto('/config/partners?kind=customer');
+  await page.getByText('Al Noor Hypermarket').click();
+  const button = page.getByRole('button', { name: 'Invoices', exact: true });
+  await readTheScreen(page);
+  const box = (await button.boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+
+  // The second tap comes from inside the page, in the very moment a line is under the finger: the test itself is too slow.
+  const secondTap = page.evaluate(
+    ([px, py]) =>
+      new Promise<number>((done) => {
+        let first = 0;
+        document.addEventListener('click', () => (first ||= performance.now()), true);
+        const look = () => {
+          const under = document.elementFromPoint(px, py);
+          const line = location.pathname.endsWith('/moves') && under?.closest('[tabindex="0"]');
+          if (!line || !/INV\//.test(line.textContent ?? '')) return requestAnimationFrame(look);
+          const after = performance.now() - first;
+          under!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: px, clientY: py }));
+          done(after);
+        };
+        look();
+      }),
+    [x, y],
+  );
+  await page.mouse.click(x, y);
+  expect(await secondTap, 'the second tap came within a double tap').toBeLessThan(400);
+  await page.waitForTimeout(600);
+  await expect(page).toHaveURL(/\/moves\?/);
+
+  // The same tap a moment later is meant, and opens the line.
+  await page.mouse.click(x, y);
+  await expect(page).toHaveURL(/\/moves\/(?!new)[^?]+$/);
 });
