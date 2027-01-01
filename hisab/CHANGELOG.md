@@ -15,6 +15,7 @@ All notable changes to Hisab. Versions follow [semantic versioning](https://semv
 ### Look and order (1 Jan 2027)
 - Invoices and bills: one big main button (Confirm, then Register Payment), the other actions in an even grid, and cancelling or deleting on its own below.
 - An issued invoice shows its total and the amount due at the top, and its details as plain lines: no grey or empty boxes. Vouchers, payroll, reminders and the VAT return have the same button order.
+- Signing in with Enter right after the last letter no longer refuses a right password on a slow phone.
 - A double tap on a button no longer opens the line that appears under the finger on the next page; before, only buttons ignored the second tap.
 - A long name on a record's own page is shown in full, never cut after two lines.
 - New Invoice and New Bill are the first shortcuts on the dashboard.

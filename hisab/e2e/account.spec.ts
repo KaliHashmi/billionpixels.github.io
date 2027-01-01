@@ -70,3 +70,17 @@ for (const lang of ['en', 'ar'] as const) {
     await expect(register).toBeVisible();
   });
 }
+
+// Found on the simulated iPhone on 1 Jan 2027: Enter right after the last letter, on a slow phone, checked the
+// password without its last letters. Here the box holds one letter more than the app has heard of.
+test('Enter signs in with what is in the password box, also when the app is a letter behind', async ({ page }) => {
+  await loadDemo(page);
+  const inputs = page.locator('input');
+  await inputs.nth(0).fill('admin');
+  await inputs.nth(1).fill('demo123');
+  await inputs.nth(1).evaluate((box: HTMLInputElement) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(box, 'demo1234');
+  });
+  await inputs.nth(1).press('Enter');
+  await expect(page.getByLabel('My Account')).toBeVisible();
+});

@@ -3,7 +3,7 @@
 # Packages are on the list because a mismatched one closed the iPhone app at opening (28 Dec 2026), which the browser
 # tests can't see.
 # Before a TestFlight or store build, start it for the newest app code by changing the next line.
-# App code under test: 8462283 (1 Jan 2027, the second TestFlight build).
+# App code under test: the sign-in fix of 1 Jan 2027 (the second TestFlight build).
 name: Hisab iPhone Simulator
 
 on:

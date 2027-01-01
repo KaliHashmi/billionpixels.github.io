@@ -1,9 +1,11 @@
 # From the sign-in screen, as the demo administrator.
 appId: om.hisab.app.uat
 ---
+# At the right end, behind the last letter in both languages: erasing starts there.
 - tapOn:
     text: ${output.w.username}
     index: 1
+    point: 97%,50%
 - eraseText
 - inputText: admin
 - waitForAnimationToEnd

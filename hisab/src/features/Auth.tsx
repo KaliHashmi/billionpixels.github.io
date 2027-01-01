@@ -75,11 +75,11 @@ export function LoginScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const submit = () => {
+  const submit = (typed: string) => {
     setBusy(true);
     // Let the spinner render before the (CPU-bound) password check.
     setTimeout(() => {
-      const err = login(username, password, keep);
+      const err = login(username, typed, keep);
       setBusy(false);
       if (err) {
         setError(t(err));
@@ -108,7 +108,7 @@ export function LoginScreen() {
         <TextField label={t('Password')} value={password} onChange={setPassword} secure autoCapitalize="none" onSubmit={submit} />
         <SwitchField label={t('Keep me signed in')} value={keep} onChange={changeKeep} />
         {!!error && <Text style={{ color: colors.danger, marginBottom: space.md }}>{error}</Text>}
-        <Button title={t(busy ? 'Signing in…' : 'Sign in')} icon="log-in-outline" onPress={submit} disabled={busy || !username || !password} />
+        <Button title={t(busy ? 'Signing in…' : 'Sign in')} icon="log-in-outline" onPress={() => submit(password)} disabled={busy || !username || !password} />
         {bioUser && <Button title={t('Unlock with Face ID / fingerprint')} icon="finger-print-outline" variant="secondary" onPress={biometric} style={{ marginTop: space.sm }} />}
       </Card>
       {demo && (

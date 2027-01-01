@@ -97,26 +97,31 @@ test('the second half of a double tap does not open the line that appears under 
   const box = (await button.boundingBox())!;
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
 
-  // The second tap comes from inside the page, in the very moment a line is under the finger: the test itself is too slow.
+  // The second tap comes from inside the page, the moment a line is under the finger, and the app's clock stands still
+  // between the two: a busy computer must not turn the double tap into two slow ones.
   const secondTap = page.evaluate(
     ([px, py]) =>
-      new Promise<number>((done) => {
-        let first = 0;
-        document.addEventListener('click', () => (first ||= performance.now()), true);
+      new Promise<void>((done) => {
+        const clock = Date.now;
+        const stop = () => {
+          const now = clock();
+          Date.now = () => now;
+        };
+        document.addEventListener('click', stop, { capture: true, once: true });
         const look = () => {
           const under = document.elementFromPoint(px, py);
           const line = location.pathname.endsWith('/moves') && under?.closest('[tabindex="0"]');
           if (!line || !/INV\//.test(line.textContent ?? '')) return requestAnimationFrame(look);
-          const after = performance.now() - first;
           under!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: px, clientY: py }));
-          done(after);
+          Date.now = clock;
+          done();
         };
         look();
       }),
     [x, y],
   );
   await page.mouse.click(x, y);
-  expect(await secondTap, 'the second tap came within a double tap').toBeLessThan(400);
+  await secondTap;
   await page.waitForTimeout(600);
   await expect(page).toHaveURL(/\/moves\?/);
 

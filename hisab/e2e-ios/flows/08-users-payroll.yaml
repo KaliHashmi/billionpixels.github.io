@@ -44,9 +44,11 @@ name: 08-users-payroll
 - takeScreenshot: ${L}-user-02-list
 - runFlow:
     file: ../parts/sign-out.yaml
+# At the right end, behind the last letter in both languages: erasing starts there.
 - tapOn:
     text: ${output.w.username}
     index: 1
+    point: 97%,50%
 - eraseText
 - inputText: sara
 - tapOn:

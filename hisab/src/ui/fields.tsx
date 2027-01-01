@@ -52,7 +52,8 @@ export function TextField({
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   /** Password entry (hidden text, no autocorrect). */
   secure?: boolean;
-  onSubmit?: () => void;
+  /** Enter: gets the text in the box, which can be a letter ahead of `value` on a slow phone. */
+  onSubmit?: (text: string) => void;
 }) {
   const { rtl } = useT();
   if (!editable) return <ReadOnly label={label} value={value} />;
@@ -74,7 +75,7 @@ export function TextField({
         secureTextEntry={secure}
         autoCorrect={secure ? false : undefined}
         textContentType={secure ? 'password' : undefined}
-        onSubmitEditing={onSubmit}
+        onSubmitEditing={(e) => onSubmit?.(e.nativeEvent.text)}
         style={[s.input, inputSide(rtl), multiline && { minHeight: 70, textAlignVertical: 'top' }]}
       />
     </View>
