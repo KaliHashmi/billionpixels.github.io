@@ -16,7 +16,7 @@
     var base = m ? m[1] : location.pathname.replace(/[^/]*$/, '').replace(/\/$/, '');
     self.__HB__ = base;
     var s = document.createElement('script');
-    s.src = base + '/js/hisab.js?v=' + (/\/hisab-uat$/.test(base) ? 'cc4e73f69c67' : 'dcbe788ee57f');
+    s.src = base + '/js/hisab.js?v=' + (/\/hisab-uat$/.test(base) ? '2cede282509c' : 'c442658275db');
     s.onerror = function () { document.getElementById('boot').textContent = 'Hisab could not load. Reload the page.'; };
     document.body.appendChild(s);
   })();
