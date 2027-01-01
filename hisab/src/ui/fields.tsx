@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { addDays, isValidISODate, today } from '../domain/utils';
 import { matchesSearch } from './search';
 import { useT } from '../i18n';
-import { Icon, IconButton, IconName, releaseTapGuard, SearchBar, useLargeText } from './components';
+import { Icon, IconButton, IconName, inputSide, releaseTapGuard, SearchBar, useLargeText } from './components';
 import { colors, space } from './theme';
 
 function FieldLabel({ label, required }: { label: string; required?: boolean }) {
@@ -42,6 +42,7 @@ export function TextField({
   secure?: boolean;
   onSubmit?: () => void;
 }) {
+  const { rtl } = useT();
   return (
     <View style={s.field}>
       <FieldLabel label={label} required={required} />
@@ -62,7 +63,7 @@ export function TextField({
         autoCorrect={secure ? false : undefined}
         textContentType={secure ? 'password' : undefined}
         onSubmitEditing={onSubmit}
-        style={[s.input, multiline && { minHeight: 70, textAlignVertical: 'top' }, !editable && s.readonly]}
+        style={[s.input, inputSide(rtl), multiline && { minHeight: 70, textAlignVertical: 'top' }, !editable && s.readonly]}
       />
     </View>
   );
@@ -84,6 +85,7 @@ export function NumberField({
   editable?: boolean;
   compact?: boolean;
 }) {
+  const { rtl } = useT();
   const [text, setText] = useState(String(value ?? 0));
   const [prev, setPrev] = useState(value);
   // Follow outside changes without clobbering what the user is typing ("1." stays "1.").
@@ -106,14 +108,14 @@ export function NumberField({
         }}
         keyboardType="decimal-pad"
         selectTextOnFocus
-        style={[s.input, !editable && s.readonly]}
+        style={[s.input, inputSide(rtl), !editable && s.readonly]}
       />
     </View>
   );
 }
 
 export function DateField({ label, value, onChange, required, editable = true }: { label: string; value: string; onChange: (v: string) => void; required?: boolean; editable?: boolean }) {
-  const { t, fmtDate } = useT();
+  const { t, fmtDate, rtl } = useT();
   const large = useLargeText();
   const [text, setText] = useState(value);
   const [prev, setPrev] = useState(value);
@@ -141,7 +143,7 @@ export function DateField({ label, value, onChange, required, editable = true }:
           }}
           placeholder={editable ? 'YYYY-MM-DD' : undefined}
           placeholderTextColor={colors.muted}
-          style={[s.input, { flex: 1, minWidth: large ? '100%' : 0 }, editable && !valid && { borderColor: colors.danger }, !editable && s.readonly]}
+          style={[s.input, inputSide(rtl), { flex: 1, minWidth: large ? '100%' : 0 }, editable && !valid && { borderColor: colors.danger }, !editable && s.readonly]}
           maxLength={editable ? 10 : undefined}
         />
         {editable && (

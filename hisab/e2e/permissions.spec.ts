@@ -11,6 +11,7 @@ const CHANGE = [
   'Recalculate', 'Reverse', 'Reopen Day', 'Undo Reconciliation', 'Undo Clearance', 'Bounced / Returned', 'Unreconcile', 'Delete',
 ];
 const ADD = [
+  'Save Settings', 'Export Backup', 'Restore Backup', 'Delete Company',
   'Save', 'Confirm', 'Duplicate', 'Register Payment', 'Receive Money', 'Pay Money', 'Cash Expense', 'Expense', 'Other Income', 'New', 'New Invoice', 'New Bill', 'New Entry', 'New Payroll',
   'Post Payroll', 'Close Day', 'Close Period', 'Validate', 'Import CSV', 'Post due depreciation', 'Post due depreciation (all assets)', 'Mark as Cleared', 'Take Photo', 'Choose Photo',
   'Scan Paper', 'Upload PDF / Photo', 'Add', 'Add a line', 'Remove line',
@@ -18,7 +19,7 @@ const ADD = [
 const LISTS = [
   '/', '/cashbook', '/bank', '/cash-closing', '/tax-return', '/payroll', '/assets', '/budgets', '/cheques', '/scan', '/items',
   '/moves?type=out_invoice', '/moves?type=in_invoice', '/moves?type=out_refund', '/moves?type=entry', '/payments?partnerType=customer', '/payments?partnerType=supplier',
-  '/config/partners?kind=customer', '/config/employees', '/config/products', '/config/accounts', '/config/taxes', '/config/journals',
+  '/settings', '/account', '/config/partners?kind=customer', '/config/employees', '/config/products', '/config/accounts', '/config/taxes', '/config/journals',
 ];
 
 type Ids = Record<string, string[]>;

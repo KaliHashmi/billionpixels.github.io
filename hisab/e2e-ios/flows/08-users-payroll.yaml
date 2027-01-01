@@ -1,4 +1,4 @@
-# The administrator adds an accountant, who signs in, chooses a password and can't reach the users; then this month's payroll is posted and paid.
+# The administrator adds an accountant, who signs in, chooses a password and can't reach the users but can open Settings; then this month's payroll is posted and paid.
 appId: om.hisab.app.uat
 name: 08-users-payroll
 ---
@@ -99,6 +99,13 @@ name: 08-users-payroll
 - waitForAnimationToEnd
 - assertVisible: ${output.w.administratorsOnly}
 - takeScreenshot: ${L}-user-05-refused
+# Settings open for the accountant too, to read; only an administrator changes the company's settings.
+- openLink: hisab-uat:///settings
+- extendedWaitUntil:
+    visible: ${output.w.onlyAdministrator}
+    timeout: 30000
+- assertNotVisible: ${output.b.exportBackup}
+- takeScreenshot: ${L}-user-06-settings
 - stopApp
 - launchApp
 - runFlow:

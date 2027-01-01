@@ -6,10 +6,11 @@ import { ENV } from '../config/env';
 import { storage } from '../data/storage';
 import { KEEP_SIGNED_IN_PREF, randomBytes, useStore } from '../data/store';
 import { addUser, changePassword, MIN_PASSWORD_LENGTH } from '../domain/auth';
+import { isDemoCompany } from '../domain/branding';
 import { AccountingError } from '../domain/types';
 import { useT } from '../i18n';
 import { Button, Card, Screen } from '../ui/components';
-import { notify } from '../ui/dialog';
+import { confirm as confirmDialog, notify } from '../ui/dialog';
 import { Segmented, SwitchField, TextField } from '../ui/fields';
 import { colors, space } from '../ui/theme';
 import { LegalLinks, TermsConsent } from '../ui/LegalLinks';
@@ -48,7 +49,7 @@ export function NewPasswordFields({ password, confirm, onPassword, onConfirm }: 
 }
 
 export function LoginScreen() {
-  const { login, startSession, state } = useStore();
+  const { login, startSession, state, replace } = useStore();
   const { t } = useT();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -92,7 +93,11 @@ export function LoginScreen() {
     if (res.success && bioUser) startSession(bioUser, keep);
   };
 
-  const demo = ENV.allowDemoData && state?.users.some((u) => u.username === 'admin') && state.settings.companyName.includes('Demo');
+  const demo = ENV.allowDemoData && !!state && isDemoCompany(state);
+  const leaveDemo = async () => {
+    if (!(await confirmDialog(t('Leave the demo?'), t('The demo company and anything you added to it will be erased from this device. Then you can register your own company.'), t('Leave the demo'), true))) return;
+    await replace(null).catch((e) => notify(t('Saving failed'), String(e)));
+  };
 
   return (
     <Shell>
@@ -106,7 +111,12 @@ export function LoginScreen() {
         <Button title={t(busy ? 'Signing in…' : 'Sign in')} icon="log-in-outline" onPress={submit} disabled={busy || !username || !password} />
         {bioUser && <Button title={t('Unlock with Face ID / fingerprint')} icon="finger-print-outline" variant="secondary" onPress={biometric} style={{ marginTop: space.sm }} />}
       </Card>
-      {demo && <Text style={{ textAlign: 'center', color: colors.muted }}>{t('Demo login: admin / demo1234')}</Text>}
+      {demo && (
+        <>
+          <Text style={{ textAlign: 'center', color: colors.muted }}>{t('Demo login: admin / demo1234')}</Text>
+          <Button title={t('Leave the demo and register my company')} icon="business-outline" variant="secondary" onPress={leaveDemo} />
+        </>
+      )}
       <Text style={{ textAlign: 'center', color: colors.muted, fontSize: 12 }}>{t('Forgot your password? Ask your administrator to reset it.')}</Text>
     </Shell>
   );

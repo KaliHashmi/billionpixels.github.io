@@ -21,6 +21,9 @@ import { colors, radius, space } from './theme';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
+/** A text box does not follow the app's Arabic by itself on an iPhone: its words would start at the left. */
+export const inputSide = (rtl: boolean): TextStyle | false => rtl && { textAlign: 'right' };
+
 /** An icon is a picture beside the words: hidden from screen readers, which would read its font character aloud. */
 export function Icon({ style, ...rest }: Omit<React.ComponentProps<typeof Ionicons>, 'style'> & { style?: StyleProp<ViewStyle> }) {
   return (
@@ -109,23 +112,27 @@ export function ListItem({
   onPress?: () => void;
 }) {
   const large = useLargeText();
+  const { rtl } = useT();
   const figures = (
     <View style={{ alignItems: large ? 'flex-start' : 'flex-end' }}>
       {!!right && <Text style={styles.listRight}>{right}</Text>}
       {!!rightSub && <Text style={styles.listSubtitle}>{rightSub}</Text>}
-      {badge}
+      {/* In its own box the badge lines up with the amount; on its own it keeps to the start of the column. */}
+      {!!badge && <View>{badge}</View>}
     </View>
   );
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.listItem, pressed && onPress && styles.pressed]}>
       {icon && <Icon name={icon} size={22} color={colors.primary} style={{ marginEnd: space.md }} />}
       <View style={{ flex: 1 }}>
-        <Text style={styles.listTitle} numberOfLines={large ? undefined : 2}>
+        {/* In a browser a title without Arabic letters (INV/2027/00001) would otherwise sit at the left in Arabic. */}
+        <Text style={[styles.listTitle, rtl && Platform.OS === 'web' && { textAlign: 'right' }]} numberOfLines={large ? undefined : 2}>
           {title}
         </Text>
         {!!subtitle && (
           <Text style={styles.listSubtitle} numberOfLines={large ? undefined : 6}>
-            {subtitle}
+            {/* The mark keeps the order right-to-left when an Arabic line starts with an English name. */}
+            {rtl ? `\u200F${subtitle}` : subtitle}
           </Text>
         )}
         {large && figures}
@@ -210,6 +217,7 @@ export function Button({
   disabled,
   style,
   small,
+  inGrid,
   testID,
 }: {
   title: string;
@@ -219,6 +227,8 @@ export function Button({
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   small?: boolean;
+  /** Set by ButtonGrid: the words start beside the icon, also when they take two lines. */
+  inGrid?: boolean;
   /** Stable handle for automated tests. */
   testID?: string;
 }) {
@@ -250,13 +260,20 @@ export function Button({
     >
       {icon && <Icon name={icon} size={small ? 16 : 18} color={fg} />}
       {/* A long title (large text, Arabic) wraps inside the button instead of running off the screen. */}
-      <Text style={[styles.buttonText, small && { fontSize: 13 }, { color: fg, flexShrink: 1, textAlign: 'center' }]}>{title}</Text>
+      <Text style={[styles.buttonText, small && { fontSize: 13 }, { color: fg, flexShrink: 1, textAlign: inGrid ? 'auto' : 'center' }]}>{title}</Text>
     </Pressable>
   );
 }
 
 export function ButtonRow({ children }: { children: React.ReactNode }) {
   return <View style={styles.buttonRow}>{children}</View>;
+}
+
+/** Shortcuts of equal rank: two to a row, the same size, icons lined up; one alone fills the row. With larger text, one to a row. */
+export function ButtonGrid({ children }: { children: React.ReactNode }) {
+  const large = useLargeText();
+  const buttons = React.Children.toArray(children) as React.ReactElement<{ style?: StyleProp<ViewStyle>; inGrid?: boolean }>[];
+  return <View style={styles.buttonRow}>{buttons.map((b) => React.cloneElement(b, { inGrid: true, style: [styles.gridButton, large && { flexBasis: '100%' }, b.props.style] }))}</View>;
 }
 
 export function Fab({ onPress, icon = 'add' }: { onPress: () => void; icon?: IconName }) {
@@ -307,7 +324,7 @@ export function Loading() {
 }
 
 export function SearchBar({ value, onChangeText, placeholder }: { value: string; onChangeText: (s: string) => void; placeholder?: string }) {
-  const { t } = useT();
+  const { t, rtl } = useT();
   return (
     <View style={styles.search}>
       <Icon name="search" size={18} color={colors.muted} />
@@ -320,7 +337,7 @@ export function SearchBar({ value, onChangeText, placeholder }: { value: string;
         }}
         placeholder={placeholder ?? t('Search…')}
         placeholderTextColor={colors.muted}
-        style={styles.searchInput}
+        style={[styles.searchInput, inputSide(rtl)]}
         autoCorrect={false}
         clearButtonMode="while-editing"
       />
@@ -438,6 +455,7 @@ export const styles = StyleSheet.create({
   button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 8, paddingVertical: 12, paddingHorizontal: 16, borderWidth: 1, maxWidth: '100%' },
   buttonSmall: { paddingVertical: 7, paddingHorizontal: 12 },
   buttonText: { fontSize: 15, fontWeight: '600' },
+  gridButton: { flexGrow: 1, flexShrink: 1, flexBasis: '45%', minHeight: 44, justifyContent: 'flex-start', paddingHorizontal: space.sm },
   buttonRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   fab: {
     position: 'absolute',

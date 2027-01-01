@@ -77,9 +77,9 @@ export default function AccountScreen() {
         <>
           <SectionTitle>{t('Administration')}</SectionTitle>
           <MenuItem icon="people-outline" title={t('Users & Access')} onPress={() => router.push('/users')} />
-          <MenuItem icon="settings-outline" title={t('Settings')} onPress={() => router.push('/settings')} />
         </>
       )}
+      <MenuItem icon="settings-outline" title={t('Settings')} onPress={() => router.push('/settings')} />
       <Card>
         <SectionTitle>{t('Delete My Account')}</SectionTitle>
         <Text style={{ color: colors.muted, marginVertical: space.sm }}>

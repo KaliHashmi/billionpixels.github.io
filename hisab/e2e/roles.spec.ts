@@ -26,7 +26,7 @@ for (const c of cases) {
 
 test('administration screens are for administrators only', async ({ page }) => {
   await demoSignIn(page, 'accountant');
-  const pages = { '/settings': 'Settings', '/users': 'Users & Access', '/users/new': 'New User', '/stamp': 'Stamp & Signature', '/audit': 'Audit Log' };
+  const pages = { '/users': 'Users & Access', '/users/new': 'New User', '/stamp': 'Stamp & Signature', '/audit': 'Audit Log' };
   for (const [path, title] of Object.entries(pages)) {
     await page.goto(path);
     await expect(page.getByText('Administrators only')).toBeVisible();
@@ -34,6 +34,41 @@ test('administration screens are for administrators only', async ({ page }) => {
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
   }
 });
+
+test('the administrator adds the stamp and signature from Settings', async ({ page }) => {
+  await demoSignIn(page, 'admin');
+  await page.goto('/accounting');
+  await expect(page.getByText('Stamp & Signature', { exact: true })).toHaveCount(0);
+  await page.getByText('Settings', { exact: true }).filter({ visible: true }).first().click();
+  await page.getByText('Stamp & Signature', { exact: true }).filter({ visible: true }).first().click();
+  await expect(page.getByRole('heading', { name: 'Stamp & Signature', exact: true })).toBeVisible();
+});
+
+// Owner's request, 1 Jan 2027: everyone can open Settings; only administrators change the company's settings there.
+for (const user of ['owner', 'accountant'] as const) {
+  test(`${user}: opens Settings from the menu, changes the language, and can only read the company's settings`, async ({ page }) => {
+    const errors = watchErrors(page);
+    await demoSignIn(page, user);
+    for (const from of ['/account', '/accounting']) {
+      await page.goto(from);
+      await page.getByText('Settings', { exact: true }).filter({ visible: true }).first().click();
+      await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
+      await page.goBack();
+    }
+    await page.goto('/settings');
+    await expect(page.getByText('Only an administrator can change the company settings.')).toBeVisible();
+    for (const admin of ['Save Settings', 'Export Backup', 'Restore Backup', 'Delete Company', 'Lock entries', 'Stamp & Signature']) await expect(page.getByText(admin, { exact: true }), admin).toHaveCount(0);
+    await expect(page.locator('input, textarea')).toHaveCount(0);
+    await page.getByText('العربية', { exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'الإعدادات', exact: true })).toBeVisible();
+    // The choice stays after the app is opened again, and English comes back the same way.
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'الإعدادات', exact: true })).toBeVisible();
+    await page.getByText('English', { exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
+    await expectNoErrors(page, errors);
+  });
+}
 
 test('administrator cancels an issued invoice with a credit note; both stay on record', async ({ page }) => {
   const errors = watchErrors(page);

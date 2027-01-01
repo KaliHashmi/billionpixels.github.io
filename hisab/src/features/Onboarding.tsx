@@ -6,6 +6,7 @@ import { migrate } from '../data/persistence';
 import { randomBytes, useStore } from '../data/store';
 import { addUser } from '../domain/auth';
 import { acceptTerms, needsTermsAcceptance } from '../domain/legal';
+import { DEMO_ACCEPTED_BY } from '../domain/branding';
 import { createDemoCompany } from '../domain/seed';
 import { COUNTRIES, createCompany, CURRENCIES } from '../domain/template';
 import { useT } from '../i18n';
@@ -123,7 +124,7 @@ export default function Onboarding() {
         </Card>
         <Button title={t('Restore from Backup')} icon="cloud-download-outline" variant="secondary" onPress={restore} />
         {ENV.allowDemoData && (
-          <Button title={`${t('Load Demo Company')} (${ENV.label})`} icon="flask-outline" variant="secondary" onPress={() => !mustAgree() && replace(acceptTerms(createDemoCompany(), { name: 'Demo company' })).catch(saveFailed)} />
+          <Button title={`${t('Load Demo Company')} (${ENV.label})`} icon="flask-outline" variant="secondary" onPress={() => !mustAgree() && replace(acceptTerms(createDemoCompany(), { name: DEMO_ACCEPTED_BY })).catch(saveFailed)} />
         )}
         <Text style={{ textAlign: 'center', color: colors.muted, fontSize: 12 }}>
           {t('Version')} {ENV.version}

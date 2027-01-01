@@ -1,6 +1,8 @@
-import { documentBranding, generatedStampSvg, signatureSvg, svgDataUri, svgFromDataUri, toBase64 } from '../src/domain/branding';
+import { DEMO_ACCEPTED_BY, DEMO_COMPANY_NAME, documentBranding, generatedStampSvg, isDemoCompany, signatureSvg, svgDataUri, svgFromDataUri, toBase64 } from '../src/domain/branding';
+import { acceptTerms } from '../src/domain/legal';
 import { createDemoCompany } from '../src/domain/seed';
 import { createCompany, ensureCompanyDefaults } from '../src/domain/template';
+import { AppState } from '../src/domain/types';
 import { invoiceHtml, reportHtml, statementHtml, voucherHtml } from '../src/services/documents';
 
 describe('stamp and signature', () => {
@@ -61,5 +63,22 @@ describe('stamp and signature', () => {
       const bytes = new TextEncoder().encode(text);
       expect(toBase64(bytes)).toBe(btoa(String.fromCharCode(...bytes)));
     }
+  });
+});
+
+describe('leaving the demo without a sign-in', () => {
+  const accepted = (state: AppState, name: string, id?: string) => acceptTerms(state, { id, name });
+
+  it('is offered for the demo company only', () => {
+    expect(isDemoCompany(accepted(createDemoCompany(), DEMO_ACCEPTED_BY))).toBe(true);
+  });
+
+  it('is never offered for a company somebody registered, renamed or restored', () => {
+    const own = createCompany({ companyName: 'Demo Trading', currency: 'OMR', vatRate: 5, country: 'OM' });
+    expect(isDemoCompany(accepted(own, 'Ahmed (admin)', 'u1'))).toBe(false);
+    const sameName = createCompany({ companyName: DEMO_COMPANY_NAME, currency: 'OMR', vatRate: 5, country: 'OM' });
+    expect(isDemoCompany(accepted(sameName, 'Demo company', 'u1'))).toBe(false);
+    const demo = accepted(createDemoCompany(), DEMO_ACCEPTED_BY);
+    expect(isDemoCompany({ ...demo, settings: { ...demo.settings, companyName: 'My Real Company' } })).toBe(false);
   });
 });

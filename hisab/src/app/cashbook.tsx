@@ -6,7 +6,7 @@ import { PAYMENT_METHOD_LABELS } from '../domain/engine';
 import { round } from '../domain/utils';
 import { journalOptions } from '../features/entities';
 import { useT } from '../i18n';
-import { Badge, Button, ButtonRow, Card, Chips, EmptyState, ListItem, Row, SearchBar } from '../ui/components';
+import { Badge, Button, ButtonGrid, Card, Chips, EmptyState, ListItem, Row, SearchBar } from '../ui/components';
 import { SelectField } from '../ui/fields';
 import { colors, space } from '../ui/theme';
 import { matchesSearch } from '../ui/search';
@@ -62,13 +62,13 @@ export default function CashBook() {
               <Row label={t('Balance in books')} value={money(balance)} bold />
               <Row label={t('Total received')} value={money(totalIn)} valueStyle={{ color: colors.success }} />
               <Row label={t('Total paid')} value={money(totalOut)} valueStyle={{ color: colors.danger }} />
-              <ButtonRow>
-                {can.create && <Button small title={t('Receive Money')} icon="arrow-down-circle-outline" onPress={() => router.push({ pathname: '/payments/new', params: { partnerType: 'customer', direction: 'inbound', journalId } })} />}
-                {can.create && <Button small title={t('Pay Money')} icon="arrow-up-circle-outline" onPress={() => router.push({ pathname: '/payments/new', params: { partnerType: 'supplier', direction: 'outbound', journalId } })} />}
+              <ButtonGrid>
+                {can.create && <Button small variant="secondary" title={t('Receive Money')} icon="arrow-down-circle-outline" onPress={() => router.push({ pathname: '/payments/new', params: { partnerType: 'customer', direction: 'inbound', journalId } })} />}
+                {can.create && <Button small variant="secondary" title={t('Pay Money')} icon="arrow-up-circle-outline" onPress={() => router.push({ pathname: '/payments/new', params: { partnerType: 'supplier', direction: 'outbound', journalId } })} />}
                 {can.create && <Button small variant="secondary" title={t('Expense')} icon="wallet-outline" onPress={() => router.push({ pathname: '/payments/new', params: { partnerType: 'other', direction: 'outbound', journalId } })} />}
                 {can.create && <Button small variant="secondary" title={t('Other Income')} icon="add-circle-outline" onPress={() => router.push({ pathname: '/payments/new', params: { partnerType: 'other', direction: 'inbound', journalId } })} />}
                 {journal?.type === 'bank' && <Button small variant="secondary" title={t('Reconcile')} icon="git-compare-outline" onPress={() => router.push({ pathname: '/bank', params: { journalId } })} />}
-              </ButtonRow>
+              </ButtonGrid>
             </Card>
             <SearchBar value={q} onChangeText={setQ} />
             <Chips

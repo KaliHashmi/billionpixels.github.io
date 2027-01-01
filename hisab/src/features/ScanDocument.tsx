@@ -10,7 +10,7 @@ import { AppState, Move } from '../domain/types';
 import { today } from '../domain/utils';
 import { useT } from '../i18n';
 import { pickDocumentFiles, pickReceiptPhoto } from '../services/files';
-import { Button, ButtonRow, Card, Row, SectionTitle } from '../ui/components';
+import { Button, ButtonGrid, Card, Row, SectionTitle } from '../ui/components';
 import { notify } from '../ui/dialog';
 import { Segmented } from '../ui/fields';
 import { colors, space } from '../ui/theme';
@@ -140,10 +140,10 @@ export function ScanButtons({ card }: { card?: boolean }) {
     }
   };
   const buttons = (
-    <ButtonRow>
-      <Button small title={t('Scan Paper')} icon="scan-outline" onPress={() => start(async () => { const d = await pickReceiptPhoto('camera'); return d ? [{ dataUri: d, mimeType: 'image/jpeg' }] : []; })} />
+    <ButtonGrid>
+      <Button small variant="secondary" title={t('Scan Paper')} icon="scan-outline" onPress={() => start(async () => { const d = await pickReceiptPhoto('camera'); return d ? [{ dataUri: d, mimeType: 'image/jpeg' }] : []; })} />
       <Button small variant="secondary" title={t('Upload PDF / Photo')} icon="document-attach-outline" onPress={() => start(pickDocumentFiles)} />
-    </ButtonRow>
+    </ButtonGrid>
   );
   if (!card) return buttons;
   return (

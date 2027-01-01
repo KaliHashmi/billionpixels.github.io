@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { demoSignIn, DEMO_PASSWORD, expectNoErrors, signIn, watchErrors } from './helpers';
+import { demoSignIn, DEMO_PASSWORD, expectNoErrors, loadDemo, signIn, watchErrors } from './helpers';
 
 async function deleteMyAccount(page: import('@playwright/test').Page, password: string) {
   await page.goto('/account');
@@ -53,3 +53,20 @@ test('Delete Company erases the books and the saved sign-in', async ({ page }) =
   const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k !== 'hisab:pref:lang'));
   expect(keys).toEqual([]);
 });
+
+for (const lang of ['en', 'ar'] as const) {
+  test(`${lang}: from the demo's sign-in screen back to registering a company`, async ({ page }) => {
+    await loadDemo(page, lang);
+    const leave = lang === 'ar' ? 'مغادرة النسخة التجريبية وتسجيل شركتي' : 'Leave the demo and register my company';
+    const register = page.getByText(lang === 'ar' ? 'إعداد شركتك' : 'Set up your company', { exact: true });
+    await page.getByText(leave, { exact: true }).click();
+    await page.getByText(lang === 'ar' ? 'إلغاء' : 'Cancel', { exact: true }).last().click();
+    await expect(page.getByText(leave, { exact: true })).toBeVisible();
+    await expect(register).toHaveCount(0);
+    await page.getByText(leave, { exact: true }).click();
+    await page.getByText(lang === 'ar' ? 'مغادرة النسخة التجريبية' : 'Leave the demo', { exact: true }).last().click();
+    await expect(register).toBeVisible();
+    await page.reload();
+    await expect(register).toBeVisible();
+  });
+}

@@ -6,7 +6,7 @@ import { dashboard, JournalCard } from '../../domain/reports';
 import { ScanButtons } from '../../features/ScanDocument';
 import { useT } from '../../i18n';
 import { monthName } from '../../i18n/translate';
-import { BarChart, Button, ButtonRow, Card, Kpi, Legend, Row, Screen, SectionTitle } from '../../ui/components';
+import { BarChart, Button, ButtonGrid, ButtonRow, Card, Kpi, Legend, Row, Screen, SectionTitle } from '../../ui/components';
 import { colors, space } from '../../ui/theme';
 
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -33,12 +33,12 @@ export default function DashboardScreen() {
 
       <ScanButtons card />
 
-      <ButtonRow>
-        {can.create && <Button small title={t('Receive Money')} icon="arrow-down-circle-outline" onPress={() => router.push({ pathname: '/payments/new', params: { partnerType: 'customer' } })} />}
-        {can.create && <Button small title={t('Pay Money')} icon="arrow-up-circle-outline" onPress={() => router.push({ pathname: '/payments/new', params: { partnerType: 'supplier' } })} />}
+      <ButtonGrid>
+        {can.create && <Button small variant="secondary" title={t('Receive Money')} icon="arrow-down-circle-outline" onPress={() => router.push({ pathname: '/payments/new', params: { partnerType: 'customer' } })} />}
+        {can.create && <Button small variant="secondary" title={t('Pay Money')} icon="arrow-up-circle-outline" onPress={() => router.push({ pathname: '/payments/new', params: { partnerType: 'supplier' } })} />}
         {can.create && <Button small variant="secondary" title={t('Cash Expense')} icon="wallet-outline" onPress={() => router.push({ pathname: '/payments/new', params: { partnerType: 'other', direction: 'outbound' } })} />}
         <Button small variant="secondary" title={t('Daily Cash Closing')} icon="lock-closed-outline" onPress={() => router.push('/cash-closing')} />
-      </ButtonRow>
+      </ButtonGrid>
 
       <Card>
         <SectionTitle>{t('Income vs Expenses (6 months)')}</SectionTitle>

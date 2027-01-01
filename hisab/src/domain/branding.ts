@@ -1,4 +1,4 @@
-import { Settings } from './types';
+import { AppState, Settings } from './types';
 
 /** Which issued documents carry the company stamp and signature. */
 export type BrandedDocument = 'sales' | 'purchases' | 'vouchers' | 'reports';
@@ -127,6 +127,13 @@ export function documentBranding(s: Settings, kind: BrandedDocument, draft = fal
 }
 
 export const DEMO_COMPANY_NAME = 'Hisab Demo Trading LLC';
+/** Who the audit log says accepted the terms when the demo company was loaded. */
+export const DEMO_ACCEPTED_BY = 'Demo company';
+
+/** Only the company made by "Load Demo Company": leaving it erases the books without a sign-in, so a registered company never counts. */
+export function isDemoCompany(state: AppState): boolean {
+  return state.settings.companyName === DEMO_COMPANY_NAME && !!state.auditLog?.some((e) => e.user === DEMO_ACCEPTED_BY && !e.userId);
+}
 
 /** A handwriting-like scribble for the demo signature: a looped capital, a run of letters and an underline. */
 function demoSignature(): Point[][] {

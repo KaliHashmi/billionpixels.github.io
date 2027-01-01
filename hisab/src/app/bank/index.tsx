@@ -7,7 +7,7 @@ import { AppState } from '../../domain/types';
 import { isValidISODate, newId, round } from '../../domain/utils';
 import { useT } from '../../i18n';
 import { pickTextFile, parseCsv } from '../../services/files';
-import { Badge, Button, ButtonRow, Card, Chips, EmptyState, Fab, ListItem, Row, SearchBar } from '../../ui/components';
+import { Badge, Button, ButtonGrid, Card, Chips, EmptyState, Fab, ListItem, Row, SearchBar } from '../../ui/components';
 import { notify } from '../../ui/dialog';
 import { SelectField } from '../../ui/fields';
 import { colors, space } from '../../ui/theme';
@@ -93,10 +93,10 @@ export default function BankScreen() {
               <Row label={t('Balance in General Ledger')} value={money(glBalance)} bold />
               <Row label={t('Balance of transactions')} value={money(statementBalance)} />
               <Row label={t('To reconcile')} value={String(lines.filter((l) => !l.reconciled).length)} />
-              <ButtonRow>
+              <ButtonGrid>
                 {can.create && <Button small variant="secondary" title={t('Import CSV')} icon="cloud-upload-outline" onPress={importCsv} />}
                 <Button small variant="secondary" title={t('Reconciliation Report')} icon="document-text-outline" onPress={() => router.push({ pathname: '/reports/[report]', params: { report: 'bank-reconciliation', journalId } })} />
-              </ButtonRow>
+              </ButtonGrid>
             </Card>
             <SearchBar value={q} onChangeText={setQ} />
             <Chips

@@ -96,6 +96,10 @@ var words = {
     "Not Paid",
     "غير مدفوعة"
   ],
+  "onlyAdministrator": [
+    "Only an administrator can change the company settings.",
+    "يمكن لمدير النظام فقط تغيير إعدادات الشركة."
+  ],
   "exportBackup": [
     "Export Backup",
     "تصدير نسخة احتياطية"

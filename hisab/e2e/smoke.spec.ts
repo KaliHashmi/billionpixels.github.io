@@ -3,7 +3,7 @@ import { demoSignIn, DemoUser, expectNoErrors, watchErrors } from './helpers';
 
 // Every main screen opens without errors, for each role and in both languages.
 const SCREENS = [
-  '/', '/customers', '/vendors', '/accounting', '/reports', '/account',
+  '/', '/customers', '/vendors', '/accounting', '/reports', '/account', '/settings',
   '/moves?type=out_invoice', '/moves?type=in_invoice', '/moves?type=entry',
   '/payments?partnerType=customer', '/payments?partnerType=supplier',
   '/scan', '/bank', '/cashbook', '/cheques', '/cash-closing', '/followups', '/assets', '/budgets', '/payroll', '/tax-return', '/items',
@@ -13,7 +13,7 @@ const REPORTS = [
   'journal-audit', 'aged-receivable', 'aged-payable', 'customer-outstanding', 'supplier-outstanding', 'cash-position',
   'pending', 'unallocated', 'cheques', 'bank-reconciliation', 'vat', 'expenses', 'budget', 'payroll', 'analytic',
 ];
-const ADMIN = ['/settings', '/users', '/stamp', '/audit'];
+const ADMIN = ['/users', '/stamp', '/audit'];
 
 for (const lang of ['en', 'ar'] as const) {
   for (const user of ['admin', 'accountant', 'owner'] as DemoUser[]) {
@@ -33,12 +33,64 @@ for (const lang of ['en', 'ar'] as const) {
   }
 }
 
+for (const lang of ['en', 'ar'] as const) {
+  // The owner's screenshot, 1 Jan 2027: the labels (Paid, Overdue…) sat at the other side of the column, each at a different place.
+  test(`${lang}: amounts and status labels line up at the edge of the list`, async ({ page }) => {
+    await demoSignIn(page, 'admin', lang);
+    for (const path of ['/moves?type=out_invoice', '/moves?type=in_invoice', '/cheques', '/payroll', '/assets']) {
+      await page.goto(path);
+      await expect(page.getByText(/^OMR [\d,.]+$/).filter({ visible: true }).first(), path).toBeVisible();
+      const edges = await page.evaluate((rtl) => {
+        const amounts = [...document.querySelectorAll('div')].filter((e) => e.children.length === 0 && /^OMR [\d,.]+$/.test(e.textContent ?? '') && e.offsetParent);
+        // The amount, and under it in the same column the amount still due and the label with its frame.
+        const column = amounts.map((a) => a.parentElement!).filter((c) => [...c.querySelectorAll('div')].some((e) => getComputedStyle(e).borderRadius === '10px'));
+        const parts = column.flatMap((c) => [...c.children].map((x) => (x.children.length === 1 && getComputedStyle(x).borderRadius !== '10px' ? x.children[0] : x)));
+        return parts.map((e) => Math.round(rtl ? e.getBoundingClientRect().left : e.getBoundingClientRect().right));
+      }, lang === 'ar');
+      expect(edges.length, `${path} has labels`).toBeGreaterThan(1);
+      expect([...new Set(edges)], path).toHaveLength(1);
+      // The titles on the other side too: in Arabic the invoice numbers stood in the middle of the row in a browser.
+      const starts = await page.evaluate((rtl) => [...document.querySelectorAll('div')]
+        .filter((e) => e.children.length === 0 && /^(INV|BILL)\/[\d/]+$/.test(e.textContent ?? '') && e.offsetParent)
+        .map((e) => { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); return Math.round(rtl ? b.right : b.left); }), lang === 'ar');
+      expect(new Set(starts).size, `${path} titles`).toBeLessThanOrEqual(1);
+    }
+  });
+}
+
+for (const lang of ['en', 'ar'] as const) {
+  // The owner's screenshot, 1 Jan 2027: these buttons had four different widths and two colours.
+  test(`${lang}: the dashboard shortcuts are one even grid`, async ({ page }) => {
+    await demoSignIn(page, 'admin', lang);
+    const names = lang === 'ar' ? ['قبض مبلغ', 'صرف مبلغ', 'مصروف نقدي', 'الإقفال اليومي للصندوق'] : ['Receive Money', 'Pay Money', 'Cash Expense', 'Daily Cash Closing'];
+    const boxes = await Promise.all(names.map(async (name) => {
+      const button = page.getByRole('button', { name, exact: true }).filter({ visible: true }).first();
+      const box = (await button.boundingBox())!;
+      return { x: Math.round(box.x), y: Math.round(box.y), w: Math.round(box.width), h: Math.round(box.height), color: await button.evaluate((e) => getComputedStyle(e).backgroundColor) };
+    }));
+    expect(new Set(boxes.map((b) => `${b.w}x${b.h} ${b.color}`)).size, JSON.stringify(boxes)).toBe(1);
+    expect(new Set(boxes.map((b) => b.x)).size, 'two columns').toBe(2);
+    expect(new Set(boxes.map((b) => b.y)).size, 'two rows').toBe(2);
+  });
+}
+
+// On an iPhone a text box does not follow the app's Arabic by itself: the search words stood at the far end from their icon (owner's photo, 1 Jan 2027).
+test('Arabic: the text in every text box starts at the right', async ({ page }) => {
+  await demoSignIn(page, 'admin', 'ar');
+  for (const path of ['/moves?type=out_invoice', '/settings', '/payments/new?partnerType=customer']) {
+    await page.goto(path);
+    await expect(page.locator('input').filter({ visible: true }).first(), path).toBeVisible();
+    const sides = await page.locator('input:not([type=checkbox]), textarea').filter({ visible: true }).evaluateAll((all) => all.map((e) => getComputedStyle(e).textAlign));
+    expect([...new Set(sides)], path).toEqual(['right']);
+  }
+});
+
 test('Arabic: list rows keep a gap between the title and the amount', async ({ page }) => {
   const errors = watchErrors(page);
   await demoSignIn(page, 'admin', 'ar');
   // A row of the demo company on each list: its title and its amount must not touch (they did in Arabic).
   const rows = [
-    ['/moves?type=out_invoice', /^INV\/\d{4}\/00005$/, 'OMR 294.000'],
+    ['/moves?type=out_invoice', /^INV\/\d{4}\/\d+$/, 'OMR 294.000'], // the newest invoice; its number starts again each year
     ['/bank', 'CARD SETTLEMENT POS', 'OMR 196.800'],
   ] as const;
   for (const [path, title, amount] of rows) {

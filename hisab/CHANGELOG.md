@@ -4,6 +4,19 @@ All notable changes to Hisab. Versions follow [semantic versioning](https://semv
 
 ## [Unreleased] — 1.0.0 candidate
 
+### Settings for every user (1 Jan 2027)
+- Accountants and the owner (read-only) can open Settings: they choose the language, reach their password and Face ID, and read the company's details. Only administrators change the company's settings, back up, restore or delete the company.
+- Stamp & Signature moved from the Accounting menu into Settings (administrators).
+
+### Demo company (UAT only)
+- The demo's sign-in screen has "Leave the demo and register my company": after a confirmation it erases the demo and returns to the registration screen. It never shows for a registered company.
+
+### Lists and buttons
+- The status label (Paid, Overdue, Draft…) lines up with its amount on every list, in both languages. In Arabic, the line under it keeps its order when it starts with an English name, and in a browser the document numbers start at the right edge.
+- The shortcut buttons (dashboard, Scan or Upload, cash book, bills, bank) are an even grid: the same size and colour, with their icons lined up.
+- In Arabic the text in every text box starts at the right, beside its icon.
+- The bar at the bottom is blue like the bar at the top; the open tab has a white mark behind its icon.
+
 ### Purchases from paper and Excel
 - Import purchase bills and cash expenses from a CSV file (Vendors › Purchase Invoices › Import CSV), with a downloadable template. English or Arabic column names, day-first or ISO dates, VAT 5 / 0 / exempt. Bills are confirmed and numbered, expenses become payment vouchers; bad rows are listed by row number, and a bill already in the books is not imported twice.
 - Receipt photos: take or choose a photo of the paper receipt or supplier invoice on any purchase bill, vendor credit note or payment voucher. Photos are reduced in size, kept on the device and in backups; adding and removing them is recorded in the audit log.

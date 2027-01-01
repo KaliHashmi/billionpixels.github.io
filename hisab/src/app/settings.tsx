@@ -8,13 +8,12 @@ import { isAdmin } from '../domain/auth';
 import { COUNTRIES } from '../domain/template';
 import { Settings } from '../domain/types';
 import { isValidISODate, today } from '../domain/utils';
-import { Refused } from '../features/Refused';
 import { accountOptions, taxOptions, termOptions } from '../features/entities';
 import { restoreSummary } from '../features/restoreSummary';
 import { useT } from '../i18n';
 import { monthName } from '../i18n/translate';
 import { makeBackup, pickTextFile, readBackup, shareTextFile } from '../services/files';
-import { Button, ButtonRow, Card, Row, Screen, SectionTitle } from '../ui/components';
+import { Button, ButtonRow, Card, MenuItem, Row, Screen, SectionTitle } from '../ui/components';
 import { confirm, notify } from '../ui/dialog';
 import { NumberField, Segmented, SelectField, SwitchField, TextField } from '../ui/fields';
 import { colors, space } from '../ui/theme';
@@ -68,16 +67,58 @@ export default function SettingsScreen() {
     <SelectField label={t(label)} required value={form[key] as string} options={accountOptions(s, filter, t)} onChange={(v) => v && set({ [key]: v } as Partial<Settings>)} />
   );
 
-  if (!isAdmin(user?.role)) return <Refused title={t('Settings')} />;
+  const language = (
+    <Card>
+      <SectionTitle>{t('Language')}</SectionTitle>
+      <Text style={{ height: space.sm }} />
+      <Segmented value={lang} onChange={setLang} options={[{ value: 'en', label: 'English' }, { value: 'ar', label: 'العربية' }]} />
+    </Card>
+  );
+  const about = (
+    <Card>
+      <SectionTitle>{t('About')}</SectionTitle>
+      <Row label={t('Version')} value={ENV.version} />
+      {!ENV.isProduction && (
+        <>
+          <Row label={t('Environment')} value={ENV.variant} valueStyle={{ color: ENV.bannerColor, fontWeight: '700' }} />
+          <Row label={t('Database')} value={ENV.databaseName} />
+        </>
+      )}
+      <Row label={t('Records')} value={`${s.moves.length} ${t('entries')} · ${s.partners.length} ${t('contacts')}`} />
+      {!!s.settings.termsAcceptance && (
+        <Row label={t('Terms accepted')} value={`${s.settings.termsAcceptance.acceptedAt.slice(0, 10)} · ${s.settings.termsAcceptance.acceptedBy}`} />
+      )}
+      <Row label={t('Open-source licences')} value="›" onPress={() => openLink(ENV.links.licenses)} />
+      <LegalLinks />
+    </Card>
+  );
+
+  // Accountants and the owner choose the app's language and read the company's details; only administrators change those.
+  if (!isAdmin(user?.role)) {
+    return (
+      <Screen>
+        <Stack.Screen options={{ title: t('Settings') }} />
+        {language}
+        <MenuItem icon="person-circle-outline" title={t('My Account')} subtitle={t('Password, sign out')} onPress={() => router.push('/account')} />
+        <Card>
+          <SectionTitle>{t('Company')}</SectionTitle>
+          <Text style={{ color: colors.muted, marginVertical: space.sm }}>{t('Only an administrator can change the company settings.')}</Text>
+          <Row label={t('Company Name')} value={s.settings.companyName} />
+          {!!s.settings.companyTaxId && <Row label={t('VAT Registration Number (VATIN)')} value={s.settings.companyTaxId} />}
+          <Row label={t('Currency')} value={`${s.settings.currency} (${s.settings.decimals} ${t('decimals')})`} />
+          <Row label={t('Fiscal Year Ends')} value={monthName(lang, s.settings.fiscalYearLastMonth - 1)} />
+          {!!s.settings.lockDate && <Row label={t('Lock Dates')} value={s.settings.lockDate} />}
+        </Card>
+        {about}
+      </Screen>
+    );
+  }
 
   return (
     <Screen>
       <Stack.Screen options={{ title: t('Settings') }} />
-      <Card>
-        <SectionTitle>{t('Language')}</SectionTitle>
-        <Text style={{ height: space.sm }} />
-        <Segmented value={lang} onChange={setLang} options={[{ value: 'en', label: 'English' }, { value: 'ar', label: 'العربية' }]} />
-      </Card>
+      {language}
+      <MenuItem icon="ribbon-outline" title={t('Stamp & Signature')} subtitle={t('Printed on every PDF: invoices, vouchers, reports')} onPress={() => router.push('/stamp')} />
 
       <Card>
         <SectionTitle>{t('Company')}</SectionTitle>
@@ -178,22 +219,7 @@ export default function SettingsScreen() {
         </ButtonRow>
       </Card>
 
-      <Card>
-        <SectionTitle>{t('About')}</SectionTitle>
-        <Row label={t('Version')} value={ENV.version} />
-        {!ENV.isProduction && (
-          <>
-            <Row label={t('Environment')} value={ENV.variant} valueStyle={{ color: ENV.bannerColor, fontWeight: '700' }} />
-            <Row label={t('Database')} value={ENV.databaseName} />
-          </>
-        )}
-        <Row label={t('Records')} value={`${s.moves.length} ${t('entries')} · ${s.partners.length} ${t('contacts')}`} />
-        {!!s.settings.termsAcceptance && (
-          <Row label={t('Terms accepted')} value={`${s.settings.termsAcceptance.acceptedAt.slice(0, 10)} · ${s.settings.termsAcceptance.acceptedBy}`} />
-        )}
-        <Row label={t('Open-source licences')} value="›" onPress={() => openLink(ENV.links.licenses)} />
-        <LegalLinks />
-      </Card>
+      {about}
     </Screen>
   );
 }

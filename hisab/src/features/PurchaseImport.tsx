@@ -2,7 +2,7 @@ import { useBooks, useMoney, usePermissions, useStore } from '../data/store';
 import { ImportMessage, importPurchases, planPurchaseImport, purchaseTemplateRows } from '../domain/purchaseImport';
 import { useT } from '../i18n';
 import { parseCsv, pickTextFile, shareTextFile, toCsv } from '../services/files';
-import { Button, ButtonRow } from '../ui/components';
+import { Button, ButtonGrid } from '../ui/components';
 import { confirm, notify } from '../ui/dialog';
 
 const SHOWN_ERRORS = 8;
@@ -58,9 +58,9 @@ export function PurchaseImportButtons() {
   };
 
   return (
-    <ButtonRow>
+    <ButtonGrid>
       <Button small variant="secondary" title={t('Import CSV')} icon="cloud-upload-outline" onPress={importFile} />
       <Button small variant="secondary" title={t('CSV Template')} icon="download-outline" onPress={downloadTemplate} />
-    </ButtonRow>
+    </ButtonGrid>
   );
 }

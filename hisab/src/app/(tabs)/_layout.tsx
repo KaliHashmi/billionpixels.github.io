@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
-import { Image, Platform, Pressable } from 'react-native';
+import { Image, Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { ColorValue } from 'react-native';
 import { useT } from '../../i18n';
@@ -9,9 +9,14 @@ import { colors } from '../../ui/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
+// The open tab is marked by a white shape behind its icon, not by colour alone: pale blue and white are hard to tell apart.
 const tab = (title: string, icon: IconName) => ({
   title,
-  tabBarIcon: ({ color, size }: { color: ColorValue; size: number }) => <Ionicons name={icon} size={size} color={color as string} />,
+  tabBarIcon: ({ color, focused }: { color: ColorValue; focused: boolean }) => (
+    <View style={{ width: 52, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? '#fff' : 'transparent' }}>
+      <Ionicons name={icon} size={22} color={focused ? colors.primary : (color as string)} />
+    </View>
+  ),
 });
 
 export default function TabsLayout() {
@@ -27,10 +32,11 @@ export default function TabsLayout() {
         headerTintColor: '#fff',
         headerTitleStyle: { fontWeight: '700' },
         headerTitleAllowFontScaling: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: { height: 58 + bottom, paddingTop: 0, paddingBottom: bottom },
-        tabBarLabelStyle: { fontSize: 11, lineHeight: 16 },
+        tabBarActiveTintColor: '#fff',
+        tabBarInactiveTintColor: colors.onPrimary,
+        tabBarStyle: { height: 60 + bottom, paddingTop: 2, paddingBottom: bottom, backgroundColor: colors.primary, borderTopWidth: 0 },
+        tabBarIconStyle: { width: 52, height: 28 },
+        tabBarLabelStyle: { fontSize: 11, lineHeight: 16, fontWeight: '600', marginTop: 2 },
         // Like the iPhone's own tab bars, the labels keep their size when the phone's text is made larger; larger
         // labels were cut or clipped in five tabs. The screens above still grow with the text setting.
         tabBarAllowFontScaling: false,

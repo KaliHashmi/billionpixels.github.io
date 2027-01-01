@@ -2,6 +2,8 @@
 export const colors = {
   primary: '#1E66D0',
   primaryDark: '#174F96',
+  /** Quieter text on `primary` (the tabs that are not open): 4.6:1. */
+  onPrimary: '#E6EEFB',
   accent: '#016E73',
   bg: '#F4F5F7',
   card: '#FFFFFF',
