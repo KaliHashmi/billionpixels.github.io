@@ -8,6 +8,7 @@ import { demoSignIn, expectNoErrors, openPostedInvoice, watchErrors } from './he
 test.use({ ...devices['Galaxy S24'], browserName: 'chromium' });
 
 const PASSWORD = 'Secret123';
+const LONG_NAME = 'Al Baraka Modern Establishment for Building Materials and Sanitary Ware';
 
 /** Texts on screen that the browser shortened with "…" or that run past the screen's edge. */
 const cutTexts = (page: Page) =>
@@ -45,14 +46,18 @@ for (const lang of ['en', 'ar'] as const) {
 
     await page.goto('/moves/new?type=out_invoice');
     await page.getByRole('button', { name: lang === 'ar' ? /^العميل:/ : /^Customer:/ }).first().click();
-    await page.getByPlaceholder(/Search|بحث/).last().fill('Al Noor');
-    await page.getByText(/^(Create|إنشاء) "Al Noor"/).click();
+    await page.getByPlaceholder(/Search|بحث/).last().fill(LONG_NAME);
+    await page.getByText(/^(Create|إنشاء) "Al Baraka/).click();
     await page.getByText(lang === 'ar' ? 'إضافة سطر' : 'Add a line', { exact: true }).first().click();
     await page.getByLabel(lang === 'ar' ? 'سعر الوحدة' : 'Unit Price').last().fill('987654.321');
     await page.getByText(lang === 'ar' ? 'تأكيد' : 'Confirm', { exact: true }).first().click();
     await expect(page.getByText(/^INV\/\d{4}\/00001$/).first()).toBeVisible();
     // The invoice number and its status both stay on the screen.
     expect((await cutTexts(page)).filter((x) => /INV\/|Not Paid|غير مدفوعة/.test(x))).toEqual([]);
+
+    // A long customer name is shown in full on the invoice itself (the phone testers, 1 Jan 2027).
+    await expect(page.getByText(LONG_NAME, { exact: true }).filter({ visible: true }).first()).toBeVisible();
+    expect((await cutTexts(page)).filter((x) => x.startsWith('Al Baraka'))).toEqual([]);
 
     await page.goto('/');
     await expect(page.getByText(/987,654\.321/).first()).toBeVisible();

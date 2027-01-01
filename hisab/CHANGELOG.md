@@ -15,6 +15,7 @@ All notable changes to Hisab. Versions follow [semantic versioning](https://semv
 ### Look and order (1 Jan 2027)
 - Invoices and bills: one big main button (Confirm, then Register Payment), the other actions in an even grid, and cancelling or deleting on its own below.
 - An issued invoice shows its total and the amount due at the top, and its details as plain lines: no grey or empty boxes. Vouchers, payroll, reminders and the VAT return have the same button order.
+- A long name on a record's own page is shown in full, never cut after two lines.
 - New Invoice and New Bill are the first shortcuts on the dashboard.
 - Everything a person cannot change (the owner's and the accountant's view of saved records) is shown as plain lines, and empty fields are left out.
 - Tablets, open foldables and phones on their side: pages keep a readable width in the middle (720 points); the top and bottom bars stay full width. On the smallest phones the words in the bottom bar fit. `e2e/phone-layout.spec.ts` checks nine sizes for each role in both languages.

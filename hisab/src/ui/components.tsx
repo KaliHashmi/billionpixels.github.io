@@ -102,7 +102,7 @@ export function Row({ label, value, bold, valueStyle, onPress }: { label: string
     <View style={[styles.row, large && styles.stacked]}>
       <Text style={[styles.rowLabel, bold && styles.bold]}>{label}</Text>
       {typeof value === 'string' || typeof value === 'number' ? (
-        <Text style={[styles.rowValue, !large && String(value).length <= SHORT_VALUE && styles.rowValueWhole, bold && styles.bold, valueStyle, large && { textAlign: 'auto' }]} numberOfLines={large ? undefined : 2}>
+        <Text style={[styles.rowValue, !large && String(value).length <= SHORT_VALUE && styles.rowValueWhole, bold && styles.bold, valueStyle, large && { textAlign: 'auto' }]}>
           {/* A phone number keeps its + in front in Arabic. */}
           {/^\+\d/.test(String(value)) ? `\u2066${value}\u2069` : value}
         </Text>
