@@ -49,8 +49,8 @@
     },
     "uat-testflight": {
       "ios": {
-        "bundleIdentifier": "om.hisab.app.uat",
-        "appName": "Hisab UAT"
+        "ascAppId": "6855032602",
+        "bundleIdentifier": "om.hisab.app.uat"
       }
     },
     "production": {

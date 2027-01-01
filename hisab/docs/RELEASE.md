@@ -66,22 +66,25 @@ them reaches testers or the stores.
 
 The script URL carries a content hash (`hisab.js?v=…`), so testers always load the latest build.
 
-## First TestFlight build (Hisab UAT)
+## TestFlight builds (Hisab UAT)
 
-The first build needs one Apple sign-in on the owner's Windows computer (PowerShell), so that Expo can
-create the signing profile for `om.hisab.app.uat`. The certificate and the upload key already exist in the Expo
-account. The free plan gives 15 iPhone builds a month. Only with the owner's approval:
+Since 1 Jan 2027 everything needed is stored in the Expo account (certificate, signing profile for `om.hisab.app.uat`, and
+the App Store Connect key), and the app's page exists in App Store Connect ("Hisab UAT", Apple ID in `eas.json`). So a build
+needs no Apple sign-in and can start from a cloud session, only with the owner's approval each time. The free plan gives 15
+iPhone builds a month.
 
-```powershell
-git clone -b claude/hisab-accounting-app-lxbi0i https://github.com/KaliHashmi/billionpixels.github.io.git hisab-code
-cd hisab-code/hisab
-npm.cmd ci
-npx.cmd eas-cli@latest login
-npx.cmd eas-cli@latest build --platform ios --profile uat-testflight --auto-submit
+```bash
+export EXPO_TOKEN=proxy-injected   # cloud session: the network secret for api.expo.dev supplies the real token
+npx eas-cli@latest build --platform ios --profile uat-testflight --non-interactive --auto-submit
 ```
 
-Use `npm ci`, never `npm install`: the build server refuses a lock file rewritten by a newer npm. `npx expo-doctor` lists
-newer package versions; see "Changing a package" above before updating any of them.
+- The environment must allow `api.expo.dev` and `api.appstoreconnect.apple.com`.
+- The certificate and profile expire on 29 Oct 2027.
+- Use `npm ci`, never `npm install`: the build server refuses a lock file rewritten by a newer npm. `npx expo-doctor` lists
+  newer package versions; see "Changing a package" above before updating any of them.
+- **A new app ID** (production, `om.hisab.app`) has no signing profile yet. Run `eas credentials` and sign in to Apple there,
+  or link the stored App Store Connect key and certificate to it first, as was done for UAT. Its page in App Store Connect
+  is made by hand on the website.
 
 ## One-time setup
 
