@@ -164,3 +164,11 @@ for (const lang of ['en', 'ar'] as const) {
     });
   }
 }
+
+test('ar: the dashboard amounts start at the right, under their Arabic names', async ({ page }) => {
+  await demoSignIn(page, 'admin', 'ar');
+  const amounts = page.getByText(/^OMR\s[\d,]+\.\d{3}$/).filter({ visible: true });
+  await expect(amounts.nth(5)).toBeVisible();
+  const sides = await amounts.evaluateAll((all) => all.slice(0, 6).map((e) => getComputedStyle(e).textAlign));
+  expect(sides).toEqual(Array(6).fill('right'));
+});

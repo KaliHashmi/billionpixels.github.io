@@ -18,7 +18,7 @@ All notable changes to Hisab. Versions follow [semantic versioning](https://semv
 - A long name on a record's own page is shown in full, never cut after two lines.
 - New Invoice and New Bill are the first shortcuts on the dashboard.
 - Everything a person cannot change (the owner's and the accountant's view of saved records) is shown as plain lines, and empty fields are left out.
-- Tablets, open foldables and phones on their side: pages keep a readable width in the middle (720 points); the top and bottom bars stay full width. On the smallest phones the words in the bottom bar fit. `e2e/phone-layout.spec.ts` checks nine sizes for each role in both languages.
+- Tablets, open foldables and phones on their side: pages keep a readable width in the middle (720 points); the top and bottom bars stay full width. On every phone the words in the bottom bar fit, also when the phone's own font is wide. In the browser, Arabic dashboard amounts start at the right, under their names. `e2e/phone-layout.spec.ts` checks nine sizes for each role in both languages.
 - In a browser the title no longer shows a file name ("moves/index") while a page loads.
 - Invoice, receipt, payment, cash book and cheque lists show the customer or vendor first, with the number and dates below.
 - The Accounting menu is shorter: the chart of accounts, journals, taxes, payment terms, analytic accounts, users and the audit log are in Settings. The company's own form is a screen of its own, Settings › Company Settings (administrators).

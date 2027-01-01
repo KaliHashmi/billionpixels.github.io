@@ -263,6 +263,15 @@ for (const lang of ['en', 'ar'] as const) {
           // The page stays a readable column in the middle; only the bars at the top and bottom are full width.
           const widest = await page.evaluate(() => Math.max(...[...document.querySelectorAll('[role=button], input')].filter((e) => (e as HTMLElement).offsetParent).map((e) => e.getBoundingClientRect().width)));
           if (widest > 720) bad.push(`${path} on a ${name}: ${widest} wide`);
+          // In the bottom bar the word never touches the white shape of the open tab, beside it or below it.
+          const gap = await page.evaluate(() => {
+            const pill = [...document.querySelectorAll('div')].find((e) => e.getBoundingClientRect().width === 52 && e.getBoundingClientRect().height === 28 && getComputedStyle(e).backgroundColor === 'rgb(255, 255, 255)');
+            const label = [...(pill?.closest('a, [role=tab], [role=button]')?.querySelectorAll('div, span') ?? [])].filter((e) => !e.children.length && /^[\p{L} ]+$/u.test(e.textContent ?? '')).pop();
+            if (!pill || !label) return 99;
+            const a = pill.getBoundingClientRect(), b = label.getBoundingClientRect();
+            return Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom);
+          });
+          if (gap < 1) bad.push(`${path} on a ${name}: the open tab's word touches its shape (${gap})`);
         }
       }
       expect(bad).toEqual([]);

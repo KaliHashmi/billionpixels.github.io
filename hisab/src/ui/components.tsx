@@ -438,6 +438,7 @@ export function Chips<T extends string>({ options, value, onChange }: { options:
 
 export function Kpi({ label, value, tone, onPress }: { label: string; value: string; tone?: 'danger' | 'success' | 'default'; onPress?: () => void }) {
   const large = useLargeText();
+  const { rtl } = useT();
   return (
     <Card style={[styles.kpi, large && { minWidth: '100%' }]} onPress={onPress}>
       <Text style={styles.kpiLabel} numberOfLines={2}>
@@ -445,7 +446,7 @@ export function Kpi({ label, value, tone, onPress }: { label: string; value: str
       </Text>
       {/* The phone apps shrink a long amount to fit; browsers cannot, so there it may take a second line instead of being cut. */}
       <Text
-        style={[styles.kpiValue, tone === 'danger' && { color: colors.danger }, tone === 'success' && { color: colors.success }]}
+        style={[styles.kpiValue, textSide(rtl), tone === 'danger' && { color: colors.danger }, tone === 'success' && { color: colors.success }]}
         numberOfLines={Platform.OS === 'web' ? 2 : 1}
         adjustsFontSizeToFit
       >
