@@ -171,6 +171,12 @@ name: 02-every-screen
 - runFlow:
     file: ../parts/screen.yaml
     env:
+      ROUTE: "company"
+      NAME: company
+      SCROLL: yes
+- runFlow:
+    file: ../parts/screen.yaml
+    env:
       ROUTE: "users"
       NAME: users
 - runFlow:

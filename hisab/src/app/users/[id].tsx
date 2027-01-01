@@ -77,7 +77,6 @@ export default function UserForm() {
       {existing && existing.id !== me?.id && (
         <Card>
           <SectionTitle>{t('Reset Password')}</SectionTitle>
-          <Text style={{ height: space.sm }} />
           <NewPasswordFields password={password} confirm={confirm} onPassword={setPassword} onConfirm={setConfirm} />
           <Button title={t('Set Temporary Password')} variant="secondary" icon="key-outline" onPress={reset} />
         </Card>

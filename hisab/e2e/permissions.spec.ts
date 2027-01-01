@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { demoSignIn, expectNoErrors, watchErrors } from './helpers';
+import { demoSignIn, expectNoErrors, watchErrors, readTheScreen } from './helpers';
 import { ar } from '../src/i18n/ar';
 
 /**
@@ -124,6 +124,7 @@ test('an accountant still does the daily work: new customer, invoice, payment, c
   await page.getByLabel('Description').last().fill('Dates');
   await page.getByLabel('Unit Price').last().fill('100');
   await page.getByText('Confirm', { exact: true }).first().click();
+  await readTheScreen(page);
   await page.getByText('Register Payment', { exact: true }).first().click();
   await page.getByText('Confirm', { exact: true }).last().click();
   await expect(page.getByText(/^RV\/\d{4}\/\d+$/).first()).toBeVisible();

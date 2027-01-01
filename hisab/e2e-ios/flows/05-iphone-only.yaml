@@ -18,6 +18,19 @@ name: 05-iphone-only
 - assertVisible:
     text: ${output.w.receiptVoucher}
     optional: true
+# A date box reads "01 Jan 2027"; a tap shows 2027-01-01 selected, so typing replaces it. Nothing is saved here.
+- openLink: hisab-uat:///cash-closing
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-ph-00b-date
+- tapOn:
+    text: ${output.w.date}
+    index: 1
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-ph-00c-date-tapped
+- inputText: "2026-12-05"
+- waitForAnimationToEnd
+- takeScreenshot: ${L}-ph-00d-date-typed
+- assertVisible: ".*2026-12-05.*"
 - openLink: "hisab-uat:///moves/new?type=out_invoice"
 - waitForAnimationToEnd
 - pressKey: Home

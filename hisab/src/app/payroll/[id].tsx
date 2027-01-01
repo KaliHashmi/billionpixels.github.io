@@ -8,7 +8,7 @@ import { journalOptions } from '../../features/entities';
 import { useT } from '../../i18n';
 import { reportHtml } from '../../services/documents';
 import { sharePdf } from '../../services/files';
-import { Badge, Button, ButtonRow, Card, Divider, Row, Screen, SectionTitle } from '../../ui/components';
+import { Badge, Button, Card, Divider, RecordActions, Row, Screen, SectionTitle } from '../../ui/components';
 import { confirm, notify } from '../../ui/dialog';
 import { DateField, NumberField, SelectField } from '../../ui/fields';
 import { colors, space } from '../../ui/theme';
@@ -94,15 +94,18 @@ export default function PayrollRunScreen() {
         <Divider />
         <Row label={t('Net salaries to pay')} value={money(tot.net)} bold />
         <Row label={t('Total cost to company')} value={money(tot.cost)} />
-        <ButtonRow>
-          {draft && can.create && <Button small title={t('Post Payroll')} icon="checkmark" onPress={() => run((x) => postPayroll(x, stored.id))} />}
+        <RecordActions
+          main={draft && can.create ? <Button title={t('Post Payroll')} icon="checkmark" onPress={() => run((x) => postPayroll(x, stored.id))} /> : undefined}
+          danger={
+            stored.state !== 'cancel' && (stored.issued ? can.change : can.create) ? (
+              <Button small variant="dangerQuiet" title={t(stored.issued ? 'Cancel Payroll' : 'Delete')} icon={stored.issued ? 'close-circle-outline' : 'trash-outline'} onPress={remove} />
+            ) : undefined
+          }
+        >
           <Button small variant="secondary" title={t('Salary Sheet PDF')} icon="share-outline" onPress={sheet} />
           {stored.moveId && <Button small variant="secondary" title={t('Journal Entry')} icon="journal-outline" onPress={() => router.push({ pathname: '/moves/[id]', params: { id: stored.moveId! } })} />}
           {!draft && stored.state !== 'cancel' && can.change && <Button small variant="secondary" title={t('Edit')} icon="create-outline" onPress={edit} />}
-          {stored.state !== 'cancel' && (stored.issued ? can.change : can.create) && (
-            <Button small variant="danger" title={t(stored.issued ? 'Cancel Payroll' : 'Delete')} icon={stored.issued ? 'close-circle-outline' : 'trash-outline'} onPress={remove} />
-          )}
-        </ButtonRow>
+        </RecordActions>
       </Card>
 
       {stored.state === 'posted' && can.create && (

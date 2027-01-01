@@ -4,12 +4,13 @@ import { Text } from 'react-native';
 import { useBooks, useMoney, usePermissions, useStore } from '../../../data/store';
 import { invoiceStatus, isInvoice } from '../../../domain/engine';
 import { Partner } from '../../../domain/types';
+import { isValidISODate } from '../../../domain/utils';
 import { ADMIN_ONLY, EntityDef, ENTITIES, FieldDef, isReferenced } from '../../../features/entities';
 import { useT } from '../../../i18n';
-import { Button, ButtonRow, Card, Row, Screen, SectionTitle } from '../../../ui/components';
+import { Button, ButtonGrid, ButtonRow, Card, Row, Screen, SectionTitle } from '../../../ui/components';
 import { confirm, notify } from '../../../ui/dialog';
-import { MultiSelectField, NumberField, SelectField, SwitchField, TextField } from '../../../ui/fields';
-import { colors, space } from '../../../ui/theme';
+import { DateField, MultiSelectField, NumberField, SelectField, SwitchField, TextField } from '../../../ui/fields';
+import { colors } from '../../../ui/theme';
 
 type Rec = { id: string; active: boolean } & Record<string, unknown>;
 
@@ -34,6 +35,10 @@ export default function EntityForm() {
       const v = rec[f.key];
       if (f.required && (v === undefined || v === '' || (typeof v === 'string' && !v.trim()))) {
         notify(t('Missing field'), t('{field} is required.', { field: t(f.label) }));
+        return;
+      }
+      if (f.type === 'date' && v && !isValidISODate(v as string)) {
+        notify(t('Invalid date'), t(f.label));
         return;
       }
     }
@@ -65,7 +70,9 @@ export default function EntityForm() {
   };
 
   const sections: (string | undefined)[] = [];
-  for (const f of def.fields) if (!sections.includes(f.section)) sections.push(f.section);
+  const filled = (v: unknown) => v !== undefined && v !== '' && !(Array.isArray(v) && !v.length);
+  // Someone who can only look does not get a heading over nothing.
+  for (const f of def.fields) if (!sections.includes(f.section) && (editable || filled(rec[f.key]))) sections.push(f.section);
 
   return (
     <Screen>
@@ -74,7 +81,6 @@ export default function EntityForm() {
       {sections.map((section) => (
         <Card key={section ?? 'main'}>
           {section && <SectionTitle>{t(section)}</SectionTitle>}
-          <Text style={{ height: section ? space.sm : 0 }} />
           {def.fields.filter((f) => f.section === section).map((f) => (
             <FieldInput key={f.key} field={f} editable={editable} value={rec[f.key]} onChange={(v) => set(f.key, v)} />
           ))}
@@ -98,6 +104,8 @@ function FieldInput({ field, value, onChange, editable }: { field: FieldDef<Rec>
     case 'text':
     case 'multiline':
       return <TextField editable={editable} label={label} value={(value as string) ?? ''} onChange={onChange} required={field.required} multiline={field.type === 'multiline'} keyboardType={field.keyboard} autoCapitalize={field.keyboard === 'email-address' ? 'none' : undefined} />;
+    case 'date':
+      return <DateField editable={editable} optional label={label} value={(value as string) ?? ''} onChange={onChange} required={field.required} />;
     case 'number':
       return <NumberField editable={editable} label={label} value={(value as number) ?? 0} onChange={onChange} required={field.required} />;
     case 'bool':
@@ -146,11 +154,11 @@ function PartnerSummary({ partner }: { partner: Partner }) {
           <Row label={t('Due to vendor')} value={money(stats.payable)} bold />
         </>
       )}
-      <ButtonRow>
+      <ButtonGrid>
         {partner.isCustomer && <Button small variant="secondary" title={t('Invoices')} icon="document-text-outline" onPress={() => router.push({ pathname: '/moves', params: { type: 'out_invoice', partnerId: partner.id } })} />}
         {partner.isVendor && <Button small variant="secondary" title={t('Purchase Invoices')} icon="receipt-outline" onPress={() => router.push({ pathname: '/moves', params: { type: 'in_invoice', partnerId: partner.id } })} />}
         {partner.isCustomer && <Button small variant="secondary" title={t('Follow-up')} icon="alarm-outline" onPress={() => router.push({ pathname: '/followups/[id]', params: { id: partner.id } })} />}
-      </ButtonRow>
+      </ButtonGrid>
     </Card>
   );
 }

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { demoSignIn, expectNoErrors, openPostedInvoice, watchErrors } from './helpers';
+import { demoSignIn, expectNoErrors, openPostedInvoice, watchErrors, readTheScreen } from './helpers';
 
 // Issued tax invoices (Oman VAT): administrators correct them (credit note + new invoice) or cancel
 // them with a credit note, accountants can only cancel with a credit note, viewers neither. Never deleted.
@@ -26,7 +26,7 @@ for (const c of cases) {
 
 test('administration screens are for administrators only', async ({ page }) => {
   await demoSignIn(page, 'accountant');
-  const pages = { '/users': 'Users & Access', '/users/new': 'New User', '/stamp': 'Stamp & Signature', '/audit': 'Audit Log' };
+  const pages = { '/company': 'Company Settings', '/users': 'Users & Access', '/users/new': 'New User', '/stamp': 'Stamp & Signature', '/audit': 'Audit Log' };
   for (const [path, title] of Object.entries(pages)) {
     await page.goto(path);
     await expect(page.getByText('Administrators only')).toBeVisible();
@@ -78,6 +78,7 @@ test('administrator cancels an issued invoice with a credit note; both stay on r
   await page.getByText('Cancel with Credit Note', { exact: true }).filter({ visible: true }).first().click();
   const submit = page.getByTestId('reverse-submit');
   await expect(page.getByPlaceholder('e.g. Damaged goods')).toBeVisible(); // the credit-note screen has opened
+  await readTheScreen(page);
   await submit.click(); // no reason yet
   await expect(page.getByText('Enter the reason for the credit note.')).toBeVisible();
   await page.getByText('OK', { exact: true }).last().click();

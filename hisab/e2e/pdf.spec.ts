@@ -55,7 +55,7 @@ test('Arabic: Print on the web prints the payment voucher', async ({ page }) => 
   await watchPrint(page);
   await demoSignIn(page, 'admin', 'ar');
   await page.goto('/payments?partnerType=supplier');
-  await page.getByText(/^PV\/\d{4}\/\d+ · /).first().click();
+  await page.getByText(/^PV\/\d{4}\/\d+$/).first().click();
   await page.getByText('طباعة', { exact: true }).first().click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { __printed: string[] }).__printed.length), { timeout: 30_000 }).toBe(1);
   const [printed] = await page.evaluate(() => (window as unknown as { __printed: string[] }).__printed);

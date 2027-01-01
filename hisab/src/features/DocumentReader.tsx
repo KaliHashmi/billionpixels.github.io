@@ -130,10 +130,15 @@ function toJpeg(canvas: HTMLCanvasElement): string {
   return out.toDataURL('image/jpeg', 0.6);
 }
 
+/** The words on a picture; none when they can't be recognised, so the picture itself is still accepted. */
 async function recognise(canvas: HTMLCanvasElement): Promise<string> {
-  const worker = await ocrWorker();
-  const { data } = await worker.recognize(canvas);
-  return data.text as string;
+  try {
+    const worker = await ocrWorker();
+    const { data } = await worker.recognize(canvas);
+    return data.text as string;
+  } catch {
+    return '';
+  }
 }
 
 type TextItem = { str: string; dir: string; transform: number[]; width: number; height: number };

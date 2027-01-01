@@ -61,3 +61,6 @@ export async function photo(browser: Browser, html: string) {
   await p.close();
   return data;
 }
+
+/** The app ignores a second tap on the same spot for 0.4 seconds (an accidental double tap). A person reads the new button first; so does this. */
+export const readTheScreen = (page: Page) => page.waitForTimeout(450);

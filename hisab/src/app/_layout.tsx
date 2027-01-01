@@ -9,7 +9,7 @@ import { needsTermsAcceptance } from '../domain/legal';
 import Onboarding from '../features/Onboarding';
 import { I18nProvider, useT } from '../i18n';
 import { DialogHost } from '../ui/dialog';
-import { Loading } from '../ui/components';
+import { Loading, PageWidth } from '../ui/components';
 import { EnvBadge } from '../ui/EnvBadge';
 import { colors } from '../ui/theme';
 
@@ -45,7 +45,10 @@ function Gate() {
   return (
     <View style={{ flex: 1 }}>
       <Stack
+        // The tabs set the width of their own pages, so that the bar at the bottom stays full width.
+        screenLayout={({ route, children }) => (route.name === '(tabs)' ? children : <PageWidth>{children}</PageWidth>)}
         screenOptions={{
+          title: '', // until the screen gives its own; otherwise the browser shows the file's name ("moves/index") for a moment
           headerStyle: { backgroundColor: colors.primary },
           headerTintColor: '#fff',
           headerTitleStyle: { fontWeight: '700' },

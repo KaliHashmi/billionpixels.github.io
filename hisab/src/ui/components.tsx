@@ -24,6 +24,9 @@ export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 /** A text box does not follow the app's Arabic by itself on an iPhone: its words would start at the left. */
 export const inputSide = (rtl: boolean): TextStyle | false => rtl && { textAlign: 'right' };
 
+/** On a phone text follows the app's direction by itself; a browser starts an English name at the left even in Arabic. */
+export const textSide = (rtl: boolean): TextStyle | false => rtl && Platform.OS === 'web' && { textAlign: 'right' };
+
 /** An icon is a picture beside the words: hidden from screen readers, which would read its font character aloud. */
 export function Icon({ style, ...rest }: Omit<React.ComponentProps<typeof Ionicons>, 'style'> & { style?: StyleProp<ViewStyle> }) {
   return (
@@ -36,6 +39,15 @@ export function Icon({ style, ...rest }: Omit<React.ComponentProps<typeof Ionico
 /** The phone's text size is at an accessibility setting: put side-by-side texts under each other instead of squeezing them. */
 export function useLargeText(): boolean {
   return useWindowDimensions().fontScale >= 1.5;
+}
+
+/** On a tablet or an open foldable a page keeps a readable width in the middle; stretched, a label and its amount end up far apart. */
+export function PageWidth({ children }: { children: React.ReactNode }) {
+  return (
+    <View style={styles.screen}>
+      <View style={styles.pageWidth}>{children}</View>
+    </View>
+  );
 }
 
 export function Screen({ children, contentStyle, ...rest }: ScrollViewProps & { children: React.ReactNode; contentStyle?: StyleProp<ViewStyle> }) {
@@ -51,21 +63,29 @@ export function Screen({ children, contentStyle, ...rest }: ScrollViewProps & { 
   );
 }
 
+/** Inside a card a heading sits at the top with room below it; between cards it needs room above. */
+const InCard = React.createContext(false);
+
 export function Card({ children, style, onPress }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }) {
   if (onPress) {
     return (
       <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && styles.pressed, style]}>
-        {children}
+        <InCard.Provider value>{children}</InCard.Provider>
       </Pressable>
     );
   }
-  return <View style={[styles.card, style]}>{children}</View>;
+  return (
+    <View style={[styles.card, style]}>
+      <InCard.Provider value>{children}</InCard.Provider>
+    </View>
+  );
 }
 
 export function SectionTitle({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
   const { rtl } = useT();
+  const inCard = React.useContext(InCard);
   return (
-    <View style={styles.sectionTitleRow}>
+    <View style={[styles.sectionTitleRow, inCard ? styles.sectionTitleInCard : styles.sectionTitleBetweenCards]}>
       {/* No letter spacing in Arabic: it pulls the joined letters apart and draws them wrongly on the iPhone. */}
       <Text style={[styles.sectionTitle, !rtl && { letterSpacing: 0.5 }]}>{children}</Text>
       {right}
@@ -73,14 +93,18 @@ export function SectionTitle({ children, right }: { children: React.ReactNode; r
   );
 }
 
+/** An amount ("-OMR 1,234,567.890") or a date keeps its full width; the label beside it takes more lines instead. */
+const SHORT_VALUE = 18;
+
 export function Row({ label, value, bold, valueStyle, onPress }: { label: string; value?: React.ReactNode; bold?: boolean; valueStyle?: StyleProp<TextStyle>; onPress?: () => void }) {
   const large = useLargeText();
   const content = (
     <View style={[styles.row, large && styles.stacked]}>
       <Text style={[styles.rowLabel, bold && styles.bold]}>{label}</Text>
       {typeof value === 'string' || typeof value === 'number' ? (
-        <Text style={[styles.rowValue, bold && styles.bold, valueStyle, large && { textAlign: 'auto' }]} numberOfLines={large ? undefined : 2}>
-          {value}
+        <Text style={[styles.rowValue, !large && String(value).length <= SHORT_VALUE && styles.rowValueWhole, bold && styles.bold, valueStyle, large && { textAlign: 'auto' }]} numberOfLines={large ? undefined : 2}>
+          {/* A phone number keeps its + in front in Arabic. */}
+          {/^\+\d/.test(String(value)) ? `\u2066${value}\u2069` : value}
         </Text>
       ) : (
         value
@@ -96,7 +120,9 @@ export function Divider() {
 
 export function ListItem({
   title,
+  number,
   subtitle,
+  note,
   right,
   rightSub,
   badge,
@@ -104,7 +130,11 @@ export function ListItem({
   onPress,
 }: {
   title: string;
+  /** The document's number, at the start of the line under the title. */
+  number?: string;
   subtitle?: string;
+  /** A third line: when it is due, what it was for. */
+  note?: string;
   right?: string;
   rightSub?: string;
   badge?: React.ReactNode;
@@ -126,13 +156,25 @@ export function ListItem({
       {icon && <Icon name={icon} size={22} color={colors.primary} style={{ marginEnd: space.md }} />}
       <View style={{ flex: 1 }}>
         {/* In a browser a title without Arabic letters (INV/2027/00001) would otherwise sit at the left in Arabic. */}
-        <Text style={[styles.listTitle, rtl && Platform.OS === 'web' && { textAlign: 'right' }]} numberOfLines={large ? undefined : 2}>
+        <Text style={[styles.listTitle, textSide(rtl)]} numberOfLines={large ? undefined : 2}>
           {title}
         </Text>
-        {!!subtitle && (
-          <Text style={styles.listSubtitle} numberOfLines={large ? undefined : 6}>
-            {/* The mark keeps the order right-to-left when an Arabic line starts with an English name. */}
-            {rtl ? `\u200F${subtitle}` : subtitle}
+        {/* The mark keeps the order right-to-left when an Arabic line starts with an English name or a number. */}
+        {(!!number || !!subtitle) && (
+          // Side by side where they fit, else under each other.
+          <View style={styles.listLine}>
+            {!!number && <Text style={styles.listSubtitle}>{number}</Text>}
+            {!!subtitle && (
+              <Text style={[styles.listSubtitle, { flexShrink: 1 }]} numberOfLines={large ? undefined : 6}>
+                {rtl ? `\u200F${subtitle}` : subtitle}
+              </Text>
+            )}
+          </View>
+        )}
+        {!!note && (
+          <Text style={styles.listSubtitle} numberOfLines={large ? undefined : 3}>
+            {rtl && '\u200F'}
+            {note}
           </Text>
         )}
         {large && figures}
@@ -140,6 +182,25 @@ export function ListItem({
       {!large && figures}
       {onPress && !right && !badge && <Chevron />}
     </Pressable>
+  );
+}
+
+/** Menu rows inside a padded screen: one card with round corners, like the cards around it. */
+export function MenuGroup({ title, children }: { title?: string; children: React.ReactNode }) {
+  return (
+    <View style={{ gap: space.sm }}>
+      {!!title && <SectionTitle>{title}</SectionTitle>}
+      <View style={styles.menuGroup}>{children}</View>
+    </View>
+  );
+}
+
+/** A heading in the full-width menus (Customers, Accounting, Reporting). */
+export function MenuHeading({ children }: { children: string }) {
+  return (
+    <View style={styles.menuHeading}>
+      <SectionTitle>{children}</SectionTitle>
+    </View>
   );
 }
 
@@ -222,7 +283,8 @@ export function Button({
 }: {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
+  /** `dangerQuiet`: a cancel or delete that stands apart without shouting over the main button. */
+  variant?: 'primary' | 'secondary' | 'danger' | 'dangerQuiet' | 'ghost';
   icon?: IconName;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -232,8 +294,8 @@ export function Button({
   /** Stable handle for automated tests. */
   testID?: string;
 }) {
-  const bg = variant === 'primary' ? colors.primary : variant === 'danger' ? colors.danger : variant === 'secondary' ? '#fff' : 'transparent';
-  const fg = variant === 'primary' || variant === 'danger' ? '#fff' : colors.primary;
+  const bg = variant === 'primary' ? colors.primary : variant === 'danger' ? colors.danger : variant === 'secondary' || variant === 'dangerQuiet' ? '#fff' : 'transparent';
+  const fg = variant === 'primary' || variant === 'danger' ? '#fff' : variant === 'dangerQuiet' ? colors.danger : colors.primary;
   const [shownAt] = React.useState(() => Date.now());
   const press = (e: GestureResponderEvent) => {
     const at = Date.now();
@@ -252,7 +314,7 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         small && styles.buttonSmall,
-        { backgroundColor: bg, borderColor: variant === 'ghost' ? 'transparent' : variant === 'secondary' ? colors.border : bg },
+        { backgroundColor: bg, borderColor: variant === 'ghost' ? 'transparent' : variant === 'secondary' ? colors.border : variant === 'dangerQuiet' ? colors.danger : bg },
         pressed && styles.pressed,
         disabled && { opacity: 0.4 },
         style,
@@ -274,6 +336,17 @@ export function ButtonGrid({ children }: { children: React.ReactNode }) {
   const large = useLargeText();
   const buttons = React.Children.toArray(children) as React.ReactElement<{ style?: StyleProp<ViewStyle>; inGrid?: boolean }>[];
   return <View style={styles.buttonRow}>{buttons.map((b) => React.cloneElement(b, { inGrid: true, style: [styles.gridButton, large && { flexBasis: '100%' }, b.props.style] }))}</View>;
+}
+
+/** A record's buttons, the same on every page: one big main button, the others in an even grid, and cancelling or deleting on its own below. */
+export function RecordActions({ main, children, danger }: { main?: React.ReactNode; children: React.ReactNode; danger?: React.ReactNode }) {
+  return (
+    <View style={{ marginTop: space.md, gap: space.sm }}>
+      {main}
+      <ButtonGrid>{children}</ButtonGrid>
+      {!!danger && <View style={{ marginTop: space.sm }}>{danger}</View>}
+    </View>
+  );
 }
 
 export function Fab({ onPress, icon = 'add' }: { onPress: () => void; icon?: IconName }) {
@@ -376,7 +449,7 @@ export function Kpi({ label, value, tone, onPress }: { label: string; value: str
         numberOfLines={Platform.OS === 'web' ? 2 : 1}
         adjustsFontSizeToFit
       >
-        {value}
+        {Platform.OS === 'web' ? value.replace('\u00A0', ' ') : value}
       </Text>
     </Card>
   );
@@ -415,7 +488,8 @@ export function Legend({ items }: { items: { label: string; color: string }[] })
 
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  screenContent: { padding: space.lg, paddingBottom: 96, gap: space.md },
+  pageWidth: { flex: 1, width: '100%', maxWidth: 720, alignSelf: 'center' },
+  screenContent: { padding: space.lg, paddingBottom: 96, gap: space.md, width: '100%', maxWidth: 720, alignSelf: 'center' },
   card: {
     backgroundColor: colors.card,
     borderRadius: radius,
@@ -424,12 +498,15 @@ export const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   pressed: { opacity: 0.7 },
-  sectionTitleRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', marginTop: space.sm },
+  sectionTitleRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' },
+  sectionTitleInCard: { marginTop: 2, marginBottom: space.sm },
+  sectionTitleBetweenCards: { marginTop: space.sm },
   sectionTitle: { fontSize: 13, fontWeight: '700', color: colors.muted, textTransform: 'uppercase', flexShrink: 1 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6, gap: space.md },
   stacked: { flexDirection: 'column', alignItems: 'flex-start', gap: 2 },
   rowLabel: { color: colors.muted, fontSize: 14, flexShrink: 1 },
   rowValue: { color: colors.text, fontSize: 14, textAlign: 'right', flexShrink: 1 },
+  rowValueWhole: { flexShrink: 0 },
   bold: { fontWeight: '700', color: colors.text },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginVertical: space.sm },
   listItem: {
@@ -446,6 +523,9 @@ export const styles = StyleSheet.create({
   listTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
   listSubtitle: { fontSize: 13, color: colors.muted, marginTop: 2 },
   listRight: { fontSize: 15, fontWeight: '600', color: colors.text },
+  listLine: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md },
+  menuGroup: { borderRadius: radius, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, overflow: 'hidden', backgroundColor: colors.card },
+  menuHeading: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.sm },
   menuIcon: { width: 36, height: 36, borderRadius: 8, backgroundColor: colors.primary + '15', alignItems: 'center', justifyContent: 'center', marginEnd: space.md },
   countPill: { backgroundColor: colors.primary, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2, marginEnd: space.sm },
   countText: { color: '#fff', fontSize: 12, fontWeight: '700' },

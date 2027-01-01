@@ -13,7 +13,7 @@ const REPORTS = [
   'journal-audit', 'aged-receivable', 'aged-payable', 'customer-outstanding', 'supplier-outstanding', 'cash-position',
   'pending', 'unallocated', 'cheques', 'bank-reconciliation', 'vat', 'expenses', 'budget', 'payroll', 'analytic',
 ];
-const ADMIN = ['/users', '/stamp', '/audit'];
+const ADMIN = ['/company', '/users', '/stamp', '/audit'];
 
 for (const lang of ['en', 'ar'] as const) {
   for (const user of ['admin', 'accountant', 'owner'] as DemoUser[]) {
@@ -39,9 +39,9 @@ for (const lang of ['en', 'ar'] as const) {
     await demoSignIn(page, 'admin', lang);
     for (const path of ['/moves?type=out_invoice', '/moves?type=in_invoice', '/cheques', '/payroll', '/assets']) {
       await page.goto(path);
-      await expect(page.getByText(/^OMR [\d,.]+$/).filter({ visible: true }).first(), path).toBeVisible();
+      await expect(page.getByText(/^OMR\s[\d,.]+$/).filter({ visible: true }).first(), path).toBeVisible();
       const edges = await page.evaluate((rtl) => {
-        const amounts = [...document.querySelectorAll('div')].filter((e) => e.children.length === 0 && /^OMR [\d,.]+$/.test(e.textContent ?? '') && e.offsetParent);
+        const amounts = [...document.querySelectorAll('div')].filter((e) => e.children.length === 0 && /^OMR\s[\d,.]+$/.test(e.textContent ?? '') && e.offsetParent);
         // The amount, and under it in the same column the amount still due and the label with its frame.
         const column = amounts.map((a) => a.parentElement!).filter((c) => [...c.querySelectorAll('div')].some((e) => getComputedStyle(e).borderRadius === '10px'));
         const parts = column.flatMap((c) => [...c.children].map((x) => (x.children.length === 1 && getComputedStyle(x).borderRadius !== '10px' ? x.children[0] : x)));
@@ -62,7 +62,7 @@ for (const lang of ['en', 'ar'] as const) {
   // The owner's screenshot, 1 Jan 2027: these buttons had four different widths and two colours.
   test(`${lang}: the dashboard shortcuts are one even grid`, async ({ page }) => {
     await demoSignIn(page, 'admin', lang);
-    const names = lang === 'ar' ? ['قبض مبلغ', 'صرف مبلغ', 'مصروف نقدي', 'الإقفال اليومي للصندوق'] : ['Receive Money', 'Pay Money', 'Cash Expense', 'Daily Cash Closing'];
+    const names = lang === 'ar' ? ['فاتورة جديدة', 'فاتورة مشتريات جديدة', 'قبض مبلغ', 'صرف مبلغ', 'مصروف نقدي', 'الإقفال اليومي للصندوق'] : ['New Invoice', 'New Bill', 'Receive Money', 'Pay Money', 'Cash Expense', 'Daily Cash Closing'];
     const boxes = await Promise.all(names.map(async (name) => {
       const button = page.getByRole('button', { name, exact: true }).filter({ visible: true }).first();
       const box = (await button.boundingBox())!;
@@ -70,14 +70,16 @@ for (const lang of ['en', 'ar'] as const) {
     }));
     expect(new Set(boxes.map((b) => `${b.w}x${b.h} ${b.color}`)).size, JSON.stringify(boxes)).toBe(1);
     expect(new Set(boxes.map((b) => b.x)).size, 'two columns').toBe(2);
-    expect(new Set(boxes.map((b) => b.y)).size, 'two rows').toBe(2);
+    expect(new Set(boxes.map((b) => b.y)).size, 'three rows').toBe(3);
+    // The daily jobs are on the first screen, without scrolling.
+    await expect(page.getByRole('button', { name: names[0], exact: true }).first()).toBeInViewport();
   });
 }
 
 // On an iPhone a text box does not follow the app's Arabic by itself: the search words stood at the far end from their icon (owner's photo, 1 Jan 2027).
 test('Arabic: the text in every text box starts at the right', async ({ page }) => {
   await demoSignIn(page, 'admin', 'ar');
-  for (const path of ['/moves?type=out_invoice', '/settings', '/payments/new?partnerType=customer']) {
+  for (const path of ['/moves?type=out_invoice', '/company', '/payments/new?partnerType=customer']) {
     await page.goto(path);
     await expect(page.locator('input').filter({ visible: true }).first(), path).toBeVisible();
     const sides = await page.locator('input:not([type=checkbox]), textarea').filter({ visible: true }).evaluateAll((all) => all.map((e) => getComputedStyle(e).textAlign));

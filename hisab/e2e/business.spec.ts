@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { expectNoErrors, watchErrors } from './helpers';
+import { expectNoErrors, watchErrors, readTheScreen } from './helpers';
 
 // The everyday work of a real company, started from an empty company with no demo data, so these tests
 // also run against the production build (npm run test:e2e:prod), which has no demo company.
@@ -48,6 +48,7 @@ async function issue(page: Page, type: 'out_invoice' | 'in_invoice', partner: st
 
 /** Registers the full amount of the open invoice or bill on screen, in cash. */
 async function payInCash(page: Page) {
+  await readTheScreen(page);
   await page.getByText('Register Payment', { exact: true }).first().click();
   await pick(page, 'Bank / Cash', /^Cash/);
   await page.getByText('Confirm', { exact: true }).last().click();
@@ -238,6 +239,7 @@ test('month end: the VAT return closes and locks the period, and payroll is post
   await expect(page.getByText(amount('460.000')).filter({ visible: true }).first()).toBeVisible();
   await page.getByText('Post Payroll', { exact: true }).click();
   await expect(page.getByText('Posted', { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  await readTheScreen(page);
   await page.getByText(/^Pay /).filter({ visible: true }).last().click();
   await expect(page.getByText('Paid', { exact: true }).filter({ visible: true }).first()).toBeVisible();
   await expectNoErrors(page, errors);

@@ -40,6 +40,8 @@ function sourceKeys(): Set<string> {
       keys.add(m[4]);
     }
     for (const m of text.matchAll(translateCall)) keys.add(m[2]);
+    // The audit log shows its actions in the reader's language.
+    for (const m of text.matchAll(/action: '([^']+)'/g)) keys.add(m[1]);
     for (const m of text.matchAll(errors)) keys.add(m[1].replace(/\\'/g, "'"));
     // Labels kept in constant tables of screens (menus, status maps): any capitalised literal.
     if (/[\\/](app|features|ui)[\\/]/.test(f)) {

@@ -34,8 +34,10 @@ export default function PaymentsList() {
         ListEmptyComponent={<EmptyState icon="cash-outline" title={t('No payments yet')} />}
         renderItem={({ item: p }) => (
           <ListItem
-            title={`${p.name}${p.partnerId ? ` · ${partners.get(p.partnerId)?.name ?? ''}` : ''}`}
-            subtitle={[fmtDate(p.date), t(PAYMENT_METHOD_LABELS[p.method]), p.chequeNumber ? `#${p.chequeNumber}` : ''].filter(Boolean).join(' · ')}
+            title={(p.partnerId && partners.get(p.partnerId)?.name) || p.name}
+            number={p.name}
+            subtitle={fmtDate(p.date)}
+            note={[t(PAYMENT_METHOD_LABELS[p.method]), p.chequeNumber ? `#${p.chequeNumber}` : ''].filter(Boolean).join(' · ')}
             right={`${p.paymentType === 'inbound' ? '+' : '-'}${money(p.amount)}`}
             badge={p.state === 'cancel' ? <Badge label={t(p.bounced ? 'Bounced' : 'Cancelled')} tone="cancel" /> : undefined}
             onPress={() => router.push({ pathname: '/payments/[id]', params: { id: p.id } })}

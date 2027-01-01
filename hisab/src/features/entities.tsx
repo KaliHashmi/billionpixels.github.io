@@ -13,13 +13,17 @@ import {
   Tax,
   VatCategory,
 } from '../domain/types';
-import { newId } from '../domain/utils';
+import { formatAmount, newId } from '../domain/utils';
+import { inOnePiece } from '../i18n/translate';
 import { IconName } from '../ui/components';
 import { Option } from '../ui/fields';
 
 /** Translation function (identity when not needed). */
 export type Tr = (key: string) => string;
 const id: Tr = (k) => k;
+
+/** "OMR 2,400.000", as on every other screen. */
+const amountIn = (s: AppState, v: number) => inOnePiece(formatAmount(v, s.settings.decimals, s.settings.currencySymbol));
 
 export const JOURNAL_TYPE_LABELS: Record<Journal['type'], string> = { sale: 'Sales', purchase: 'Purchase', bank: 'Bank', cash: 'Cash', general: 'Miscellaneous' };
 
@@ -32,7 +36,7 @@ export const VAT_CATEGORY_LABELS: Record<VatCategory, string> = {
   import: 'Import of goods',
 };
 
-export type FieldType = 'text' | 'multiline' | 'number' | 'bool' | 'select' | 'multi';
+export type FieldType = 'text' | 'date' | 'multiline' | 'number' | 'bool' | 'select' | 'multi';
 
 export interface FieldDef<T> {
   key: keyof T & string;
@@ -218,7 +222,7 @@ const products: EntityDef<Product> = {
     active: true,
   }),
   display: (p) => (p.internalRef ? `[${p.internalRef}] ${p.name}` : p.name),
-  subtitle: (p, s, t) => `${t(p.type === 'service' ? 'Service' : 'Goods')} · ${s.settings.currencySymbol} ${p.salePrice}`,
+  subtitle: (p, s, t) => `${t(p.type === 'service' ? 'Service' : 'Goods')} · ${amountIn(s, p.salePrice)}`,
   sort: (a, b) => a.name.localeCompare(b.name),
 };
 
@@ -229,17 +233,17 @@ const partners: EntityDef<Partner> = {
   icon: 'people-outline',
   fields: [
     { key: 'name', label: 'Name', type: 'text', required: true },
-    { key: 'email', label: 'Email', type: 'text', keyboard: 'email-address' },
     { key: 'phone', label: 'Phone', type: 'text', keyboard: 'phone-pad' },
+    { key: 'email', label: 'Email', type: 'text', keyboard: 'email-address' },
+    { key: 'taxId', label: 'VAT Registration Number (VATIN)', type: 'text', hint: 'Required on tax invoices to VAT-registered customers' },
+    { key: 'paymentTermId', label: 'Payment Terms', type: 'select', options: (s, t) => termOptions(s, t) },
     { key: 'street', label: 'Street', type: 'text', section: 'Address' },
     { key: 'city', label: 'City', type: 'text', section: 'Address' },
     { key: 'country', label: 'Country', type: 'text', section: 'Address' },
-    { key: 'taxId', label: 'VAT Registration Number (VATIN)', type: 'text', section: 'Accounting', hint: 'Required on tax invoices to VAT-registered customers' },
-    { key: 'isCustomer', label: 'Customer', type: 'bool', section: 'Accounting' },
-    { key: 'isVendor', label: 'Vendor', type: 'bool', section: 'Accounting' },
-    { key: 'paymentTermId', label: 'Payment Terms', type: 'select', options: (s, t) => termOptions(s, t), section: 'Accounting' },
-    { key: 'notes', label: 'Internal Notes', type: 'multiline' },
-    { key: 'active', label: 'Active', type: 'bool' },
+    { key: 'isCustomer', label: 'Customer', type: 'bool', section: 'Other' },
+    { key: 'isVendor', label: 'Vendor', type: 'bool', section: 'Other' },
+    { key: 'notes', label: 'Internal Notes', type: 'multiline', section: 'Other' },
+    { key: 'active', label: 'Active', type: 'bool', section: 'Other' },
   ],
   create: (_s, params) => ({
     id: newId(),
@@ -272,7 +276,7 @@ const employees: EntityDef<Employee> = {
     { key: 'code', label: 'Employee ID', type: 'text' },
     { key: 'position', label: 'Job Position', type: 'text' },
     { key: 'nationality', label: 'Nationality', type: 'select', required: true, options: (_s, t) => opts(t, [['omani', 'Omani'], ['expat', 'Expatriate']]) },
-    { key: 'joinDate', label: 'Joining Date (YYYY-MM-DD)', type: 'text' },
+    { key: 'joinDate', label: 'Joining Date', type: 'date' },
     { key: 'basicSalary', label: 'Basic Salary', type: 'number', required: true, section: 'Salary' },
     { key: 'housingAllowance', label: 'Housing Allowance', type: 'number', section: 'Salary' },
     { key: 'transportAllowance', label: 'Transport Allowance', type: 'number', section: 'Salary' },
@@ -299,7 +303,7 @@ const employees: EntityDef<Employee> = {
     active: true,
   }),
   display: (e) => e.name,
-  subtitle: (e, s, t) => [e.position, t(e.nationality === 'omani' ? 'Omani' : 'Expatriate'), `${s.settings.currencySymbol} ${e.basicSalary + e.housingAllowance + e.transportAllowance + e.otherAllowance}`].filter(Boolean).join(' · '),
+  subtitle: (e, s, t) => [e.position, t(e.nationality === 'omani' ? 'Omani' : 'Expatriate'), amountIn(s, e.basicSalary + e.housingAllowance + e.transportAllowance + e.otherAllowance)].filter(Boolean).join(' · '),
   validate: (e) => (e.basicSalary <= 0 ? 'Basic salary must be positive.' : e.joinDate && !/^\d{4}-\d{2}-\d{2}$/.test(e.joinDate) ? 'Invalid date.' : undefined),
   sort: (a, b) => a.name.localeCompare(b.name),
 };

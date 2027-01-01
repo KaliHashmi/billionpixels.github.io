@@ -34,7 +34,7 @@ import { useT } from '../../i18n';
 import { minusFirst } from '../../i18n/translate';
 import { invoiceHtml } from '../../services/documents';
 import { printHtml, sharePdf } from '../../services/files';
-import { Badge, Button, ButtonRow, Card, Divider, Icon, IconButton, Row, Screen, SectionTitle } from '../../ui/components';
+import { Badge, Button, Card, Divider, Icon, IconButton, RecordActions, Row, Screen, SectionTitle, textSide } from '../../ui/components';
 import { confirm, notify } from '../../ui/dialog';
 import { DateField, MultiSelectField, NumberField, SelectField, TextField } from '../../ui/fields';
 import { colors, space } from '../../ui/theme';
@@ -55,7 +55,8 @@ export default function MoveScreen() {
   const s = useBooks();
   const lk = useLookups();
   const can = usePermissions();
-  const { t } = useT();
+  const money = useMoney();
+  const { t, rtl } = useT();
   const stored = params.id !== 'new' ? s.moves.find((m) => m.id === params.id) : undefined;
 
   const [draft, setDraft] = useState<Move>(() => {
@@ -138,7 +139,9 @@ export default function MoveScreen() {
     print: () => printHtml(invoiceHtml(s, draft), draft.name.replace(/\//g, '-')).catch((e) => notify(t('Could not print'), String(e))),
   };
 
-  const badge = moveBadge(draft, invoice ? invoiceStatus(s, draft, lk.reconcileIndex) : undefined);
+  const status = invoice ? invoiceStatus(s, draft, lk.reconcileIndex) : undefined;
+  const payable = draft.state === 'posted' && can.create && !!status && status.residual > 0;
+  const badge = moveBadge(draft, status);
   const title = draft.name === '/' ? `${t('Draft')} ${t(MOVE_TYPE_LABELS[draft.moveType])}` : draft.name;
   const missingVatin = invoice && sale && s.settings.vatRegistered && !s.settings.companyTaxId;
 
@@ -148,7 +151,7 @@ export default function MoveScreen() {
       <Card>
         {/* With large text the status drops under the number instead of being cut off. */}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: space.sm }}>
-          <Text style={{ fontSize: 20, fontWeight: '800', color: colors.text, flexGrow: 1, flexShrink: 1 }}>{title}</Text>
+          <Text style={[{ fontSize: 20, fontWeight: '800', color: colors.text, flexGrow: 1, flexShrink: 1 }, textSide(rtl)]}>{title}</Text>
           <Badge label={t(badge.label)} tone={badge.tone} />
         </View>
         {draft.reversedEntryId && (
@@ -158,28 +161,46 @@ export default function MoveScreen() {
             </Text>
           </Pressable>
         )}
-        <View style={{ marginTop: space.md }}>
-          <ButtonRow>
-            {draft.state === 'draft' && mayRecord && <Button small title={t('Confirm')} icon="checkmark" onPress={actions.confirm} />}
-            {editable && dirty && <Button small variant="secondary" title={t('Save')} icon="save-outline" onPress={actions.save} />}
-            {draft.state === 'posted' && invoice && can.create && <PostedInvoiceActions move={draft} />}
-            {draft.state === 'posted' && draft.origin === 'manual' && !taxDoc && can.change && <Button small variant="secondary" title={t('Edit')} icon="create-outline" onPress={actions.edit} />}
-            {draft.state === 'posted' && draft.moveType === 'out_invoice' && !credited && can.change && (
-              <Button small variant="secondary" title={t('Correct')} icon="create-outline" onPress={() => router.push({ pathname: '/moves/reverse', params: { id: draft.id, intent: 'correct' } })} />
-            )}
-            {invoice && <Button small variant="secondary" title={t('Download PDF')} icon="download-outline" onPress={actions.pdf} />}
-            {invoice && <Button small variant="secondary" title={t('Print')} icon="print-outline" onPress={actions.print} />}
-            {stored && draft.origin === 'manual' && mayRecord && <Button small variant="secondary" title={t('Duplicate')} icon="copy-outline" onPress={actions.duplicate} />}
-            {draft.state === 'posted' && draft.moveType === 'entry' && draft.origin === 'manual' && can.change && (
-              <Button small variant="secondary" title={t('Reverse')} icon="swap-horizontal-outline" onPress={() => router.push({ pathname: '/moves/reverse', params: { id: draft.id } })} />
-            )}
-            {deletable && <Button small variant="danger" title={t('Delete')} icon="trash-outline" onPress={actions.remove} />}
-            {cancellable && <Button small variant="danger" title={t('Cancel Document')} icon="close-circle-outline" onPress={actions.cancel} />}
-            {creditable && (
-              <Button small variant="danger" title={t('Cancel with Credit Note')} icon="close-circle-outline" onPress={() => router.push({ pathname: '/moves/reverse', params: { id: draft.id, intent: 'cancel' } })} />
-            )}
-          </ButtonRow>
-        </View>
+        {/* What it comes to, before any scrolling. */}
+        {status && issued && (
+          <View style={{ marginTop: space.xs }}>
+            <Row label={t('Total')} value={money(computeInvoiceTotals(draft.invoiceLines, lk.taxes, s.settings.decimals).total)} bold />
+            {draft.state === 'posted' && <Row label={t('Amount Due')} value={money(status.residual)} />}
+          </View>
+        )}
+        <RecordActions
+          main={
+            draft.state === 'draft' && mayRecord ? (
+              <Button title={t('Confirm')} icon="checkmark" onPress={actions.confirm} />
+            ) : payable ? (
+              <Button title={t('Register Payment')} icon="cash-outline" onPress={() => router.push({ pathname: '/payments/new', params: { moveId: draft.id } })} />
+            ) : undefined
+          }
+          danger={
+            deletable ? (
+              <Button small variant="dangerQuiet" title={t('Delete')} icon="trash-outline" onPress={actions.remove} />
+            ) : cancellable ? (
+              <Button small variant="dangerQuiet" title={t('Cancel Document')} icon="close-circle-outline" onPress={actions.cancel} />
+            ) : creditable ? (
+              <Button small variant="dangerQuiet" title={t('Cancel with Credit Note')} icon="close-circle-outline" onPress={() => router.push({ pathname: '/moves/reverse', params: { id: draft.id, intent: 'cancel' } })} />
+            ) : undefined
+          }
+        >
+          {editable && dirty && <Button small variant="secondary" title={t('Save')} icon="save-outline" onPress={actions.save} />}
+          {invoice && <Button small variant="secondary" title={t('Download PDF')} icon="download-outline" onPress={actions.pdf} />}
+          {invoice && <Button small variant="secondary" title={t('Print')} icon="print-outline" onPress={actions.print} />}
+          {draft.state === 'posted' && draft.origin === 'manual' && !taxDoc && can.change && <Button small variant="secondary" title={t('Edit')} icon="create-outline" onPress={actions.edit} />}
+          {draft.state === 'posted' && draft.moveType === 'out_invoice' && !credited && can.change && (
+            <Button small variant="secondary" title={t('Correct')} icon="create-outline" onPress={() => router.push({ pathname: '/moves/reverse', params: { id: draft.id, intent: 'correct' } })} />
+          )}
+          {draft.state === 'posted' && (draft.moveType === 'out_invoice' || draft.moveType === 'in_invoice') && can.change && (
+            <Button small variant="secondary" title={t(sale ? 'Credit Note' : 'Vendor Credit Note')} icon="return-down-back-outline" onPress={() => router.push({ pathname: '/moves/reverse', params: { id: draft.id } })} />
+          )}
+          {stored && draft.origin === 'manual' && mayRecord && <Button small variant="secondary" title={t('Duplicate')} icon="copy-outline" onPress={actions.duplicate} />}
+          {draft.state === 'posted' && draft.moveType === 'entry' && draft.origin === 'manual' && can.change && (
+            <Button small variant="secondary" title={t('Reverse')} icon="swap-horizontal-outline" onPress={() => router.push({ pathname: '/moves/reverse', params: { id: draft.id } })} />
+          )}
+        </RecordActions>
       </Card>
 
       {draft.origin !== 'manual' && (
@@ -189,7 +210,7 @@ export default function MoveScreen() {
       )}
       {missingVatin && (
         <Card style={{ borderColor: colors.warning }}>
-          <Text style={{ color: colors.warning }}>{t('Add your VAT registration number (VATIN) in Settings: it must appear on every tax invoice.')}</Text>
+          <Text style={{ color: colors.warning }}>{t('Add your VAT registration number (VATIN) in Settings › Company Settings: it must appear on every tax invoice.')}</Text>
         </Card>
       )}
 
@@ -203,37 +224,22 @@ export default function MoveScreen() {
 
       {invoice && draft.state === 'posted' && <PaymentsWidget move={draft} />}
 
-      <Card>
-        <TextField
-          label={t(invoice ? 'Terms and Conditions / Notes' : 'Internal Note')}
-          value={draft.narration}
-          onChange={(v) => update({ narration: v })}
-          multiline
-          editable={editable}
-        />
-      </Card>
+      {(editable || !!draft.narration) && (
+        <Card>
+          <TextField
+            label={t(invoice ? 'Terms and Conditions / Notes' : 'Internal Note')}
+            value={draft.narration}
+            onChange={(v) => update({ narration: v })}
+            multiline
+            editable={editable}
+          />
+        </Card>
+      )}
 
       {isPurchaseDoc(draft.moveType) && <ReceiptPhotos ownerId={stored ? draft.id : undefined} docName={issued ? draft.name : t('Draft')} draft={!issued} />}
 
       {invoice && draft.state === 'posted' && <JournalItems lines={draft.lines} />}
     </Screen>
-  );
-}
-
-function PostedInvoiceActions({ move }: { move: Move }) {
-  const s = useBooks();
-  const { t } = useT();
-  const can = usePermissions();
-  const st = invoiceStatus(s, move);
-  return (
-    <>
-      {st.residual > 0 && (
-        <Button small title={t('Register Payment')} icon="cash-outline" onPress={() => router.push({ pathname: '/payments/new', params: { moveId: move.id } })} />
-      )}
-      {(move.moveType === 'out_invoice' || move.moveType === 'in_invoice') && can.change && (
-        <Button small variant="secondary" title={t(move.moveType === 'out_invoice' ? 'Credit Note' : 'Vendor Credit Note')} icon="return-down-back-outline" onPress={() => router.push({ pathname: '/moves/reverse', params: { id: move.id } })} />
-      )}
-    </>
   );
 }
 
@@ -253,13 +259,28 @@ function InvoiceHeader({ draft, update, editable, sale }: { draft: Move; update:
   const quickCreate = usePartnerQuickCreate(sale ? 'customer' : 'supplier');
   const term = draft.paymentTermId ? lk.terms.get(draft.paymentTermId) : undefined;
   const invoiceDate = draft.invoiceDate ?? draft.date;
+  const partner = draft.partnerId ? lk.partners.get(draft.partnerId) : undefined;
+  if (!editable) {
+    // Nothing to fill in: plain lines, and only the ones that say something.
+    const rows: [label: string, value: string | undefined][] = [
+      [sale ? 'Customer' : 'Vendor', partner?.name],
+      [sale ? 'Customer VATIN' : 'Vendor VATIN', partner?.taxId],
+      [sale ? 'Invoice Date' : 'Bill Date', formatDate(invoiceDate)],
+      ['Accounting Date', draft.date !== invoiceDate ? formatDate(draft.date) : ''],
+      ['Date of Supply', draft.supplyDate && formatDate(draft.supplyDate)],
+      ['Payment Terms', term && t(term.name)],
+      ['Due Date', formatDate(draft.dueDate ?? (term ? computeDueDate(invoiceDate, term) : invoiceDate))],
+      [sale ? 'Customer Reference' : 'Bill Reference', draft.ref],
+      ['Journal', t(lk.journals.get(draft.journalId)?.name ?? '')],
+    ];
+    return rows.map(([label, value]) => !!value && <Row key={label} label={t(label)} value={value} />);
+  }
   return (
     <>
       <SelectField
         label={t(sale ? 'Customer' : 'Vendor')}
         value={draft.partnerId}
         required
-        editable={editable}
         options={partnerOptions(s, sale ? 'customer' : 'supplier')}
         onCreate={quickCreate}
         onChange={(v) => {
@@ -270,23 +291,15 @@ function InvoiceHeader({ draft, update, editable, sale }: { draft: Move; update:
       <DateField
         label={t(sale ? 'Invoice Date' : 'Bill Date')}
         value={invoiceDate}
-        editable={editable}
         onChange={(v) => update({ invoiceDate: v, date: sale ? v : draft.date === invoiceDate ? v : draft.date })}
       />
-      {!sale && <DateField label={t('Accounting Date')} value={draft.date} editable={editable} onChange={(v) => update({ date: v })} />}
+      {!sale && <DateField label={t('Accounting Date')} value={draft.date} onChange={(v) => update({ date: v })} />}
       {sale && (
-        <TextField
-          label={t('Date of Supply (if different)')}
-          value={editable ? draft.supplyDate ?? '' : formatDate(draft.supplyDate)}
-          editable={editable}
-          placeholder={editable ? 'YYYY-MM-DD' : undefined}
-          onChange={(v) => update({ supplyDate: v.trim() || undefined })}
-        />
+        <DateField optional label={t('Date of Supply (if different)')} value={draft.supplyDate ?? ''} onChange={(v) => update({ supplyDate: v.trim() || undefined })} />
       )}
       <SelectField
         label={t('Payment Terms')}
         value={draft.paymentTermId}
-        editable={editable}
         options={termOptions(s, t)}
         onChange={(v) => update({ paymentTermId: v })}
       />
@@ -295,11 +308,11 @@ function InvoiceHeader({ draft, update, editable, sale }: { draft: Move; update:
           <Row label={t('Due Date')} value={formatDate(computeDueDate(invoiceDate, term))} />
         </View>
       ) : (
-        <DateField label={t('Due Date')} value={draft.dueDate ?? invoiceDate} editable={editable} onChange={(v) => update({ dueDate: v })} />
+        <DateField label={t('Due Date')} value={draft.dueDate ?? invoiceDate} onChange={(v) => update({ dueDate: v })} />
       )}
-      <TextField label={t(sale ? 'Customer Reference' : 'Bill Reference')} value={draft.ref} onChange={(v) => update({ ref: v })} editable={editable} />
+      <TextField label={t(sale ? 'Customer Reference' : 'Bill Reference')} value={draft.ref} onChange={(v) => update({ ref: v })} />
       <Row label={t('Journal')} value={t(lk.journals.get(draft.journalId)?.name ?? '')} />
-      {draft.partnerId && lk.partners.get(draft.partnerId)?.taxId ? <Row label={t(sale ? 'Customer VATIN' : 'Vendor VATIN')} value={lk.partners.get(draft.partnerId)!.taxId} /> : null}
+      {partner?.taxId ? <Row label={t(sale ? 'Customer VATIN' : 'Vendor VATIN')} value={partner.taxId} /> : null}
     </>
   );
 }
@@ -323,11 +336,10 @@ function InvoiceLines({ draft, update, editable, sale }: { draft: Move; update: 
 
   return (
     <>
-      <SectionTitle right={editable ? <Button small variant="ghost" title={t('Add a line')} icon="add" onPress={add} /> : undefined}>{t('Invoice Lines')}</SectionTitle>
+      <SectionTitle>{t('Invoice Lines')}</SectionTitle>
       {draft.invoiceLines.length === 0 && (
         <Card>
           <Text style={{ color: colors.muted, textAlign: 'center' }}>{t('No lines yet.')}</Text>
-          {editable && <Button title={t('Add a line')} icon="add" variant="secondary" onPress={add} style={{ marginTop: space.md }} />}
         </Card>
       )}
       {draft.invoiceLines.map((l, i) => (
@@ -383,6 +395,7 @@ function InvoiceLines({ draft, update, editable, sale }: { draft: Move; update: 
           )}
         </Card>
       ))}
+      {editable && <Button title={t('Add a line')} icon="add" variant="secondary" onPress={add} />}
       <Card>
         <Row label={t('Untaxed Amount')} value={money(totals.untaxed)} />
         {totals.byTax.map((x) => (

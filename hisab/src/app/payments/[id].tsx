@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 import { useBooks, useLookups, useMoney, usePermissions, useStore } from '../../data/store';
 import { bounceCheque, cancelPayment, chequeStatus, clearCheque, PAYMENT_METHOD_LABELS, unclearCheque } from '../../domain/engine';
 import { today } from '../../domain/utils';
@@ -8,10 +8,10 @@ import { ReceiptPhotos } from '../../features/ReceiptPhotos';
 import { useT } from '../../i18n';
 import { voucherHtml } from '../../services/documents';
 import { printHtml, sharePdf } from '../../services/files';
-import { Badge, Button, ButtonRow, Card, ListItem, Row, Screen, SectionTitle } from '../../ui/components';
+import { Badge, Button, ButtonRow, Card, ListItem, RecordActions, Row, Screen, SectionTitle, textSide } from '../../ui/components';
 import { confirm, notify } from '../../ui/dialog';
 import { DateField } from '../../ui/fields';
-import { colors } from '../../ui/theme';
+import { colors, space } from '../../ui/theme';
 
 const CHEQUE_LABELS = { pending: 'Pending Clearance', cleared: 'Cleared', bounced: 'Bounced', cancelled: 'Cancelled' };
 
@@ -22,7 +22,7 @@ export default function PaymentScreen() {
   const can = usePermissions();
   const lk = useLookups();
   const money = useMoney();
-  const { t, fmtDate } = useT();
+  const { t, fmtDate, rtl } = useT();
   const [clearDate, setClearDate] = useState(today());
   const p = s.payments.find((x) => x.id === id);
   if (!p) return null;
@@ -48,8 +48,10 @@ export default function PaymentScreen() {
     <Screen>
       <Stack.Screen options={{ title: t(inbound ? 'Receipt Voucher' : 'Payment Voucher') }} />
       <Card>
-        <Text style={{ fontSize: 20, fontWeight: '800' }}>{p.name}</Text>
-        <Badge label={t(p.state === 'cancel' ? (p.bounced ? 'Bounced' : 'Cancelled') : 'Posted')} tone={p.state === 'cancel' ? 'cancel' : 'posted'} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: space.sm }}>
+          <Text style={[{ fontSize: 20, fontWeight: '800', color: colors.text, flexGrow: 1, flexShrink: 1 }, textSide(rtl)]}>{p.name}</Text>
+          <Badge label={t(p.state === 'cancel' ? (p.bounced ? 'Bounced' : 'Cancelled') : 'Posted')} tone={p.state === 'cancel' ? 'cancel' : 'posted'} />
+        </View>
         <Row label={t('Type')} value={t(inbound ? 'Receive Money' : 'Pay Money')} />
         <Row label={t(inbound ? 'Received from' : 'Paid to')} value={p.partnerId ? lk.partners.get(p.partnerId)?.name : p.counterpartAccountId ? t(lk.accounts.get(p.counterpartAccountId)?.name ?? '') : '—'} />
         <Row label={t('Amount')} value={money(p.amount)} bold />
@@ -65,15 +67,16 @@ export default function PaymentScreen() {
           </>
         )}
         <Row label={t('Description')} value={p.memo || '—'} />
-        <ButtonRow>
-          <Button small title={t('Voucher PDF')} icon="share-outline" onPress={() => sharePdf(voucher(), p.name.replace(/\//g, '-')).catch((e) => notify(t('Could not share'), String(e)))} />
+        <RecordActions
+          danger={p.state === 'posted' && can.change ? <Button small variant="dangerQuiet" title={t('Cancel Voucher')} icon="close-circle-outline" onPress={cancel} /> : undefined}
+        >
+          <Button small variant="secondary" title={t('Voucher PDF')} icon="share-outline" onPress={() => sharePdf(voucher(), p.name.replace(/\//g, '-')).catch((e) => notify(t('Could not share'), String(e)))} />
           <Button small variant="secondary" title={t('Print')} icon="print-outline" onPress={() => printHtml(voucher(), p.name.replace(/\//g, '-')).catch((e) => notify(t('Could not print'), String(e)))} />
           {move && <Button small variant="secondary" title={t('Journal Entry')} icon="journal-outline" onPress={() => router.push({ pathname: '/moves/[id]', params: { id: move.id } })} />}
           {p.state === 'posted' && can.change && (
             <Button small variant="secondary" title={t('Edit')} icon="create-outline" onPress={() => router.push({ pathname: '/payments/new', params: { editId: p.id } })} />
           )}
-          {p.state === 'posted' && can.change && <Button small variant="danger" title={t('Cancel Voucher')} icon="close-circle-outline" onPress={cancel} />}
-        </ButtonRow>
+        </RecordActions>
       </Card>
 
       {cheque === 'pending' && can.create && (

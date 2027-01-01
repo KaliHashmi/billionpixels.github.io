@@ -132,7 +132,6 @@ export default function StampScreen() {
 
       <Card>
         <SectionTitle>{t('Company Stamp')}</SectionTitle>
-        <Text style={{ height: space.sm }} />
         <Segmented
           value={form.stampMode ?? 'none'}
           onChange={(v) => set({ stampMode: v })}
@@ -144,7 +143,7 @@ export default function StampScreen() {
         />
         {form.stampMode === 'generated' && (
           <>
-            <Text style={st.hint}>{t('A round stamp made from your company name, Arabic name, country and VATIN (change them in Settings).')}</Text>
+            <Text style={st.hint}>{t('A round stamp made from your company name, Arabic name, country and VATIN (change them in Company Settings).')}</Text>
             <View style={st.center}>
               <SvgXml xml={generatedStampSvg(c)} width={150} height={150} />
             </View>
@@ -167,7 +166,6 @@ export default function StampScreen() {
 
       <Card>
         <SectionTitle>{t('Authorized Signature')}</SectionTitle>
-        <Text style={{ height: space.sm }} />
         <Segmented
           value={sigMode}
           onChange={changeSigMode}

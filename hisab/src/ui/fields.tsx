@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { addDays, isValidISODate, today } from '../domain/utils';
 import { matchesSearch } from './search';
 import { useT } from '../i18n';
-import { Icon, IconButton, IconName, inputSide, releaseTapGuard, SearchBar, useLargeText } from './components';
+import { Icon, IconButton, IconName, inputSide, textSide, PageWidth, releaseTapGuard, Row, SearchBar, useLargeText } from './components';
 import { colors, space } from './theme';
 
 function FieldLabel({ label, required }: { label: string; required?: boolean }) {
@@ -13,6 +13,18 @@ function FieldLabel({ label, required }: { label: string; required?: boolean }) 
       {label}
       {required ? <Text style={{ color: colors.danger }}> *</Text> : null}
     </Text>
+  );
+}
+
+/** What a field says to someone who cannot change it: a plain line instead of a grey box, and nothing at all when it is empty. */
+function ReadOnly({ label, value }: { label: string; value: string }) {
+  if (!value.trim()) return null;
+  if (value.length <= 40 && !value.includes('\n')) return <Row label={label} value={value} />;
+  return (
+    <View style={s.field}>
+      <FieldLabel label={label} />
+      <Text style={s.longValue}>{value}</Text>
+    </View>
   );
 }
 
@@ -43,6 +55,7 @@ export function TextField({
   onSubmit?: () => void;
 }) {
   const { rtl } = useT();
+  if (!editable) return <ReadOnly label={label} value={value} />;
   return (
     <View style={s.field}>
       <FieldLabel label={label} required={required} />
@@ -57,13 +70,12 @@ export function TextField({
         placeholderTextColor={colors.muted}
         multiline={multiline}
         keyboardType={keyboardType}
-        editable={editable}
         autoCapitalize={autoCapitalize}
         secureTextEntry={secure}
         autoCorrect={secure ? false : undefined}
         textContentType={secure ? 'password' : undefined}
         onSubmitEditing={onSubmit}
-        style={[s.input, inputSide(rtl), multiline && { minHeight: 70, textAlignVertical: 'top' }, !editable && s.readonly]}
+        style={[s.input, inputSide(rtl), multiline && { minHeight: 70, textAlignVertical: 'top' }]}
       />
     </View>
   );
@@ -93,13 +105,13 @@ export function NumberField({
     setPrev(value);
     if (Number(text.replace(',', '.')) !== value) setText(String(value ?? 0));
   }
+  if (!editable) return <ReadOnly label={label} value={(value ?? 0).toLocaleString('en-US', { maximumFractionDigits: 3 })} />;
   return (
     <View style={[s.field, compact && { flex: 1 }]}>
       <FieldLabel label={label} required={required} />
       <TextInput
         aria-label={label}
         value={text}
-        editable={editable}
         onChangeText={(t) => {
           releaseTapGuard();
           setText(t);
@@ -108,13 +120,18 @@ export function NumberField({
         }}
         keyboardType="decimal-pad"
         selectTextOnFocus
-        style={[s.input, inputSide(rtl), !editable && s.readonly]}
+        style={[s.input, inputSide(rtl)]}
       />
     </View>
   );
 }
 
-export function DateField({ label, value, onChange, required, editable = true }: { label: string; value: string; onChange: (v: string) => void; required?: boolean; editable?: boolean }) {
+/**
+ * Reads like every other date in the app ("02 Dec 2026"); while typing it is YYYY-MM-DD.
+ * The friendly date is drawn over the box: swapping the box's own text on a tap loses the selection, and typing would do nothing.
+ * `optional`: may stay empty, and passes on what was typed even when it is no date, so saving can refuse it.
+ */
+export function DateField({ label, value, onChange, required, optional, editable = true }: { label: string; value: string; onChange: (v: string) => void; required?: boolean; optional?: boolean; editable?: boolean }) {
   const { t, fmtDate, rtl } = useT();
   const large = useLargeText();
   const [text, setText] = useState(value);
@@ -123,36 +140,44 @@ export function DateField({ label, value, onChange, required, editable = true }:
     setPrev(value);
     setText(value);
   }
-  const valid = isValidISODate(text);
+  const [typing, setTyping] = useState(false);
+  const isDate = isValidISODate(text);
+  const friendly = !typing && isDate;
+  const valid = isDate || (!!optional && !text);
   const set = (v: string) => {
     setText(v);
-    if (isValidISODate(v)) onChange(v);
+    if (optional || isValidISODate(v)) onChange(v);
   };
+  if (!editable) return <ReadOnly label={label} value={value && fmtDate(value)} />;
   return (
     <View style={s.field}>
       <FieldLabel label={label} required={required} />
       <View style={{ flexDirection: 'row', flexWrap: large ? 'wrap' : 'nowrap', alignItems: 'center', gap: space.sm }}>
-        <TextInput
-          aria-label={label}
-          // Typed as YYYY-MM-DD; read-only, it reads like every other date on the screen ("02 Dec 2026").
-          value={editable ? text : fmtDate(value)}
-          editable={editable}
-          onChangeText={(v) => {
-            releaseTapGuard();
-            set(v);
-          }}
-          placeholder={editable ? 'YYYY-MM-DD' : undefined}
-          placeholderTextColor={colors.muted}
-          style={[s.input, inputSide(rtl), { flex: 1, minWidth: large ? '100%' : 0 }, editable && !valid && { borderColor: colors.danger }, !editable && s.readonly]}
-          maxLength={editable ? 10 : undefined}
-        />
-        {editable && (
-          <>
-            <SmallIcon icon="remove" label={t('Previous day')} onPress={() => set(addDays(valid ? text : today(), -1))} />
-            <SmallIcon icon="today-outline" label={t('Today')} onPress={() => set(today())} />
-            <SmallIcon icon="add" label={t('Next day')} onPress={() => set(addDays(valid ? text : today(), 1))} />
-          </>
-        )}
+        <View style={{ flex: 1, minWidth: large ? '100%' : 0 }}>
+          <TextInput
+            aria-label={label}
+            value={text}
+            onFocus={() => setTyping(true)}
+            onBlur={() => setTyping(false)}
+            selectTextOnFocus
+            onChangeText={(v) => {
+              releaseTapGuard();
+              set(v);
+            }}
+            placeholder="YYYY-MM-DD"
+            placeholderTextColor={colors.muted}
+            style={[s.input, inputSide(rtl), friendly && { color: 'transparent' }, !valid && { borderColor: colors.danger }]}
+            maxLength={10}
+          />
+          {friendly && (
+            <View style={s.friendlyDate} pointerEvents="none" aria-hidden>
+              <Text style={s.friendlyDateText}>{fmtDate(text)}</Text>
+            </View>
+          )}
+        </View>
+        <SmallIcon icon="remove" label={t('Previous day')} onPress={() => set(addDays(isDate ? text : today(), -1))} />
+        <SmallIcon icon="today-outline" label={t('Today')} onPress={() => set(today())} />
+        <SmallIcon icon="add" label={t('Next day')} onPress={() => set(addDays(isDate ? text : today(), 1))} />
       </View>
     </View>
   );
@@ -164,13 +189,15 @@ function SmallIcon({ icon, label, onPress }: { icon: IconName; label: string; on
 }
 
 export function SwitchField({ label, value, onChange, hint, editable = true }: { label: string; value: boolean; onChange: (v: boolean) => void; hint?: string; editable?: boolean }) {
+  const { t } = useT();
+  if (!editable) return <ReadOnly label={label} value={t(value ? 'Yes' : 'No')} />;
   return (
     <View style={[s.field, s.switchRow]}>
       <View style={{ flex: 1 }}>
         <Text style={[s.label, { marginBottom: 0 }]}>{label}</Text>
         {!!hint && <Text style={s.hint}>{hint}</Text>}
       </View>
-      {Platform.OS === 'web' ? <WebSwitch value={value} onChange={onChange} label={label} disabled={!editable} /> : <Switch value={value} disabled={!editable} onValueChange={onChange} trackColor={{ true: colors.primary, false: colors.border }} />}
+      {Platform.OS === 'web' ? <WebSwitch value={value} onChange={onChange} label={label} /> : <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.primary, false: colors.border }} />}
     </View>
   );
 }
@@ -180,7 +207,7 @@ export function SwitchField({ label, value, onChange, hint, editable = true }: {
  * outside the track in Arabic on some browsers. This one lays the knob out with flexbox in a fixed
  * left-to-right track, mirrored for Arabic like the native switch.
  */
-function WebSwitch({ value, onChange, label, disabled }: { value: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
+function WebSwitch({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
   const { rtl } = useT();
   const onSide = rtl ? 'flex-start' : 'flex-end';
   return (
@@ -188,8 +215,6 @@ function WebSwitch({ value, onChange, label, disabled }: { value: boolean; onCha
       role="switch"
       aria-label={label}
       aria-checked={value}
-      aria-disabled={disabled}
-      disabled={disabled}
       onPress={() => onChange(!value)}
       hitSlop={8}
       style={[s.webTrack, { backgroundColor: value ? colors.primary : colors.border, justifyContent: value ? onSide : rtl ? 'flex-end' : 'flex-start' }]}
@@ -241,59 +266,61 @@ function OptionModal({
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet">
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
-        <View style={s.modalHeader}>
-          <Pressable onPress={onClose} hitSlop={10}>
-            <Text style={s.modalAction}>{t('Cancel')}</Text>
-          </Pressable>
-          <Text style={s.modalTitle} numberOfLines={1}>
-            {title}
-          </Text>
-          {multiple ? (
-            <Pressable onPress={() => onSelect(sel)} hitSlop={10}>
-              <Text style={[s.modalAction, { fontWeight: '700' }]}>{t('Done')}</Text>
+        <PageWidth>
+          <View style={s.modalHeader}>
+            <Pressable onPress={onClose} hitSlop={10}>
+              <Text style={s.modalAction}>{t('Cancel')}</Text>
             </Pressable>
-          ) : allowClear ? (
-            <Pressable onPress={() => onSelect([])} hitSlop={10}>
-              <Text style={s.modalAction}>{t('Clear')}</Text>
-            </Pressable>
-          ) : (
-            <View style={{ width: 50 }} />
-          )}
-        </View>
-        <View style={{ padding: space.md }}>
-          <SearchBar value={q} onChangeText={setQ} />
-        </View>
-        <FlatList
-          data={filtered}
-          keyExtractor={(o) => o.value}
-          keyboardShouldPersistTaps="handled"
-          ListHeaderComponent={
-            onCreate && q.trim() ? (
-              <Pressable style={s.option} onPress={() => onCreate(q.trim())}>
-                <Icon name="add-circle-outline" size={20} color={colors.primary} />
-                <Text style={[s.optionText, { color: colors.primary, marginStart: 8 }]}>{t('Create "{name}"', { name: q.trim() })}</Text>
+            <Text style={s.modalTitle} numberOfLines={1}>
+              {title}
+            </Text>
+            {multiple ? (
+              <Pressable onPress={() => onSelect(sel)} hitSlop={10}>
+                <Text style={[s.modalAction, { fontWeight: '700' }]}>{t('Done')}</Text>
               </Pressable>
-            ) : undefined
-          }
-          renderItem={({ item }) => {
-            const active = sel.includes(item.value);
-            return (
-              <Pressable
-                style={({ pressed }) => [s.option, pressed && { opacity: 0.6 }]}
-                onPress={() => {
-                  if (multiple) setSel(active ? sel.filter((v) => v !== item.value) : [...sel, item.value]);
-                  else onSelect([item.value]);
-                }}
-              >
-                <View style={{ flex: 1 }}>
-                  <Text style={s.optionText}>{item.label}</Text>
-                  {!!item.hint && <Text style={s.hint}>{item.hint}</Text>}
-                </View>
-                {active && <Icon name="checkmark" size={20} color={colors.primary} />}
+            ) : allowClear ? (
+              <Pressable onPress={() => onSelect([])} hitSlop={10}>
+                <Text style={s.modalAction}>{t('Clear')}</Text>
               </Pressable>
-            );
-          }}
-        />
+            ) : (
+              <View style={{ width: 50 }} />
+            )}
+          </View>
+          <View style={{ padding: space.md }}>
+            <SearchBar value={q} onChangeText={setQ} />
+          </View>
+          <FlatList
+            data={filtered}
+            keyExtractor={(o) => o.value}
+            keyboardShouldPersistTaps="handled"
+            ListHeaderComponent={
+              onCreate && q.trim() ? (
+                <Pressable style={s.option} onPress={() => onCreate(q.trim())}>
+                  <Icon name="add-circle-outline" size={20} color={colors.primary} />
+                  <Text style={[s.optionText, { color: colors.primary, marginStart: 8 }]}>{t('Create "{name}"', { name: q.trim() })}</Text>
+                </Pressable>
+              ) : undefined
+            }
+            renderItem={({ item }) => {
+              const active = sel.includes(item.value);
+              return (
+                <Pressable
+                  style={({ pressed }) => [s.option, pressed && { opacity: 0.6 }]}
+                  onPress={() => {
+                    if (multiple) setSel(active ? sel.filter((v) => v !== item.value) : [...sel, item.value]);
+                    else onSelect([item.value]);
+                  }}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.optionText}>{item.label}</Text>
+                    {!!item.hint && <Text style={s.hint}>{item.hint}</Text>}
+                  </View>
+                  {active && <Icon name="checkmark" size={20} color={colors.primary} />}
+                </Pressable>
+              );
+            }}
+          />
+        </PageWidth>
       </SafeAreaView>
     </Modal>
   );
@@ -321,19 +348,20 @@ export function SelectField({
   /** Quick-create a record from the search text; must return the new id. */
   onCreate?: (text: string) => string | undefined;
 }) {
-  const { t } = useT();
+  const { t, rtl } = useT();
   const [open, setOpen] = useState(false);
   const current = options.find((o) => o.value === value);
   const shown = current?.label ?? placeholder ?? t('Select…');
+  if (!editable) return <ReadOnly label={label} value={current?.label ?? ''} />;
   return (
     <View style={s.field}>
       <FieldLabel label={label} required={required} />
       {/* Named "field: value", so a screen reader says which field it is and what is chosen. */}
-      <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${shown}`} disabled={!editable} onPress={() => setOpen(true)} style={[s.input, s.select, !editable && s.readonly]}>
-        <Text style={{ color: current ? colors.text : colors.muted, flex: 1, fontSize: 15 }} numberOfLines={1}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${shown}`} onPress={() => setOpen(true)} style={[s.input, s.select]}>
+        <Text style={[{ color: current ? colors.text : colors.muted, flex: 1, fontSize: 15 }, textSide(rtl)]} numberOfLines={1}>
           {shown}
         </Text>
-        {editable && <Icon name="chevron-down" size={18} color={colors.muted} />}
+        <Icon name="chevron-down" size={18} color={colors.muted} />
       </Pressable>
       <OptionModal
         visible={open}
@@ -365,14 +393,15 @@ export function MultiSelectField({ label, value, options, onChange, editable = t
   const [open, setOpen] = useState(false);
   const labels = options.filter((o) => value.includes(o.value)).map((o) => o.label);
   const shown = labels.length ? labels.join('، ') : t('None');
+  if (!editable) return <ReadOnly label={label} value={labels.join('، ')} />;
   return (
     <View style={s.field}>
       <FieldLabel label={label} />
-      <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${shown}`} disabled={!editable} onPress={() => setOpen(true)} style={[s.input, s.select, !editable && s.readonly]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${shown}`} onPress={() => setOpen(true)} style={[s.input, s.select]}>
         <Text style={{ color: labels.length ? colors.text : colors.muted, flex: 1, fontSize: 15 }} numberOfLines={2}>
           {shown}
         </Text>
-        {editable && <Icon name="chevron-down" size={18} color={colors.muted} />}
+        <Icon name="chevron-down" size={18} color={colors.muted} />
       </Pressable>
       <OptionModal
         visible={open}
@@ -421,7 +450,9 @@ const s = StyleSheet.create({
     fontSize: 15,
     color: colors.text,
   },
-  readonly: { backgroundColor: colors.bg },
+  friendlyDate: { ...StyleSheet.absoluteFill, justifyContent: 'center', paddingHorizontal: space.md },
+  friendlyDateText: { fontSize: 15, color: colors.text },
+  longValue: { fontSize: 15, color: colors.text, lineHeight: 21 },
   select: { flexDirection: 'row', alignItems: 'center' },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
   iconBtn: { width: 34, height: 40, borderRadius: 8, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },

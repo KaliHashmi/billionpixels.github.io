@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { demoSignIn, expectNoErrors, photo, RECEIPT_HTML, watchErrors } from './helpers';
+import { demoSignIn, expectNoErrors, photo, RECEIPT_HTML, signIn, watchErrors } from './helpers';
 
 // The tests run in Node, but the project's TypeScript settings have no Node types.
 declare const Buffer: { from(data: string, encoding?: 'base64'): Uint8Array };
@@ -84,48 +84,32 @@ test('Arabic: a receipt photo is added to a payment voucher', async ({ page, bro
   const errors = watchErrors(page);
   await demoSignIn(page, 'admin', 'ar');
   await page.goto('/payments?partnerType=supplier');
-  await page.getByText(/^PV\/\d{4}\/\d+ · /).first().click();
+  await page.getByText(/^PV\/\d{4}\/\d+$/).first().click();
   await expect(page.getByText('صور الإيصالات')).toBeVisible();
   await choose(page, 'اختيار صورة', { name: 'receipt.png', mimeType: 'image/png', buffer: await photo(browser, RECEIPT_HTML) });
   await expect(page.getByTestId('receipt-thumb')).toHaveCount(1, { timeout: 60_000 });
   await expectNoErrors(page, errors);
 });
 
-test('a picture that is not a receipt is refused for an accountant', async ({ page, browser }) => {
-  test.setTimeout(90_000);
-  const errors = watchErrors(page);
-  await demoSignIn(page, 'accountant');
-  await page.goto('/moves?type=in_invoice');
-  await page.getByText(/^BILL\/\d{4}\/\d+$/).first().click();
-  const before = await page.getByTestId('receipt-thumb').count();
-  await choose(page, 'Choose Photo', { name: 'picture.png', mimeType: 'image/png', buffer: await photo(browser, PICTURE) });
-  await expect(page.getByText('Photo not added')).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByText(/Ask an administrator to attach a handwritten or faded receipt/)).toBeVisible();
-  await page.getByText('OK', { exact: true }).last().click();
-  await expect(page.getByTestId('receipt-thumb')).toHaveCount(before);
-  await expectNoErrors(page, errors);
-});
-
-test('Arabic: an administrator may attach an unreadable photo after confirming, and it is in the audit log', async ({ page, browser }) => {
-  test.setTimeout(90_000);
-  const errors = watchErrors(page);
-  await demoSignIn(page, 'admin', 'ar');
-  await page.goto('/moves?type=in_invoice');
-  await page.getByText(/^BILL\/\d{4}\/\d+$/).first().click();
-  const before = await page.getByTestId('receipt-thumb').count();
-  // Cancel: nothing is attached.
-  await choose(page, 'اختيار صورة', { name: 'picture.png', mimeType: 'image/png', buffer: await photo(browser, PICTURE) });
-  await expect(page.getByText('إرفاقها على أي حال؟')).toBeVisible({ timeout: 60_000 });
-  await page.getByText('إلغاء', { exact: true }).last().click();
-  await expect(page.getByTestId('receipt-thumb')).toHaveCount(before);
-  // Confirm: attached, and recorded.
-  await choose(page, 'اختيار صورة', { name: 'picture.png', mimeType: 'image/png', buffer: await photo(browser, PICTURE) });
-  await page.getByText('إرفاق على أي حال', { exact: true }).click({ timeout: 60_000 });
-  await expect(page.getByTestId('receipt-thumb')).toHaveCount(before + 1);
-  await page.goto('/audit');
-  await expect(page.getByText('أضاف صورة إيصال لم يتمكن حساب من قراءتها').first()).toBeVisible();
-  await expectNoErrors(page, errors);
-});
+for (const [lang, button, action] of [['en', 'Choose Photo', 'Added a receipt photo'], ['ar', 'اختيار صورة', 'أضاف صورة إيصال']] as const) {
+  test(`${lang}: any picture can be attached by an accountant, and it is in the audit log`, async ({ page, browser }) => {
+    test.setTimeout(90_000);
+    const errors = watchErrors(page);
+    await demoSignIn(page, 'accountant', lang);
+    await page.goto('/moves?type=in_invoice');
+    await page.getByText(/^BILL\/\d{4}\/\d+$/).first().click();
+    await expect(page.getByText(button, { exact: true })).toBeVisible();
+    const before = await page.getByTestId('receipt-thumb').count();
+    await choose(page, button, { name: 'picture.png', mimeType: 'image/png', buffer: await photo(browser, PICTURE) });
+    await expect(page.getByTestId('receipt-thumb')).toHaveCount(before + 1);
+    await page.goto('/account');
+    await page.getByText(lang === 'en' ? 'Sign out' : 'تسجيل الخروج', { exact: true }).click();
+    await signIn(page, 'admin', undefined, lang);
+    await page.goto('/audit');
+    await expect(page.getByText(action, { exact: true }).first()).toBeVisible();
+    await expectNoErrors(page, errors);
+  });
+}
 
 test('viewers see receipt photos but cannot add or import', async ({ page }) => {
   await demoSignIn(page, 'owner');

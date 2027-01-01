@@ -85,8 +85,10 @@ export default function CashBook() {
         ListEmptyComponent={<EmptyState icon="wallet-outline" title={t('No transactions')} />}
         renderItem={({ item: p }) => (
           <ListItem
-            title={`${p.name} · ${p.partnerId ? lk.partners.get(p.partnerId)?.name ?? '' : t(lk.accounts.get(p.counterpartAccountId ?? '')?.name ?? '')}`}
-            subtitle={[fmtDate(p.date), t(lk.journals.get(p.journalId)?.name ?? ''), p.method !== 'cash' ? t(PAYMENT_METHOD_LABELS[p.method]) : '', p.memo].filter(Boolean).join(' · ')}
+            title={(p.partnerId ? lk.partners.get(p.partnerId)?.name : t(lk.accounts.get(p.counterpartAccountId ?? '')?.name ?? '')) || p.name}
+            number={p.name}
+            subtitle={fmtDate(p.date)}
+            note={[t(lk.journals.get(p.journalId)?.name ?? ''), p.method !== 'cash' ? t(PAYMENT_METHOD_LABELS[p.method]) : '', p.memo].filter(Boolean).join(' · ')}
             right={`${p.paymentType === 'inbound' ? '+' : '-'}${money(p.amount, false)}`}
             badge={p.state === 'cancel' ? <Badge label={t(p.bounced ? 'Bounced' : 'Cancelled')} tone="cancel" /> : undefined}
             onPress={() => router.push({ pathname: '/payments/[id]', params: { id: p.id } })}

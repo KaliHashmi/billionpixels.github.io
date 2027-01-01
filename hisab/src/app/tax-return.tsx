@@ -9,7 +9,7 @@ import { postTaxClosing } from '../domain/reports';
 import { useT } from '../i18n';
 import { reportHtml } from '../services/documents';
 import { sharePdf } from '../services/files';
-import { Button, ButtonRow, Card, Divider, Row, Screen, SectionTitle } from '../ui/components';
+import { Button, ButtonRow, Card, Divider, RecordActions, Row, Screen, SectionTitle } from '../ui/components';
 import { confirm, notify } from '../ui/dialog';
 import { PeriodPicker, usePeriod } from '../ui/PeriodPicker';
 import { colors } from '../ui/theme';
@@ -97,10 +97,9 @@ export default function TaxReturnScreen() {
         <Row label={t('Total input VAT')} value={money(r.inputVat)} bold />
         <Divider />
         <Row label={t(r.net >= 0 ? 'Net VAT payable' : 'Net VAT refundable')} value={money(Math.abs(r.net))} bold valueStyle={{ color: r.net >= 0 ? colors.danger : colors.success }} />
-        <ButtonRow>
-          {can.create && <Button small title={t('Close Period')} icon="lock-closed-outline" onPress={close} />}
+        <RecordActions main={can.create ? <Button title={t('Close Period')} icon="lock-closed-outline" onPress={close} /> : undefined}>
           <Button small variant="secondary" title={t('Download PDF')} icon="download-outline" onPress={pdf} />
-        </ButtonRow>
+        </RecordActions>
         {s.settings.taxLockDate && <Text style={{ color: colors.muted, marginTop: 8 }}>{t('VAT locked until {date}.', { date: fmtDate(s.settings.taxLockDate) })}</Text>}
         <Text style={{ color: colors.muted, marginTop: 8, fontSize: 12 }}>
           {t('Amounts are grouped by VAT treatment. Enter them in the matching boxes of the VAT return on the Oman Tax Authority portal.')}
@@ -115,7 +114,7 @@ export default function TaxReturnScreen() {
               {(can.change || can.change) && (
                 <ButtonRow>
                   {can.change && <Button small variant="secondary" title={t('Recalculate')} icon="refresh-outline" onPress={() => recalculate(m)} />}
-                  {can.change && <Button small variant="danger" title={t('Cancel Closing')} icon="close-circle-outline" onPress={() => removeClosing(m)} />}
+                  {can.change && <Button small variant="dangerQuiet" title={t('Cancel Closing')} icon="close-circle-outline" onPress={() => removeClosing(m)} />}
                 </ButtonRow>
               )}
             </View>

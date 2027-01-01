@@ -58,7 +58,7 @@ What Oman law requires of an accounting app, and how Hisab meets it. Review this
 | Contribution wage ceiling | OMR 3,000 per month | |
 | Expatriate savings scheme (9%, replaces gratuity) | Not implemented | Postponed to July 2027 (RD 60/2025) |
 
-- **Where users change them:** every rate and the ceiling are editable in Settings › Payroll, with "Rates last checked" and an "I have confirmed these rates today" button. Existing companies keep their saved rates and see a warning until confirmed.
+- **Where users change them:** every rate and the ceiling are editable in Settings › Company Settings › Payroll, with "Rates last checked" and an "I have confirmed these rates today" button. Existing companies keep their saved rates and see a warning until confirmed.
 - **Basis:** Hisab uses gross salary (basic + allowances) up to the ceiling. **Confirm** which allowances count as "contribution wage" for your workforce.
 - **End-of-service gratuity** (Labour Law RD 53/2023: at least one month of basic wage per year for contracts under the new law; tiered for older contracts) is **not calculated** by Hisab. Track it outside the app, or add it before marketing payroll as complete.
 - **Overtime:** entered as an amount; Hisab doesn't apply rates. **WPS:** Hisab stores bank and IBAN details but does not produce a WPS file.

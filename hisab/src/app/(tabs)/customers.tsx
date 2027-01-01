@@ -1,9 +1,8 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { View } from 'react-native';
 import { useBooks } from '../../data/store';
 import { useT } from '../../i18n';
-import { MenuItem, Screen, SectionTitle } from '../../ui/components';
+import { MenuHeading, MenuItem, Screen } from '../../ui/components';
 
 export default function CustomersMenu() {
   const s = useBooks();
@@ -11,9 +10,7 @@ export default function CustomersMenu() {
   const drafts = useMemo(() => s.moves.filter((m) => m.moveType === 'out_invoice' && m.state === 'draft').length, [s.moves]);
   return (
     <Screen contentStyle={{ padding: 0, gap: 0 }}>
-      <View style={{ padding: 16, paddingBottom: 0 }}>
-        <SectionTitle>{t('Customers')}</SectionTitle>
-      </View>
+      <MenuHeading>{t('Customers')}</MenuHeading>
       <MenuItem icon="document-text-outline" title={t('Sales Invoices')} count={drafts} onPress={() => router.push({ pathname: '/moves', params: { type: 'out_invoice' } })} />
       <MenuItem icon="return-down-back-outline" title={t('Credit Notes')} onPress={() => router.push({ pathname: '/moves', params: { type: 'out_refund' } })} />
       <MenuItem icon="arrow-down-circle-outline" title={t('Customer Receipts')} subtitle={t('Receipt vouchers')} onPress={() => router.push({ pathname: '/payments', params: { partnerType: 'customer' } })} />

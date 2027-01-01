@@ -7,7 +7,7 @@ import { useStore } from '../data/store';
 import { deleteOwnAccount, isAdmin, ROLE_LABELS } from '../domain/auth';
 import { BIOMETRIC_PREF, ChangePasswordForm } from '../features/Auth';
 import { useT } from '../i18n';
-import { Button, Card, MenuItem, Row, Screen, SectionTitle } from '../ui/components';
+import { Button, Card, MenuGroup, MenuItem, Row, Screen, SectionTitle } from '../ui/components';
 import { confirm, notify } from '../ui/dialog';
 import { SwitchField, TextField } from '../ui/fields';
 import { colors, space } from '../ui/theme';
@@ -73,13 +73,9 @@ export default function AccountScreen() {
         </Card>
       )}
       <ChangePasswordForm />
-      {isAdmin(user.role) && (
-        <>
-          <SectionTitle>{t('Administration')}</SectionTitle>
-          <MenuItem icon="people-outline" title={t('Users & Access')} onPress={() => router.push('/users')} />
-        </>
-      )}
-      <MenuItem icon="settings-outline" title={t('Settings')} onPress={() => router.push('/settings')} />
+      <MenuGroup>
+        <MenuItem icon="settings-outline" title={t('Settings')} subtitle={t(isAdmin(user.role) ? 'Company, users, accounts, taxes, backup' : 'Language, company details, accounts, taxes')} onPress={() => router.push('/settings')} />
+      </MenuGroup>
       <Card>
         <SectionTitle>{t('Delete My Account')}</SectionTitle>
         <Text style={{ color: colors.muted, marginVertical: space.sm }}>

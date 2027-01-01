@@ -26,7 +26,7 @@ export interface ReceiptReading {
 }
 
 export const RECEIPT_MESSAGES = {
-  noText: 'No text could be read from this file. Try a clearer photo or a PDF.',
+  noText: 'No text could be read from this picture. Enter the details yourself.',
   noTotal: 'No total was found. Enter the amounts from the paper.',
   noDate: 'No date was found. Check the bill date.',
   noReference: 'No invoice number was found. Check the bill reference.',
@@ -34,7 +34,6 @@ export const RECEIPT_MESSAGES = {
   vendorGuess: 'The vendor was not recognised (the paper shows "{name}"). Choose or create the vendor.',
   noVat: 'No VAT was found on the paper. Check whether VAT applies.',
   mismatch: 'The amounts on the paper do not add up: {net} + VAT {vat} is not {total}. Check the paper.',
-  notAccounting: "This doesn't look like a bill, receipt or credit note. Only accounting documents can be added.",
 } as const;
 
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
@@ -202,25 +201,12 @@ const INVOICE_WORDS = /invoice|فاتورة/i;
 export function classifyDocument(rawText: string, reading: ReceiptReading): DocumentKind {
   const text = normaliseText(rawText);
   if (CREDIT_WORDS.test(text)) return 'credit';
+  // No amount was read (a handwritten paper, any other picture): a draft bill keeps the picture in the books until someone fills it in.
+  if (!reading.total) return 'bill';
   const invoice = INVOICE_WORDS.test(text);
   if (RECEIPT_WORDS.test(text) && !(invoice && reading.vatin)) return 'expense';
   if (!invoice && !reading.vatin) return 'expense';
   return 'bill';
-}
-
-const AMOUNT_WORDS = /\b(sub\s*)?total\b|\bamount\b|الإجمالي|الاجمالي|المجموع|المبلغ/i;
-const CURRENCY = /\bOMR\b|\bR\.?O\b|ر\.\s?ع|ريال|بيسة|\bbaisa\b/i;
-
-/**
- * Whether the text is that of a bill, receipt or credit note: an amount to pay plus at least one
- * accounting sign (VAT number, invoice / receipt / VAT / total words, or the currency). Anything else
- * (a person, a letter, a page of a book) is refused, so only accounting documents are kept in the books.
- * A text check, not an image scanner: it looks only at the words on the paper.
- */
-export function isAccountingDocument(rawText: string, reading: ReceiptReading): boolean {
-  if (!reading.total || reading.total <= 0) return false;
-  const text = normaliseText(rawText);
-  return !!reading.vatin || [INVOICE_WORDS, CREDIT_WORDS, RECEIPT_WORDS, VAT, AMOUNT_WORDS, CURRENCY].some((w) => w.test(text));
 }
 
 /** Expense account by keywords on the paper (fuel, taxi, electricity, rent…), by account code in the chart. */

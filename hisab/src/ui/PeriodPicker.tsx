@@ -76,23 +76,21 @@ export function usePeriod(fyLastMonth: number, initial: PresetKey = 'this_fy', a
 
 export function PeriodPicker({ value, onChange, fyLastMonth, single }: { value: PeriodValue; onChange: (v: PeriodValue) => void; fyLastMonth: number; single?: boolean }) {
   const { t } = useT();
+  // The period a report opens with stands first: further along the row nobody saw which one was chosen.
+  const [first] = useState(value.preset);
+  const presets = [...PRESETS.filter((p) => p.value === first), ...PRESETS.filter((p) => p.value !== first)];
   return (
     <View style={{ gap: space.sm }}>
       <Chips
-        options={PRESETS.map((p) => ({ ...p, label: t(p.label) }))}
+        options={presets.map((p) => ({ ...p, label: t(p.label) }))}
         value={value.preset}
         onChange={(preset) => onChange(preset === 'custom' ? { ...value, preset } : { ...computePeriod(preset, fyLastMonth), preset })}
       />
       {value.preset === 'custom' && (
-        <View style={{ flexDirection: single ? 'column' : 'row', gap: space.sm }}>
-          {!single && (
-            <View style={{ flex: 1 }}>
-              <DateField label={t('From')} value={value.from} onChange={(from) => onChange({ ...value, from })} />
-            </View>
-          )}
-          <View style={{ flex: 1 }}>
-            <DateField label={single ? t('As of') : t('To')} value={value.to} onChange={(to) => onChange({ ...value, to })} />
-          </View>
+        // Under each other: side by side, a date and its three buttons don't fit on a phone.
+        <View>
+          {!single && <DateField label={t('From')} value={value.from} onChange={(from) => onChange({ ...value, from })} />}
+          <DateField label={single ? t('As of') : t('To')} value={value.to} onChange={(to) => onChange({ ...value, to })} />
         </View>
       )}
     </View>

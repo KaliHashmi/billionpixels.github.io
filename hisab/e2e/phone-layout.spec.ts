@@ -21,7 +21,10 @@ const cutTexts = (page: Page) =>
         if (r.width === 0) return false;
         const clamped = cs.webkitLineClamp && cs.webkitLineClamp !== 'none' && el.scrollHeight > el.clientHeight + 1;
         const shortened = (cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1) || clamped;
-        return shortened || r.right > vw + 1 || r.left < -1;
+        if (shortened) return true;
+        // A strip that is swiped sideways (the periods, the filters) runs past the edge on purpose.
+        for (let p = el.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowX) && p.scrollWidth > p.clientWidth + 1) return false;
+        return r.right > vw + 1 || r.left < -1;
       })
       .map((el) => el.textContent!.trim());
   });
@@ -85,9 +88,9 @@ for (const lang of ['en', 'ar'] as const) {
     const errors = watchErrors(page);
     await demoSignIn(page, 'admin', lang);
     await openPostedInvoice(page);
-    const invoiceDate = page.getByLabel(ar ? 'تاريخ الفاتورة' : 'Invoice Date');
-    // Read-only dates read like the due date ("01 Jan 2027"), not "2026-12-02" beside it.
-    await expect(invoiceDate).toHaveValue(ar ? /^\u200F\u2067\d{2}\s\S+\s\d{4}\u2069\u200F$/ : /^\d{2}\s[A-Z][a-z]{2}\s\d{4}$/);
+    // Dates read like "01 Jan 2027" throughout, never "2026-12-02".
+    const invoiceDate = page.getByText(ar ? 'تاريخ الفاتورة' : 'Invoice Date', { exact: true }).filter({ visible: true }).locator('xpath=following-sibling::*[1]');
+    await expect(invoiceDate).toHaveText(ar ? /^\u200F\u2067\d{2}\s\S+\s\d{4}\u2069\u200F$/ : /^\d{2}\s[A-Z][a-z]{2}\s\d{4}$/);
     await expect(page.getByPlaceholder('YYYY-MM-DD')).toHaveCount(0);
     await expectNoErrors(page, errors);
   });
@@ -229,4 +232,36 @@ for (const lang of ['en', 'ar'] as const) {
     await expect(page.getByText(/^%\s*(\d|$)/)).toHaveCount(0);
     await expect(page.getByText(lang === 'ar' ? 'من الإجمالي' : 'Of total').first()).toBeVisible();
   });
+}
+
+// The owner's request, 1 Jan 2027: every page fits iPhones, iPads, Android and Huawei phones, tablets and foldables.
+const SIZES = {
+  'small phone': [320, 568], 'closed foldable': [344, 882], 'Android and Huawei phone': [360, 780], 'large iPhone': [440, 956],
+  'open foldable': [712, 798], 'tablet': [800, 1280], 'iPad': [820, 1180], 'tablet on its side': [1280, 800], 'phone on its side': [844, 390],
+} as const;
+for (const lang of ['en', 'ar'] as const) {
+  for (const user of ['admin', 'accountant', 'owner'] as const) {
+    test(`${lang}: the ${user}'s pages fit every phone, tablet and foldable`, async ({ page }) => {
+      test.setTimeout(120_000);
+      const errors = watchErrors(page);
+      await demoSignIn(page, user, lang);
+      const bad: string[] = [];
+      for (const path of ['/', '/accounting', '/settings', '/moves?type=out_invoice', 'invoice', '/payments?partnerType=customer', '/reports/profit-loss', '/reports/vat', '/tax-return', '/cash-closing']) {
+        await page.setViewportSize({ width: 390, height: 844 });
+        if (path === 'invoice') await openPostedInvoice(page);
+        else await page.goto(path);
+        await expect(page.getByText(/OMR|ر\.ع|JOURNAL|Journal|يومي|\d/).filter({ visible: true }).first()).toBeVisible();
+        for (const [name, [width, height]] of Object.entries(SIZES)) {
+          await page.setViewportSize({ width, height });
+          await page.waitForTimeout(60);
+          for (const text of await cutTexts(page)) bad.push(`${path} on a ${name}: ${text}`);
+          // The page stays a readable column in the middle; only the bars at the top and bottom are full width.
+          const widest = await page.evaluate(() => Math.max(...[...document.querySelectorAll('[role=button], input')].filter((e) => (e as HTMLElement).offsetParent).map((e) => e.getBoundingClientRect().width)));
+          if (widest > 720) bad.push(`${path} on a ${name}: ${widest} wide`);
+        }
+      }
+      expect(bad).toEqual([]);
+      await expectNoErrors(page, errors);
+    });
+  }
 }

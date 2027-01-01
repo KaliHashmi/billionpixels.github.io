@@ -38,8 +38,10 @@ export default function ChequesScreen() {
         ListEmptyComponent={<EmptyState icon="card-outline" title={t('No cheques')} />}
         renderItem={({ item: c }) => (
           <ListItem
-            title={`#${c.payment.chequeNumber ?? ''} · ${c.partner?.name ?? ''}`}
-            subtitle={[`${t('Cheque Date')} ${fmtDate(c.payment.chequeDate)}`, c.payment.chequeBank, c.payment.name].filter(Boolean).join(' · ')}
+            title={c.partner?.name ?? c.payment.name}
+            number={`#${c.payment.chequeNumber ?? ''}`}
+            subtitle={fmtDate(c.payment.chequeDate)}
+            note={[c.payment.chequeBank, c.payment.name].filter(Boolean).join(' · ')}
             right={money(c.payment.amount)}
             badge={<Badge label={t(LABELS[c.status])} tone={c.status === 'cancelled' ? 'cancel' : c.status} />}
             onPress={() => router.push({ pathname: '/payments/[id]', params: { id: c.payment.id } })}

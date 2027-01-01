@@ -90,13 +90,15 @@ export default function MovesList() {
         ListEmptyComponent={<EmptyState title={t('Nothing here yet')} message={t('Tap + to create one.')} />}
         renderItem={({ item: { m, st, total } }) => {
           const badge = moveBadge(m, st);
+          const number = m.name === '/' ? undefined : m.name;
           const partner = m.partnerId ? partners.get(m.partnerId)?.name : undefined;
           return (
             <ListItem
-              title={m.name === '/' ? `${t('Draft')} ${m.ref ? `· ${m.ref}` : ''}` : m.name}
-              subtitle={[partner ?? (invoice ? '' : t(journals.get(m.journalId)?.name ?? '')), formatDate(m.invoiceDate ?? m.date), m.dueDate && st && st.residual > 0 && m.state === 'posted' ? `${t('Due')} ${formatDate(m.dueDate)}` : '']
-                .filter(Boolean)
-                .join(' · ')}
+              // Invoices are looked up by the customer or vendor; journal entries by their number.
+              title={invoice ? partner ?? t('Draft') : number ?? t('Draft')}
+              number={invoice ? number : undefined}
+              subtitle={[invoice ? (number ? '' : m.ref) : partner ?? t(journals.get(m.journalId)?.name ?? ''), formatDate(m.invoiceDate ?? m.date)].filter(Boolean).join(' · ')}
+              note={m.dueDate && st && st.residual > 0 && m.state === 'posted' ? `${t('Due')} ${formatDate(m.dueDate)}` : undefined}
               right={money(total)}
               rightSub={st && m.state === 'posted' && st.residual > 0 && st.residual !== total ? `${t('Due')} ${money(st.residual)}` : undefined}
               badge={<Badge label={t(badge.label)} tone={badge.tone} />}

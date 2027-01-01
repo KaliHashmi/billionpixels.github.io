@@ -7,7 +7,7 @@ import { today } from '../../domain/utils';
 import { useT } from '../../i18n';
 import { statementHtml } from '../../services/documents';
 import { printHtml, sharePdf } from '../../services/files';
-import { Button, ButtonRow, Card, ListItem, Row, Screen, SectionTitle } from '../../ui/components';
+import { Button, Card, ListItem, RecordActions, Row, Screen, SectionTitle } from '../../ui/components';
 import { notify } from '../../ui/dialog';
 import { colors } from '../../ui/theme';
 
@@ -44,12 +44,11 @@ export default function FollowUpPartner() {
         <Row label={t('Overdue')} value={money(overdue)} valueStyle={{ color: overdue > 0 ? colors.danger : colors.text }} />
         <Row label={t('Email')} value={partner.email || '—'} />
         <Row label={t('Phone')} value={partner.phone || '—'} />
-        <ButtonRow>
-          <Button small title={t('Send Reminder (PDF)')} icon="share-outline" onPress={() => sharePdf(html(), `Reminder-${partner.name}`).catch((e) => notify(t('Error'), String(e)))} />
+        <RecordActions main={<Button title={t('Send Reminder (PDF)')} icon="share-outline" onPress={() => sharePdf(html(), `Reminder-${partner.name}`).catch((e) => notify(t('Error'), String(e)))} />}>
           <Button small variant="secondary" title={t('Email')} icon="mail-outline" onPress={email} />
           <Button small variant="secondary" title={t('Print')} icon="print-outline" onPress={() => printHtml(html()).catch((e) => notify(t('Error'), String(e)))} />
           {!!partner.phone && <Button small variant="secondary" title={t('Call')} icon="call-outline" onPress={() => Linking.openURL(`tel:${partner.phone}`)} />}
-        </ButtonRow>
+        </RecordActions>
       </Card>
       <SectionTitle>{t('Open items')}</SectionTitle>
       {items.length === 0 && <Text style={{ color: colors.muted }}>{t('Nothing due.')}</Text>}

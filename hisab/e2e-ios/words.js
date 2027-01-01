@@ -56,6 +56,10 @@ var words = {
     "Customer",
     "العميل"
   ],
+  "date": [
+    "Date",
+    "التاريخ"
+  ],
   "addLine": [
     "Add a line",
     "إضافة سطر"

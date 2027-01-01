@@ -8,6 +8,25 @@ All notable changes to Hisab. Versions follow [semantic versioning](https://semv
 - Accountants and the owner (read-only) can open Settings: they choose the language, reach their password and Face ID, and read the company's details. Only administrators change the company's settings, back up, restore or delete the company.
 - Stamp & Signature moved from the Accounting menu into Settings (administrators).
 
+### Scanning accepts any picture (1 Jan 2027, owner's rule)
+- Nothing scanned, uploaded or photographed is refused for what it shows. What Hisab can read is filled in; a picture without a readable amount becomes a draft purchase bill with the picture attached, to fill in or switch to a cash expense or credit note. Only a file that cannot be opened (damaged or password-protected) is reported.
+- Photos on a bill or voucher are attached at once, for accountants too, and recorded in the audit log. Uploads take any picture format the phone can open.
+
+### Look and order (1 Jan 2027)
+- Invoices and bills: one big main button (Confirm, then Register Payment), the other actions in an even grid, and cancelling or deleting on its own below.
+- An issued invoice shows its total and the amount due at the top, and its details as plain lines: no grey or empty boxes. Vouchers, payroll, reminders and the VAT return have the same button order.
+- New Invoice and New Bill are the first shortcuts on the dashboard.
+- Everything a person cannot change (the owner's and the accountant's view of saved records) is shown as plain lines, and empty fields are left out.
+- Tablets, open foldables and phones on their side: pages keep a readable width in the middle (720 points); the top and bottom bars stay full width. On the smallest phones the words in the bottom bar fit. `e2e/phone-layout.spec.ts` checks nine sizes for each role in both languages.
+- In a browser the title no longer shows a file name ("moves/index") while a page loads.
+- Invoice, receipt, payment, cash book and cheque lists show the customer or vendor first, with the number and dates below.
+- The Accounting menu is shorter: the chart of accounts, journals, taxes, payment terms, analytic accounts, users and the audit log are in Settings. The company's own form is a screen of its own, Settings › Company Settings (administrators).
+- Reports are grouped by subject and each is listed once. The period a report opens with stands first.
+- Amounts stay in one piece ("OMR" never parts from its number); product prices and salaries show their three decimals.
+- Date boxes read "01 Jan 2027" like the rest of the app, and take YYYY-MM-DD while typing. Lock dates, the date of supply and the joining date use the same box; the payroll month is chosen from a list.
+- A new customer or vendor asks for the name, phone, email and VAT number first, and the notes last.
+- "Add a line" appears once, below the last line. The audit log's acceptance of the terms is translated into Arabic.
+
 ### Demo company (UAT only)
 - The demo's sign-in screen has "Leave the demo and register my company": after a confirmation it erases the demo and returns to the registration screen. It never shows for a registered company.
 
@@ -22,7 +41,6 @@ All notable changes to Hisab. Versions follow [semantic versioning](https://semv
 - Receipt photos: take or choose a photo of the paper receipt or supplier invoice on any purchase bill, vendor credit note or payment voucher. Photos are reduced in size, kept on the device and in backups; adding and removing them is recorded in the audit log.
 - Scan or upload a supplier invoice or receipt (PDF or photo): Hisab reads it on the device and opens a draft bill with the vendor (by VAT number or name), invoice number, date, net amount and VAT filled in. It shows the total on the paper next to its own calculation and lists anything it could not read; the user corrects and confirms. PDFs with text are read exactly; photos and scanned PDFs go through on-device text recognition (English and Arabic). The file is kept as the receipt photo.
 - Scanning made simpler: a **Scan or Upload** card on the Dashboard (camera or files); several files at once, read in the background and listed for review; each paper goes to the right place by its words (purchase bill, vendor credit note, or cash expense for till receipts) and can be switched with one tap; the account is remembered from the vendor's last booking, or chosen from words such as fuel, rent or electricity. All rules, no AI service.
-- Only accounting documents are accepted: a scanned or uploaded file, and every receipt photo, is read on the device first and kept only if it shows an amount and an accounting sign (VAT number, invoice / receipt / VAT / total words, or the currency). Anything else (a person, a letter, a picture) is refused with a clear message and nothing is kept. An administrator may still attach a handwritten or faded receipt that cannot be read, after confirming; this is recorded in the audit log. Accountants are refused.
 - Privacy policy updated for the camera, receipt photos and on-device document reading (terms version 2026-11-08).
 
 ### Security (27-check review, docs/SECURITY_REVIEW.md)

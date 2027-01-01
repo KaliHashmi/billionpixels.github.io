@@ -31,14 +31,17 @@ export default function DashboardScreen() {
         <Kpi label={t('Overdue payables')} value={money(d.overduePayable)} tone={d.overduePayable > 0 ? 'danger' : 'default'} onPress={() => router.push({ pathname: '/reports/[report]', params: { report: 'pending' } })} />
       </View>
 
-      <ScanButtons card />
-
+      {/* The jobs done every day, one tap away. */}
       <ButtonGrid>
+        {can.create && <Button small variant="secondary" title={t('New Invoice')} icon="document-text-outline" onPress={() => router.push({ pathname: '/moves/[id]', params: { id: 'new', type: 'out_invoice' } })} />}
+        {can.create && <Button small variant="secondary" title={t('New Bill')} icon="receipt-outline" onPress={() => router.push({ pathname: '/moves/[id]', params: { id: 'new', type: 'in_invoice' } })} />}
         {can.create && <Button small variant="secondary" title={t('Receive Money')} icon="arrow-down-circle-outline" onPress={() => router.push({ pathname: '/payments/new', params: { partnerType: 'customer' } })} />}
         {can.create && <Button small variant="secondary" title={t('Pay Money')} icon="arrow-up-circle-outline" onPress={() => router.push({ pathname: '/payments/new', params: { partnerType: 'supplier' } })} />}
         {can.create && <Button small variant="secondary" title={t('Cash Expense')} icon="wallet-outline" onPress={() => router.push({ pathname: '/payments/new', params: { partnerType: 'other', direction: 'outbound' } })} />}
         <Button small variant="secondary" title={t('Daily Cash Closing')} icon="lock-closed-outline" onPress={() => router.push('/cash-closing')} />
       </ButtonGrid>
+
+      <ScanButtons card />
 
       <Card>
         <SectionTitle>{t('Income vs Expenses (6 months)')}</SectionTitle>
@@ -89,8 +92,6 @@ function JournalCardView({ card, money }: { card: JournalCard; money: (v: number
         <Row key={x.label} label={`${t(x.label)}${x.count ? ` (${x.count})` : ''}`} value={money(x.amount)} />
       ))}
       <ButtonRow>
-        {card.type === 'sale' && can.create && <Button small title={t('New Invoice')} icon="add" onPress={() => router.push({ pathname: '/moves/[id]', params: { id: 'new', type: 'out_invoice' } })} />}
-        {card.type === 'purchase' && can.create && <Button small title={t('New Bill')} icon="add" onPress={() => router.push({ pathname: '/moves/[id]', params: { id: 'new', type: 'in_invoice' } })} />}
         {card.type === 'bank' && <Button small title={t('Reconcile')} icon="git-compare-outline" onPress={() => router.push({ pathname: '/bank', params: { journalId: card.journalId } })} />}
         {card.type === 'cash' && <Button small title={t('Cash Closing')} icon="lock-closed-outline" onPress={() => router.push('/cash-closing')} />}
         {card.type === 'general' && can.create && <Button small title={t('New Entry')} icon="add" onPress={() => router.push({ pathname: '/moves/[id]', params: { id: 'new', type: 'entry' } })} />}

@@ -116,7 +116,7 @@ test('viewers cannot scan', async ({ page }) => {
   await expect(page.getByText('Scan Paper', { exact: true })).toHaveCount(0);
 });
 
-test('a damaged file or a blank picture is reported as unreadable, and the other files are still read', async ({ page, browser }) => {
+test('a damaged file is reported, and the other files are still read', async ({ page, browser }) => {
   test.setTimeout(120_000);
   const errors = watchErrors(page);
   await demoSignIn(page, 'admin');
@@ -127,11 +127,10 @@ test('a damaged file or a blank picture is reported as unreadable, and the other
     { name: 'blank.png', mimeType: 'image/png', buffer: await photo(browser, '<div style="width:300px;height:200px"></div>') },
     { name: 'invoice.pdf', mimeType: 'application/pdf', buffer: await pdf(browser, EN) },
   ]);
-  await expect(page.getByText('Could not read', { exact: true }).filter({ visible: true })).toHaveCount(2, { timeout: 90_000 });
-  await expect(page.getByText(/Use a PDF, JPG or PNG that is not password-protected/)).toBeVisible();
-  await expect(page.getByText(/No text could be read from this file/)).toBeVisible();
+  await expect(page.getByText('Could not read', { exact: true }).filter({ visible: true })).toHaveCount(1, { timeout: 90_000 });
+  await expect(page.getByText(/Use a PDF or photo that is not damaged or password-protected/)).toBeVisible();
   await expect(page.getByText(/Purchase bill · GP-3301/)).toBeVisible();
-  await expect(page.getByText('To check', { exact: true }).filter({ visible: true })).toHaveCount(1);
+  await expect(page.getByText('To check', { exact: true }).filter({ visible: true })).toHaveCount(2, { timeout: 60_000 });
   await expectNoErrors(page, errors);
 });
 
@@ -176,36 +175,32 @@ test('signing out forgets the scanned list', async ({ page, browser }) => {
 const LETTER = '<p>Dear Ahmed,</p><p>Thank you for visiting our office last week. We enjoyed meeting your family and hope to see you again soon.</p><p>Kind regards,<br>Salim</p>';
 const CARD = '<div style="font-size:40px;font-family:Georgia,serif;color:#a33">Happy Birthday Sara!</div><div style="margin-top:20px;width:120px;height:120px;border-radius:60px;background:#f2c94c"></div>';
 
-test('a file that is not a bill, receipt or credit note is refused and nothing is kept', async ({ page, browser }) => {
-  test.setTimeout(120_000);
-  const errors = watchErrors(page);
-  await demoSignIn(page, 'admin');
-  await page.goto('/moves?type=in_invoice');
-  const drafts = page.getByText(/^Draft/).filter({ visible: true });
-  await expect(page.getByText(/^BILL\//).filter({ visible: true }).first()).toBeVisible();
-  const before = await drafts.count();
-  const chooser = page.waitForEvent('filechooser');
-  await page.getByText('Upload PDF / Photo', { exact: true }).first().click();
-  await (await chooser).setFiles([
-    { name: 'letter.pdf', mimeType: 'application/pdf', buffer: await pdf(browser, LETTER) },
-    { name: 'card.png', mimeType: 'image/png', buffer: await photo(browser, CARD) },
-  ]);
-  await expect(page.getByText('Not accepted', { exact: true }).filter({ visible: true })).toHaveCount(2, { timeout: 90_000 });
-  await expect(page.getByText(/This doesn't look like a bill, receipt or credit note/).filter({ visible: true })).toHaveCount(2);
-  await expect(page.getByText('To check', { exact: true })).toHaveCount(0);
-  // No draft was made from them.
-  await page.goto('/moves?type=in_invoice');
-  await expect(page.getByText(/^BILL\//).filter({ visible: true }).first()).toBeVisible();
-  await expect(drafts).toHaveCount(before);
-  await expectNoErrors(page, errors);
-});
+for (const lang of ['en', 'ar'] as const) {
+  const w =
+    lang === 'en'
+      ? { upload: 'Upload PDF / Photo', check: 'To check', noText: /No text could be read from this picture/, expense: 'Cash expense', paid: /A cash expense paid on the spot/ }
+      : { upload: 'رفع PDF / صورة', check: 'بانتظار المراجعة', noText: /تعذّرت قراءة أي نص من هذه الصورة/, expense: 'مصروف نقدي', paid: /مصروف نقدي دُفع في الحال/ };
 
-test('Arabic: a letter is refused as not an accounting document', async ({ page, browser }) => {
-  test.setTimeout(120_000);
-  const errors = watchErrors(page);
-  await demoSignIn(page, 'accountant', 'ar');
-  await upload(page, 'رفع PDF / صورة', { name: 'رسالة.pdf', mimeType: 'application/pdf', buffer: await pdf(browser, '<div dir="rtl"><p>عزيزي أحمد،</p><p>شكراً لزيارتك مكتبنا الأسبوع الماضي، ونتمنى رؤيتك قريباً.</p><p>مع التحية، سالم</p></div>') });
-  await expect(page.getByText('غير مقبول', { exact: true }).filter({ visible: true })).toHaveCount(1, { timeout: 90_000 });
-  await expect(page.getByText(/لا يبدو أن هذا المستند فاتورة أو إيصال أو إشعار دائن/)).toBeVisible();
-  await expectNoErrors(page, errors);
-});
+  test(`${lang}: any picture is accepted and kept with a draft to fill in, for an accountant too`, async ({ page, browser }) => {
+    test.setTimeout(150_000);
+    const errors = watchErrors(page);
+    await demoSignIn(page, 'accountant', lang);
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByText(w.upload, { exact: true }).first().click();
+    await (await chooser).setFiles([
+      { name: 'letter.pdf', mimeType: 'application/pdf', buffer: await pdf(browser, LETTER) },
+      { name: 'card.png', mimeType: 'image/png', buffer: await photo(browser, CARD) },
+      { name: 'face.png', mimeType: 'image/png', buffer: await photo(browser, '<div style="width:200px;height:200px;border-radius:100px;background:#f2c94c"></div>') },
+    ]);
+    const rows = page.getByText(w.check, { exact: true }).filter({ visible: true });
+    await expect(rows).toHaveCount(3, { timeout: 120_000 });
+    // The picture with no words: a draft that says so, with the picture on it.
+    await rows.last().click();
+    await expect(page.getByText(w.noText).filter({ visible: true })).toBeVisible();
+    await expect(page.getByTestId('receipt-thumb').filter({ visible: true })).toHaveCount(1);
+    // One tap makes it a cash expense instead.
+    await page.getByText(w.expense, { exact: true }).filter({ visible: true }).click();
+    await expect(page.getByText(w.paid)).toBeVisible();
+    await expectNoErrors(page, errors);
+  });
+}

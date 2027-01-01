@@ -25,7 +25,7 @@ import { useT } from '../../i18n';
 import { minusFirst } from '../../i18n/translate';
 import { reportHtml, TableReport } from '../../services/documents';
 import { sharePdf, shareTextFile, toCsv } from '../../services/files';
-import { Button, ButtonRow, Card, Screen, useLargeText } from '../../ui/components';
+import { Button, ButtonGrid, Card, Screen, useLargeText } from '../../ui/components';
 import { notify } from '../../ui/dialog';
 import { SelectField } from '../../ui/fields';
 import { PeriodPicker, PeriodValue, PresetKey, usePeriod } from '../../ui/PeriodPicker';
@@ -342,7 +342,7 @@ function build(report: string, s: AppState, p: PeriodValue, x: Extra, t: Tr, fmt
         subtitle: range,
         columns: [t('Analytic Account'), t('Income'), t('Expenses'), t('Balance')],
         rows: analyticReport(s, p.from, p.to).map((r) => ({ cells: [r.name, r.income, r.expense, r.balance] })),
-        note: s.analyticAccounts.length ? undefined : t('Create analytic accounts (Accounting › Configuration) and set them on invoice lines to track profitability per project, branch or department.'),
+        note: s.analyticAccounts.length ? undefined : t('Create analytic accounts (Settings › Analytic Accounts) and set them on invoice lines to track profitability per project, branch or department.'),
       };
     default:
       return { title: t('Report'), subtitle: '', columns: [], rows: [] };
@@ -436,11 +436,11 @@ function ReportView({ report, preset, extra }: { report: string; preset?: Preset
         {data.rows.length === 0 ? <Text style={{ color: colors.muted }}>{t('No data for this period.')}</Text> : table}
         {data.note && <Text style={{ color: colors.muted, marginTop: space.md }}>{data.note}</Text>}
       </Card>
-      <ButtonRow>
+      <ButtonGrid>
         <Button small variant="secondary" title={t('Download PDF')} icon="download-outline" onPress={exportPdf} />
         <Button small variant="secondary" title="CSV / Excel" icon="grid-outline" onPress={exportCsv} />
         {extra.accountId && <Button small variant="ghost" title={t('All accounts')} onPress={() => router.setParams({ accountId: '' })} />}
-      </ButtonRow>
+      </ButtonGrid>
     </Screen>
   );
 }

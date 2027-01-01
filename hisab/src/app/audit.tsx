@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { Text, View } from 'react-native';
 import { useBooks, useStore } from '../data/store';
 import { isAdmin } from '../domain/auth';
+import { isValidISODate } from '../domain/utils';
 import { useT } from '../i18n';
 import { Refused } from '../features/Refused';
 import { Card, EmptyState, Screen } from '../ui/components';
@@ -25,7 +26,7 @@ export default function AuditScreen() {
         <Card key={e.id}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.sm }}>
             <Text style={{ fontWeight: '700', color: colors.text, flex: 1 }}>{t(e.action)}</Text>
-            <Text style={{ color: colors.muted }}>{e.ref}</Text>
+            <Text style={{ color: colors.muted }}>{e.ref && isValidISODate(e.ref) ? fmtDate(e.ref) : e.ref}</Text>
           </View>
           <Text style={{ color: colors.muted, marginTop: 4 }}>
             {fmtDate(e.at.slice(0, 10))} {e.at.slice(11, 16)} · {e.user}

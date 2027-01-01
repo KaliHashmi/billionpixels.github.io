@@ -1,5 +1,5 @@
 import { invoiceStatus, postMove, saveDraft } from '../src/domain/engine';
-import { classifyDocument, draftBillFromReading, isAccountingDocument, normaliseText, readReceipt, RECEIPT_MESSAGES, suggestAccount, vendorDefaults } from '../src/domain/receiptReader';
+import { classifyDocument, draftBillFromReading, normaliseText, readReceipt, RECEIPT_MESSAGES, suggestAccount, vendorDefaults } from '../src/domain/receiptReader';
 import { createCompany } from '../src/domain/template';
 import { Partner } from '../src/domain/types';
 import { hasTranslation } from '../src/i18n/translate';
@@ -113,19 +113,17 @@ it('makes a vendor credit note when the paper is one', () => {
   expect(draft.moveType).toBe('in_refund');
 });
 
-describe('only accounting documents are accepted', () => {
+describe('any picture is accepted', () => {
   const s = company();
-  const ok = (text: string) => isAccountingDocument(text, readReceipt(s, text));
-  it('accepts a tax invoice, a credit note and a till receipt, in English and Arabic', () => {
-    expect(ok(ENGLISH)).toBe(true);
-    expect(ok('مؤسسة النور\nإشعار دائن رقم ٥\nالإجمالي ١٠٫٥٠٠')).toBe(true);
-    expect(ok('SHELL BAUSHER\nReceipt # 55102\nTOTAL OMR 15.750')).toBe(true);
-    expect(ok('Taxi Muscat\n08/11/2026\nTotal 5.000')).toBe(true);
+  it.each([
+    ['a letter', 'Dear Ahmed,\nThank you for your visit to our office last week.\nKind regards'],
+    ['a picture with no words', ''],
+    ['a page of a book', 'الفصل الأول\nكان يا ما كان في قديم الزمان\nصفحة 12'],
+  ])('%s becomes an empty draft bill to fill in', (_name, text) => {
+    const reading = readReceipt(s, text);
+    expect(classifyDocument(text, reading)).toBe('bill');
+    const draft = draftBillFromReading(s, reading, '2026-11-08', 'Purchase as per supplier invoice');
+    expect(draft).toMatchObject({ state: 'draft', name: '/', moveType: 'in_invoice', date: '2026-11-08', invoiceLines: [] });
+    expect(saveDraft(s, draft).moves).toHaveLength(1);
   });
-  it('refuses text with no total: a letter, a photo of a person, a page of a book', () => {
-    expect(ok('Dear Ahmed,\nThank you for your visit to our office last week.\nKind regards')).toBe(false);
-    expect(ok('~ ,. il1 | :; Ww mm\n.. ,,')).toBe(false);
-    expect(ok('الفصل الأول\nكان يا ما كان في قديم الزمان\nصفحة 12')).toBe(false);
-  });
-  it('refuses a total of nothing', () => expect(ok('Score sheet\nTotal 0')).toBe(false));
 });
