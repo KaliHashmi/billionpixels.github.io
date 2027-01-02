@@ -60,6 +60,21 @@ name: 01-start
     visible: ".*(Keep me signed in|إبقائي مسجلاً).*"
     timeout: 60000
 - takeScreenshot: ${L}-07-sign-in
+# To the registration page and back: the demo must still be there.
+- scrollUntilVisible:
+    element:
+      text: ${output.b.registerMine}
+    timeout: 30000
+- tapOn: ${output.b.registerMine}
+- extendedWaitUntil:
+    visible: ${output.b.backToDemo}
+    timeout: 30000
+- takeScreenshot: ${L}-08-register-from-demo
+- waitForAnimationToEnd
+- tapOn: ${output.b.backToDemo}
+- extendedWaitUntil:
+    visible: ".*(Keep me signed in|إبقائي مسجلاً).*"
+    timeout: 30000
 - runFlow: ../parts/sign-in.yaml
 - takeScreenshot: ${L}-09-dashboard
 # iOS asks once whether links may open Hisab. Answered here, so that every later flow can open screens by link.

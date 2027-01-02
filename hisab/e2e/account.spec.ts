@@ -55,19 +55,46 @@ test('Delete Company erases the books and the saved sign-in', async ({ page }) =
 });
 
 for (const lang of ['en', 'ar'] as const) {
-  test(`${lang}: from the demo's sign-in screen back to registering a company`, async ({ page }) => {
+  const w = lang === 'ar'
+    ? { register: 'تسجيل شركتي', back: 'العودة إلى النسخة التجريبية', form: 'إعداد شركتك', signIn: 'دخول تجريبي: admin / demo1234', create: 'إنشاء الشركة' }
+    : { register: 'Register my company', back: 'Back to the demo', form: 'Set up your company', signIn: 'Demo login: admin / demo1234', create: 'Create Company' };
+
+  test(`${lang}: from the demo to registering a company and back, as often as you like`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
     await loadDemo(page, lang);
-    const leave = lang === 'ar' ? 'مغادرة النسخة التجريبية وتسجيل شركتي' : 'Leave the demo and register my company';
-    const register = page.getByText(lang === 'ar' ? 'إعداد شركتك' : 'Set up your company', { exact: true });
-    await page.getByText(leave, { exact: true }).click();
-    await page.getByText(lang === 'ar' ? 'إلغاء' : 'Cancel', { exact: true }).last().click();
-    await expect(page.getByText(leave, { exact: true })).toBeVisible();
-    await expect(register).toHaveCount(0);
-    await page.getByText(leave, { exact: true }).click();
-    await page.getByText(lang === 'ar' ? 'مغادرة النسخة التجريبية' : 'Leave the demo', { exact: true }).last().click();
-    await expect(register).toBeVisible();
+    const books = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => !k.startsWith('hisab:pref:')).sort()));
+    const before = await books();
+    for (let i = 0; i < 2; i++) {
+      await page.getByText(w.register, { exact: true }).click();
+      await expect(page.getByText(w.form, { exact: true })).toBeVisible();
+      await expect(page.getByText(/Load Demo Company|تحميل شركة تجريبية/)).toHaveCount(0);
+      // In sight without scrolling, on a small phone too.
+      await expect(page.getByText(w.back, { exact: true })).toBeInViewport({ ratio: 1 });
+      await page.getByText(w.back, { exact: true }).click();
+      await expect(page.getByText(w.signIn, { exact: true })).toBeVisible();
+    }
+    expect(await books()).toBe(before); // nothing of the demo is lost on the way
+  });
+
+  test(`${lang}: registering from the demo replaces it with the own company`, async ({ page }) => {
+    await loadDemo(page, lang);
+    await page.getByText(w.register, { exact: true }).click();
+    const inputs = page.locator('input:not([type=checkbox])');
+    await inputs.first().fill('Muttrah Stores');
+    const passwords = page.locator('input[type=password]');
+    await passwords.nth(0).fill('muttrah123');
+    await passwords.nth(1).fill('muttrah123');
+    // Without the terms nothing happens, and the demo is still there.
+    await page.getByText(w.create, { exact: true }).click();
+    await page.getByText(lang === 'ar' ? 'حسناً' : 'OK', { exact: true }).click();
+    await expect(page.getByText(w.back, { exact: true })).toBeVisible();
+    await page.getByTestId('terms-consent').click();
+    await page.getByText(w.create, { exact: true }).click();
+    await expect(page.getByText('Muttrah Stores').first()).toBeVisible();
     await page.reload();
-    await expect(register).toBeVisible();
+    await expect(page.getByText('Muttrah Stores').first()).toBeVisible();
+    await expect(page.getByText(w.back, { exact: true })).toHaveCount(0);
+    expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('Hisab Demo Trading');
   });
 }
 

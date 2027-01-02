@@ -4,6 +4,14 @@ var words = {
     "Load Demo Company",
     "تحميل شركة تجريبية"
   ],
+  "registerMine": [
+    "Register my company",
+    "تسجيل شركتي"
+  ],
+  "backToDemo": [
+    "Back to the demo",
+    "العودة إلى النسخة التجريبية"
+  ],
   "signIn": [
     "Sign in",
     "تسجيل الدخول"

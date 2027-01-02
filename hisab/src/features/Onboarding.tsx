@@ -20,7 +20,8 @@ import { restoreSummary } from './restoreSummary';
 import { colors, space } from '../ui/theme';
 import { LegalLinks, TermsConsent } from '../ui/LegalLinks';
 
-export default function Onboarding() {
+/** `onBackToDemo`: set when the demo company is still on the device, so the visitor can go back to it. */
+export default function Onboarding({ onBackToDemo }: { onBackToDemo?: () => void }) {
   const { replace, startSession } = useStore();
   const { t, lang, setLang } = useT();
   const [companyName, setCompanyName] = useState('');
@@ -96,6 +97,12 @@ export default function Onboarding() {
             {t('Invoicing, bills, bank reconciliation, taxes and financial reports — in your pocket.')}
           </Text>
         </View>
+        {onBackToDemo && (
+          <>
+            <Button title={t('Back to the demo')} icon="flask-outline" variant="secondary" onPress={onBackToDemo} />
+            <Text style={{ textAlign: 'center', color: colors.muted, fontSize: 12 }}>{t('The demo stays on this device until you create or restore your own company.')}</Text>
+          </>
+        )}
         <Card>
           <Text style={{ fontSize: 17, fontWeight: '700', marginBottom: space.md }}>{t('Set up your company')}</Text>
           <TextField label={t('Company Name')} value={companyName} onChange={setCompanyName} required autoCapitalize="words" />
@@ -123,7 +130,7 @@ export default function Onboarding() {
           <Button title={t('Create Company')} icon="checkmark" onPress={create} />
         </Card>
         <Button title={t('Restore from Backup')} icon="cloud-download-outline" variant="secondary" onPress={restore} />
-        {ENV.allowDemoData && (
+        {ENV.allowDemoData && !onBackToDemo && (
           <Button title={`${t('Load Demo Company')} (${ENV.label})`} icon="flask-outline" variant="secondary" onPress={() => !mustAgree() && replace(acceptTerms(createDemoCompany(), { name: DEMO_ACCEPTED_BY })).catch(saveFailed)} />
         )}
         <Text style={{ textAlign: 'center', color: colors.muted, fontSize: 12 }}>

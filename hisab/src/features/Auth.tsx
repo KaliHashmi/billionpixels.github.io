@@ -10,7 +10,7 @@ import { isDemoCompany } from '../domain/branding';
 import { AccountingError } from '../domain/types';
 import { useT } from '../i18n';
 import { Button, Card, Screen } from '../ui/components';
-import { confirm as confirmDialog, notify } from '../ui/dialog';
+import { notify } from '../ui/dialog';
 import { Segmented, SwitchField, TextField } from '../ui/fields';
 import { colors, space } from '../ui/theme';
 import { LegalLinks, TermsConsent } from '../ui/LegalLinks';
@@ -48,8 +48,9 @@ export function NewPasswordFields({ password, confirm, onPassword, onConfirm }: 
   );
 }
 
-export function LoginScreen() {
-  const { login, startSession, state, replace } = useStore();
+/** `onRegister`: from the demo company to the registration page; the demo stays until another company replaces it. */
+export function LoginScreen({ onRegister }: { onRegister: () => void }) {
+  const { login, startSession, state } = useStore();
   const { t } = useT();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -94,10 +95,6 @@ export function LoginScreen() {
   };
 
   const demo = ENV.allowDemoData && !!state && isDemoCompany(state);
-  const leaveDemo = async () => {
-    if (!(await confirmDialog(t('Leave the demo?'), t('The demo company and anything you added to it will be erased from this device. Then you can register your own company.'), t('Leave the demo'), true))) return;
-    await replace(null).catch((e) => notify(t('Saving failed'), String(e)));
-  };
 
   return (
     <Shell>
@@ -114,7 +111,7 @@ export function LoginScreen() {
       {demo && (
         <>
           <Text style={{ textAlign: 'center', color: colors.muted }}>{t('Demo login: admin / demo1234')}</Text>
-          <Button title={t('Leave the demo and register my company')} icon="business-outline" variant="secondary" onPress={leaveDemo} />
+          <Button title={t('Register my company')} icon="business-outline" variant="secondary" onPress={onRegister} />
         </>
       )}
       <Text style={{ textAlign: 'center', color: colors.muted, fontSize: 12 }}>{t('Forgot your password? Ask your administrator to reset it.')}</Text>

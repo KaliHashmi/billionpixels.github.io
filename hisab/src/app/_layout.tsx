@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StoreProvider, useStore } from '../data/store';
@@ -35,10 +36,13 @@ function Dialogs() {
 
 function Gate() {
   const { ready, state, user } = useStore();
+  // The demo books that are open while registering. They stay until other books replace them, which also ends this.
+  const [registeringOver, setRegisteringOver] = useState<typeof state>(null);
   if (!ready) return <Loading />;
   if (!state) return <Onboarding />;
+  if (!user && registeringOver === state) return <Onboarding onBackToDemo={() => setRegisteringOver(null)} />;
   if (!state.users.length) return <CreateAdminScreen />;
-  if (!user) return <LoginScreen />;
+  if (!user) return <LoginScreen onRegister={() => setRegisteringOver(state)} />;
   if (user.mustChangePassword) return <ForcePasswordChangeScreen />;
   // Only an administrator can accept the terms for the company; other users carry on.
   if (user.role === 'admin' && needsTermsAcceptance(state)) return <TermsGateScreen />;
