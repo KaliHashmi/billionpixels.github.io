@@ -61,3 +61,30 @@ tags: [last]
     visible: ".*${output.company}.*"
     timeout: 60000
 - takeScreenshot: ${L}-own-04-reopened
+# The demo beside the own company: there, in, and back to a company that is still whole and still asks for its password.
+- runFlow: ../parts/sign-out.yaml
+- scrollUntilVisible:
+    element:
+      text: ${output.b.openDemo}
+    timeout: 30000
+- takeScreenshot: ${L}-own-05-sign-in
+- tapOn: ${output.b.openDemo}
+- extendedWaitUntil:
+    visible: ".*admin / demo1234.*"
+    timeout: 60000
+- takeScreenshot: ${L}-own-06-demo
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: ".*admin / demo1234.*"
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      text: ${output.b.backToCompany}
+    timeout: 30000
+- tapOn: ${output.b.backToCompany}
+- extendedWaitUntil:
+    visible: ".*${output.company}.*"
+    timeout: 60000
+- assertVisible: ${output.b.openDemo}
+- takeScreenshot: ${L}-own-07-back

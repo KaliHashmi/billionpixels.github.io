@@ -6,8 +6,6 @@ import { migrate } from '../data/persistence';
 import { randomBytes, useStore } from '../data/store';
 import { addUser } from '../domain/auth';
 import { acceptTerms, needsTermsAcceptance } from '../domain/legal';
-import { DEMO_ACCEPTED_BY } from '../domain/branding';
-import { createDemoCompany } from '../domain/seed';
 import { COUNTRIES, createCompany, CURRENCIES } from '../domain/template';
 import { useT } from '../i18n';
 import { monthName } from '../i18n/translate';
@@ -16,13 +14,13 @@ import { Button, Card, Screen } from '../ui/components';
 import { confirm as confirmDialog, notify } from '../ui/dialog';
 import { NumberField, Segmented, SelectField, TextField } from '../ui/fields';
 import { NewPasswordFields } from './Auth';
+import { newDemo } from './newDemo';
 import { restoreSummary } from './restoreSummary';
 import { colors, space } from '../ui/theme';
 import { LegalLinks, TermsConsent } from '../ui/LegalLinks';
 
-/** `onBackToDemo`: set when the demo company is still on the device, so the visitor can go back to it. */
-export default function Onboarding({ onBackToDemo }: { onBackToDemo?: () => void }) {
-  const { replace, startSession } = useStore();
+export default function Onboarding() {
+  const { replace, startSession, otherBooks, switchBooks } = useStore();
   const { t, lang, setLang } = useT();
   const [companyName, setCompanyName] = useState('');
   const [country, setCountry] = useState('OM');
@@ -97,11 +95,13 @@ export default function Onboarding({ onBackToDemo }: { onBackToDemo?: () => void
             {t('Invoicing, bills, bank reconciliation, taxes and financial reports — in your pocket.')}
           </Text>
         </View>
-        {onBackToDemo && (
-          <>
-            <Button title={t('Back to the demo')} icon="flask-outline" variant="secondary" onPress={onBackToDemo} />
-            <Text style={{ textAlign: 'center', color: colors.muted, fontSize: 12 }}>{t('The demo stays on this device until you create or restore your own company.')}</Text>
-          </>
+        {otherBooks && (
+          <Button
+            title={t(otherBooks === 'demo' ? 'Back to the demo' : 'Back to my company')}
+            icon={otherBooks === 'demo' ? 'flask-outline' : 'business-outline'}
+            variant="secondary"
+            onPress={() => switchBooks()}
+          />
         )}
         <Card>
           <Text style={{ fontSize: 17, fontWeight: '700', marginBottom: space.md }}>{t('Set up your company')}</Text>
@@ -130,8 +130,8 @@ export default function Onboarding({ onBackToDemo }: { onBackToDemo?: () => void
           <Button title={t('Create Company')} icon="checkmark" onPress={create} />
         </Card>
         <Button title={t('Restore from Backup')} icon="cloud-download-outline" variant="secondary" onPress={restore} />
-        {ENV.allowDemoData && !onBackToDemo && (
-          <Button title={`${t('Load Demo Company')} (${ENV.label})`} icon="flask-outline" variant="secondary" onPress={() => !mustAgree() && replace(acceptTerms(createDemoCompany(), { name: DEMO_ACCEPTED_BY })).catch(saveFailed)} />
+        {ENV.allowDemoData && otherBooks !== 'demo' && (
+          <Button title={`${t('Load Demo Company')} (${ENV.label})`} icon="flask-outline" variant="secondary" onPress={() => !mustAgree() && replace(newDemo()).catch(saveFailed)} />
         )}
         <Text style={{ textAlign: 'center', color: colors.muted, fontSize: 12 }}>
           {t('Version')} {ENV.version}

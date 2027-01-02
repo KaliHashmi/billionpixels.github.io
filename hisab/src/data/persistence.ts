@@ -62,6 +62,13 @@ export function migrate(state: AppState): AppState {
 
 export interface Storage {
   load(): Promise<AppState | null>;
+  /**
+   * Test versions keep two sets of books on the device, a company and the demo. One is open, and everything else here
+   * (saving, clearing, preferences) reaches only that one. Which one is remembered, like the language, for the whole app.
+   */
+  switchBooks(): Promise<void>;
+  /** The books that are not open. */
+  loadOther(): Promise<AppState | null>;
   /** Persist `change`; `next` is the full resulting state. */
   apply(change: Change, next: AppState): Promise<void>;
   replaceAll(state: AppState): Promise<void>;
@@ -92,5 +99,7 @@ export function createSaver(storage: Pick<Storage, 'apply' | 'replaceAll' | 'cle
         if (!isEmptyChange(change)) await storage.apply(change, next);
       }, next),
     replace: (next: AppState | null) => add(() => (next ? storage.replaceAll(next) : storage.clear()), next),
+    /** Resolves when everything before it is written (or has failed). */
+    idle: () => queue,
   };
 }

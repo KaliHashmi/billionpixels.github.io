@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { demoSignIn, DEMO_PASSWORD, expectNoErrors, loadDemo, signIn, watchErrors } from './helpers';
+import { demoSignIn, DEMO_PASSWORD, expectNoErrors, loadDemo, readTheScreen, signIn, watchErrors } from './helpers';
 
 async function deleteMyAccount(page: import('@playwright/test').Page, password: string) {
   await page.goto('/account');
@@ -54,47 +54,108 @@ test('Delete Company erases the books and the saved sign-in', async ({ page }) =
   expect(keys).toEqual([]);
 });
 
+// The test version keeps a company and the demo side by side. Going from one to the other never changes, erases or
+// unlocks the company (owner's findings on TestFlight builds 4 and 5, 2 Jan 2027).
 for (const lang of ['en', 'ar'] as const) {
   const w = lang === 'ar'
-    ? { register: 'تسجيل شركتي', back: 'العودة إلى النسخة التجريبية', form: 'إعداد شركتك', signIn: 'دخول تجريبي: admin / demo1234', create: 'إنشاء الشركة' }
-    : { register: 'Register my company', back: 'Back to the demo', form: 'Set up your company', signIn: 'Demo login: admin / demo1234', create: 'Create Company' };
+    ? {
+        register: 'تسجيل شركتي', toDemo: 'العودة إلى النسخة التجريبية', openDemo: 'فتح النسخة التجريبية', toCompany: 'العودة إلى شركتي', form: 'إعداد شركتك',
+        demoLogin: 'دخول تجريبي: admin / demo1234', create: 'إنشاء الشركة', signIn: 'تسجيل الدخول', signOut: 'تسجيل الخروج', account: 'حسابي',
+        del: 'حذف الشركة', everything: 'حذف الكل', erase: 'نعم، امسح', wrong: 'اسم المستخدم أو كلمة المرور غير صحيحة.',
+      }
+    : {
+        register: 'Register my company', toDemo: 'Back to the demo', openDemo: 'Open the demo', toCompany: 'Back to my company', form: 'Set up your company',
+        demoLogin: 'Demo login: admin / demo1234', create: 'Create Company', signIn: 'Sign in', signOut: 'Sign out', account: 'My Account',
+        del: 'Delete Company', everything: 'Delete Everything', erase: 'Yes, erase', wrong: 'Invalid username or password.',
+      };
+  type P = import('@playwright/test').Page;
+  const tap = (page: P, text: string) => page.getByText(text, { exact: true }).last().click();
+  const see = (page: P, text: string) => expect(page.getByText(text, { exact: true }).last()).toBeVisible();
+  const books = (page: P, which: 'hisab' | 'hisab2') => page.evaluate((k) => localStorage.getItem(k), `${which}:hisab-uat.db`);
+  const registerCompany = async (page: P) => {
+    await see(page, w.form);
+    await page.locator('input:not([type=checkbox])').first().fill('Muttrah Stores');
+    await page.locator('input[type=password]').nth(0).fill('muttrah123');
+    await page.locator('input[type=password]').nth(1).fill('muttrah123');
+    await page.getByTestId('terms-consent').click();
+    await tap(page, w.create);
+    await expect(page.getByLabel(w.account)).toBeVisible();
+  };
+  const signOut = async (page: P) => {
+    await page.getByLabel(w.account).click();
+    await tap(page, w.signOut);
+    await see(page, 'Muttrah Stores');
+  };
 
   test(`${lang}: from the demo to registering a company and back, as often as you like`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await loadDemo(page, lang);
-    const books = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => !k.startsWith('hisab:pref:')).sort()));
-    const before = await books();
+    const before = await books(page, 'hisab');
     for (let i = 0; i < 2; i++) {
-      await page.getByText(w.register, { exact: true }).click();
-      await expect(page.getByText(w.form, { exact: true })).toBeVisible();
+      await tap(page, w.register);
+      await see(page, w.form);
       await expect(page.getByText(/Load Demo Company|تحميل شركة تجريبية/)).toHaveCount(0);
       // In sight without scrolling, on a small phone too.
-      await expect(page.getByText(w.back, { exact: true })).toBeInViewport({ ratio: 1 });
-      await page.getByText(w.back, { exact: true }).click();
-      await expect(page.getByText(w.signIn, { exact: true })).toBeVisible();
+      await expect(page.getByText(w.toDemo, { exact: true })).toBeInViewport({ ratio: 1 });
+      if (i) await page.reload(); // closing the app on the way changes nothing
+      await tap(page, w.toDemo);
+      await see(page, w.demoLogin);
     }
-    expect(await books()).toBe(before); // nothing of the demo is lost on the way
+    expect(await books(page, 'hisab')).toBe(before);
   });
 
-  test(`${lang}: registering from the demo replaces it with the own company`, async ({ page }) => {
+  test(`${lang}: a company registered from the demo stands next to it`, async ({ page }) => {
+    const errors = watchErrors(page);
     await loadDemo(page, lang);
-    await page.getByText(w.register, { exact: true }).click();
-    const inputs = page.locator('input:not([type=checkbox])');
-    await inputs.first().fill('Muttrah Stores');
-    const passwords = page.locator('input[type=password]');
-    await passwords.nth(0).fill('muttrah123');
-    await passwords.nth(1).fill('muttrah123');
-    // Without the terms nothing happens, and the demo is still there.
-    await page.getByText(w.create, { exact: true }).click();
-    await page.getByText(lang === 'ar' ? 'حسناً' : 'OK', { exact: true }).click();
-    await expect(page.getByText(w.back, { exact: true })).toBeVisible();
-    await page.getByTestId('terms-consent').click();
-    await page.getByText(w.create, { exact: true }).click();
-    await expect(page.getByText('Muttrah Stores').first()).toBeVisible();
+    const demo = await books(page, 'hisab');
+    await tap(page, w.register);
+    await registerCompany(page);
     await page.reload();
-    await expect(page.getByText('Muttrah Stores').first()).toBeVisible();
-    await expect(page.getByText(w.back, { exact: true })).toHaveCount(0);
-    expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('Hisab Demo Trading');
+    await expect(page.getByText('Muttrah Stores').first()).toBeVisible(); // still signed in to the own company
+    await signOut(page);
+    await expect(page.getByText(w.openDemo, { exact: true })).toBeInViewport({ ratio: 1 });
+    await tap(page, w.openDemo);
+    await see(page, w.demoLogin);
+    expect(await books(page, 'hisab')).toBe(demo);
+    await readTheScreen(page); // the next button stands where the last one was
+    await tap(page, w.toCompany);
+    await see(page, 'Muttrah Stores');
+    await expectNoErrors(page, errors);
+  });
+
+  test(`${lang}: nothing done in the demo reaches the own company, not even Delete Company`, async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/');
+    if (lang === 'ar') await page.getByText('العربية').first().click();
+    await registerCompany(page);
+    await signOut(page);
+    const mine = await books(page, 'hisab');
+    expect(mine).toContain('Muttrah Stores');
+
+    await tap(page, w.openDemo);
+    await see(page, w.demoLogin);
+    await signIn(page, 'admin', DEMO_PASSWORD, lang);
+    await expect(page.getByText('Muttrah Stores')).toHaveCount(0);
+    await page.goto('/settings'); // also a fresh start: the demo is still the open one
+    await tap(page, w.del);
+    await tap(page, w.everything);
+    await tap(page, w.erase);
+    await see(page, w.form);
+    expect(await books(page, 'hisab2')).toBeNull();
+    expect(await books(page, 'hisab')).toBe(mine);
+
+    await tap(page, w.toCompany);
+    await see(page, 'Muttrah Stores');
+    await page.reload();
+    await see(page, 'Muttrah Stores');
+    expect(await books(page, 'hisab')).toBe(mine);
+    // It is locked as before: the demo's password does not open it, its own does.
+    await page.locator('input').nth(0).fill('admin');
+    await page.locator('input').nth(1).fill(DEMO_PASSWORD);
+    await tap(page, w.signIn);
+    await see(page, w.wrong);
+    await signIn(page, 'admin', 'muttrah123', lang);
+    await expectNoErrors(page, errors);
   });
 }
 

@@ -50,7 +50,7 @@ hisab/
 
 ## Data and privacy
 
-- **Native:** one SQLite file per variant (`hisab.db`, `hisab-uat.db`, `hisab-development.db`). There are two tables: `records(collection, id, data)` and `meta` (settings, sequences and `pref:*` preferences).
+- **Native:** one SQLite file per variant (`hisab.db`, `hisab-uat.db`, `hisab-development.db`). Test versions have a second file (`hisab-uat-second.db`), so that a company and the demo can stand side by side: `Storage.switchBooks()` chooses the open one, and saving, clearing and preferences reach only that one. The language and the choice itself are kept in the first file. There are two tables: `records(collection, id, data)` and `meta` (settings, sequences and `pref:*` preferences).
 - **Web preview:** the whole book is kept in `localStorage`.
 - **Nothing is sent over the network.** Files leave the device only through the system share sheet, when the user exports something.
 - **Receipt photos** are their own records (`attachments` collection, `src/domain/attachments.ts`), JPEG reduced to 1600 px (1000 px on the web, where `localStorage` is small), and are included in backups.

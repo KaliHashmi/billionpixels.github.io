@@ -12,6 +12,14 @@ var words = {
     "Back to the demo",
     "العودة إلى النسخة التجريبية"
   ],
+  "openDemo": [
+    "Open the demo",
+    "فتح النسخة التجريبية"
+  ],
+  "backToCompany": [
+    "Back to my company",
+    "العودة إلى شركتي"
+  ],
   "signIn": [
     "Sign in",
     "تسجيل الدخول"

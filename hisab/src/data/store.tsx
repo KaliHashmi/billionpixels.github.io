@@ -3,6 +3,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { AppState as RNAppState } from 'react-native';
 import { ENV } from '../config/env';
 import { canChangeSaved, canCreate, login as checkLogin, restoreSession, SavedSession, saveSession } from '../domain/auth';
+import { isDemoCompany } from '../domain/branding';
 import { buildReconcileIndex, ReconcileIndex } from '../domain/engine';
 import { AccountingError, Account, AnalyticAccount, AppState, AuditEntry, ID, Journal, Partner, PaymentTerm, Product, Tax, User } from '../domain/types';
 import { byId, formatAmount, newId } from '../domain/utils';
@@ -57,7 +58,13 @@ interface StoreValue {
   /** Like run, but returns a value computed by the operation. */
   runWith: <T>(op: (s: AppState) => { state: AppState; value: T }, opts?: RunOptions) => T | undefined;
   replace: (state: AppState | null) => Promise<void>;
+  /** Test versions: what the other set of books on this device holds (the demo and a company can stand side by side). */
+  otherBooks: 'demo' | 'company' | null;
+  /** Closes these books as they are and opens the other ones, which ask for their own sign-in. `ifEmpty` fills empty ones. */
+  switchBooks: (ifEmpty?: () => AppState) => Promise<void>;
 }
+
+const kindOf = (s: AppState | null) => (s ? (isDemoCompany(s) ? 'demo' : 'company') : null);
 
 const StoreContext = createContext<StoreValue | null>(null);
 
@@ -65,6 +72,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const { t } = useT();
   const [state, setState] = useState<AppState | null>(null);
   const [ready, setReady] = useState(false);
+  const [otherBooks, setOtherBooks] = useState<StoreValue['otherBooks']>(null);
   const ref = useRef<AppState | null>(null);
   const [saver] = useState(() => createSaver(storage));
   const [userId, setUserId] = useState<string | null>(null);
@@ -99,20 +107,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return () => sub.remove();
   }, [setSession]);
 
+  const open = useCallback(async (s: AppState | null) => {
+    saver.loaded(s);
+    ref.current = s;
+    setState(s);
+    // Pick up "Keep me signed in" from an earlier visit (and extend it).
+    const saved = s ? restoreSession(s, readSession(await storage.getPref(SESSION_PREF).catch(() => null))) : undefined;
+    if (saved) setSession(saved.id, true);
+  }, [saver, setSession]);
+
   useEffect(() => {
     storage
       .load()
-      .then(async (s) => {
-        saver.loaded(s);
-        ref.current = s;
-        setState(s);
-        // Pick up "Keep me signed in" from an earlier visit (and extend it).
-        const saved = s ? restoreSession(s, readSession(await storage.getPref(SESSION_PREF).catch(() => null))) : undefined;
-        if (saved) setSession(saved.id, true);
-      })
+      .then(open)
+      .then(async () => ENV.allowDemoData && setOtherBooks(kindOf(await storage.loadOther().catch(() => null))))
       .catch((e) => notify('Could not open the database', String(e)))
       .finally(() => setReady(true));
-  }, [saver, setSession]);
+  }, [open]);
 
   const commit = useCallback((next: AppState) => {
     ref.current = next;
@@ -180,9 +191,30 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     await saver.replace(next);
   }, [saver, setSession]);
 
+  const switchBooks = useCallback(async (ifEmpty?: () => AppState) => {
+    const mine = ref.current;
+    setReady(false); // nothing can be tapped or changed meanwhile
+    let switched = false;
+    try {
+      // Everything of these books is saved before the others open; if that fails, they stay open.
+      await (mine ? saver.save(mine) : saver.idle());
+      setSession(null);
+      await storage.switchBooks();
+      switched = true;
+      await open(await storage.load());
+      if (!ref.current && ifEmpty) await replace(ifEmpty());
+      setOtherBooks(kindOf(mine));
+    } catch (e) {
+      if (switched) await storage.switchBooks().then(storage.load).then(open).catch(() => undefined);
+      notify(t('Could not open the other company'), String(e));
+    } finally {
+      setReady(true);
+    }
+  }, [saver, setSession, open, replace, t]);
+
   const value = useMemo(
-    () => ({ ready, state, user, login, startSession: setSession, logout, run, runWith, replace }),
-    [ready, state, user, login, setSession, logout, run, runWith, replace],
+    () => ({ ready, state, user, login, startSession: setSession, logout, run, runWith, replace, otherBooks, switchBooks }),
+    [ready, state, user, login, setSession, logout, run, runWith, replace, otherBooks, switchBooks],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

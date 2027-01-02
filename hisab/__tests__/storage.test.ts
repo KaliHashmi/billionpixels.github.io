@@ -38,7 +38,7 @@ jest.mock('expo-sqlite', () => {
       close: () => conn.close(),
     };
   };
-  return { openDatabaseAsync: async () => open(`${dir}/books.db`), removeFile: () => fs.rmSync(dir, { recursive: true, force: true }) };
+  return { openDatabaseAsync: async (name: string) => open(`${dir}/${name}`), removeFile: () => fs.rmSync(dir, { recursive: true, force: true }) };
 });
 afterAll(() => jest.requireMock('expo-sqlite').removeFile());
 
@@ -74,6 +74,49 @@ describe('saving on the phone', () => {
     expect(await storage.load()).toBeNull();
     expect(await storage.getPref('session')).toBeNull();
     expect(await storage.getPref('lang')).toBe('ar');
+  });
+});
+
+describe('two sets of books on one phone (test version)', () => {
+  const mine = { ...createDemoCompany(), settings: { ...createDemoCompany().settings, companyName: 'Muttrah Stores' } };
+  const demo = createDemoCompany();
+
+  it('never mixes them: saving, restoring and deleting reach only the open one', async () => {
+    await storage.replaceAll(mine);
+    await Promise.all([storage.setPref('lang', 'ar'), storage.setPref('lastUser', 'mohd')]);
+    const before = await storage.load();
+
+    await storage.switchBooks();
+    expect(await storage.load()).toBeNull();
+    expect((await storage.loadOther())?.settings.companyName).toBe('Muttrah Stores');
+    expect(await storage.getPref('lastUser')).toBeNull();
+    expect(await storage.getPref('lang')).toBe('ar'); // one language for the whole app
+    await storage.replaceAll(demo);
+    await storage.setPref('lastUser', 'admin');
+    await storage.clear();
+    expect(await storage.load()).toBeNull();
+    await storage.replaceAll(demo);
+
+    await storage.switchBooks();
+    expect(await storage.load()).toEqual(before);
+    expect(await storage.getPref('lastUser')).toBe('mohd');
+    expect((await storage.loadOther())?.settings.companyName).toBe(demo.settings.companyName);
+    await storage.clear();
+    expect((await storage.loadOther())?.moves).toHaveLength(demo.moves.length);
+  });
+
+  it('opens the same books after the app was closed', async () => {
+    await storage.replaceAll(mine);
+    await storage.switchBooks();
+    await storage.replaceAll(demo);
+    let again!: typeof storage;
+    jest.isolateModules(() => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      again = require('../src/data/storage').storage;
+    });
+    expect((await again.load())?.settings.companyName).toBe(demo.settings.companyName);
+    expect((await again.loadOther())?.settings.companyName).toBe('Muttrah Stores');
+    await storage.switchBooks();
   });
 });
 

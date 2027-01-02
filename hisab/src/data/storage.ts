@@ -3,28 +3,43 @@ import { ENV } from '../config/env';
 import { AppState } from '../domain/types';
 import { Change, COLLECTIONS, diffStates, migrate, SCHEMA_VERSION, Storage } from './persistence';
 
-let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
+type Books = 'first' | 'second';
+const FILES: Record<Books, string> = { first: ENV.databaseName, second: ENV.databaseName.replace('.db', '-second.db') };
+const opened: Partial<Record<Books, Promise<SQLite.SQLiteDatabase>>> = {};
+/** Kept in the first file, next to the language. */
+const OPEN_BOOKS = 'openBooks';
+let current: Books | null = null;
 
-function db(): Promise<SQLite.SQLiteDatabase> {
-  if (!dbPromise) {
-    dbPromise = (async () => {
-      const conn = await SQLite.openDatabaseAsync(ENV.databaseName);
-      await conn.execAsync(`
-        PRAGMA journal_mode = WAL;
-        CREATE TABLE IF NOT EXISTS records (
-          collection TEXT NOT NULL,
-          id TEXT NOT NULL,
-          data TEXT NOT NULL,
-          PRIMARY KEY (collection, id)
-        );
-        CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);
-      `);
-      await conn.runAsync('INSERT OR IGNORE INTO meta (key, value) VALUES (?, ?)', 'schemaVersion', String(SCHEMA_VERSION));
-      return conn;
-    })();
-  }
-  return dbPromise;
+function file(books: Books): Promise<SQLite.SQLiteDatabase> {
+  return (opened[books] ??= (async () => {
+    const conn = await SQLite.openDatabaseAsync(FILES[books]);
+    await conn.execAsync(`
+      PRAGMA journal_mode = WAL;
+      CREATE TABLE IF NOT EXISTS records (
+        collection TEXT NOT NULL,
+        id TEXT NOT NULL,
+        data TEXT NOT NULL,
+        PRIMARY KEY (collection, id)
+      );
+      CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);
+    `);
+    await conn.runAsync('INSERT OR IGNORE INTO meta (key, value) VALUES (?, ?)', 'schemaVersion', String(SCHEMA_VERSION));
+    return conn;
+  })());
 }
+
+/** Which books are open. Only test versions have second ones. */
+async function which(): Promise<Books> {
+  if (!current) {
+    const row = ENV.allowDemoData ? await (await file('first')).getFirstAsync<{ value: string }>('SELECT value FROM meta WHERE key = ?', OPEN_BOOKS) : null;
+    current ??= row?.value === 'second' ? 'second' : 'first';
+  }
+  return current;
+}
+
+const db = async () => file(await which());
+/** The language belongs to the app, not to a company. */
+const prefFile = (key: string) => (key === 'lang' ? file('first') : db());
 
 let turn: Promise<unknown> = Promise.resolve();
 
@@ -54,21 +69,29 @@ async function write(change: Change, wipe = false): Promise<void> {
   });
 }
 
+async function read(conn: SQLite.SQLiteDatabase): Promise<AppState | null> {
+  const settings = await conn.getFirstAsync<{ value: string }>("SELECT value FROM meta WHERE key = 'settings'");
+  if (!settings) return null;
+  const sequences = await conn.getFirstAsync<{ value: string }>("SELECT value FROM meta WHERE key = 'sequences'");
+  const state: Record<string, unknown> = {
+    settings: JSON.parse(settings.value),
+    sequences: sequences ? JSON.parse(sequences.value) : {},
+  };
+  for (const c of COLLECTIONS) state[c] = [];
+  const rows = await conn.getAllAsync<{ collection: string; data: string }>('SELECT collection, data FROM records');
+  for (const r of rows) (state[r.collection] as unknown[] | undefined)?.push(JSON.parse(r.data));
+  return migrate(state as unknown as AppState);
+}
+
 export const storage: Storage = {
-  async load() {
-    const conn = await db();
-    const settings = await conn.getFirstAsync<{ value: string }>("SELECT value FROM meta WHERE key = 'settings'");
-    if (!settings) return null;
-    const sequences = await conn.getFirstAsync<{ value: string }>("SELECT value FROM meta WHERE key = 'sequences'");
-    const state: Record<string, unknown> = {
-      settings: JSON.parse(settings.value),
-      sequences: sequences ? JSON.parse(sequences.value) : {},
-    };
-    for (const c of COLLECTIONS) state[c] = [];
-    const rows = await conn.getAllAsync<{ collection: string; data: string }>('SELECT collection, data FROM records');
-    for (const r of rows) (state[r.collection] as unknown[] | undefined)?.push(JSON.parse(r.data));
-    return migrate(state as unknown as AppState);
-  },
+  load: async () => read(await db()),
+  loadOther: async () => read(await file((await which()) === 'first' ? 'second' : 'first')),
+  switchBooks: () =>
+    inTurn(async () => {
+      const next: Books = (await which()) === 'first' ? 'second' : 'first';
+      await (await file('first')).runAsync('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)', OPEN_BOOKS, next);
+      current = next;
+    }),
   apply: (change) => inTurn(() => write(change)),
   replaceAll: (state: AppState) => inTurn(() => write(diffStates(null, state), true)),
   clear: () =>
@@ -80,13 +103,13 @@ export const storage: Storage = {
     }),
   getPref: (key) =>
     inTurn(async () => {
-      const conn = await db();
+      const conn = await prefFile(key);
       const row = await conn.getFirstAsync<{ value: string }>('SELECT value FROM meta WHERE key = ?', `pref:${key}`);
       return row?.value ?? null;
     }),
   setPref: (key, value) =>
     inTurn(async () => {
-      const conn = await db();
+      const conn = await prefFile(key);
       await conn.runAsync('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)', `pref:${key}`, value);
     }),
 };

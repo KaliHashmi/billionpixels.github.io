@@ -15,6 +15,7 @@ import { Segmented, SwitchField, TextField } from '../ui/fields';
 import { colors, space } from '../ui/theme';
 import { LegalLinks, TermsConsent } from '../ui/LegalLinks';
 import { acceptTerms } from '../domain/legal';
+import { newDemo } from './newDemo';
 
 export const BIOMETRIC_PREF = `biometric:${ENV.databaseName}`;
 
@@ -48,9 +49,8 @@ export function NewPasswordFields({ password, confirm, onPassword, onConfirm }: 
   );
 }
 
-/** `onRegister`: from the demo company to the registration page; the demo stays until another company replaces it. */
-export function LoginScreen({ onRegister }: { onRegister: () => void }) {
-  const { login, startSession, state } = useStore();
+export function LoginScreen() {
+  const { login, startSession, state, otherBooks, switchBooks } = useStore();
   const { t } = useT();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -94,7 +94,8 @@ export function LoginScreen({ onRegister }: { onRegister: () => void }) {
     if (res.success && bioUser) startSession(bioUser, keep);
   };
 
-  const demo = ENV.allowDemoData && !!state && isDemoCompany(state);
+  const demo = !!state && isDemoCompany(state);
+  const toCompany = demo || otherBooks === 'company';
 
   return (
     <Shell>
@@ -108,10 +109,15 @@ export function LoginScreen({ onRegister }: { onRegister: () => void }) {
         <Button title={t(busy ? 'Signing in…' : 'Sign in')} icon="log-in-outline" onPress={() => submit(password)} disabled={busy || !username || !password} />
         {bioUser && <Button title={t('Unlock with Face ID / fingerprint')} icon="finger-print-outline" variant="secondary" onPress={biometric} style={{ marginTop: space.sm }} />}
       </Card>
-      {demo && (
+      {ENV.allowDemoData && (
         <>
-          <Text style={{ textAlign: 'center', color: colors.muted }}>{t('Demo login: admin / demo1234')}</Text>
-          <Button title={t('Register my company')} icon="business-outline" variant="secondary" onPress={onRegister} />
+          {demo && <Text style={{ textAlign: 'center', color: colors.muted }}>{t('Demo login: admin / demo1234')}</Text>}
+          <Button
+            title={t(!toCompany ? 'Open the demo' : otherBooks === 'company' ? 'Back to my company' : 'Register my company')}
+            icon={toCompany ? 'business-outline' : 'flask-outline'}
+            variant="secondary"
+            onPress={() => switchBooks(toCompany ? undefined : newDemo)}
+          />
         </>
       )}
       <Text style={{ textAlign: 'center', color: colors.muted, fontSize: 12 }}>{t('Forgot your password? Ask your administrator to reset it.')}</Text>
